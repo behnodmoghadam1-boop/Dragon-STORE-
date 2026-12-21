@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, PackageOpen, SlidersHorizontal } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { getProductFallbackImage } from "@/lib/product-fallback-images";
 
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}) {
@@ -60,9 +61,11 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
     const available=v.filter(x=>x.stock_quantity>0);
     const lowest=v.length?[...v].sort((a,b)=>Number(a.price_toman)-Number(b.price_toman))[0]:null;const price=lowest?Number(lowest.price_toman):null;
     const img=(images??[]).find(x=>x.product_id===p.id);
-    const src=img?supabase.storage.from("product-images").getPublicUrl(img.storage_path).data.publicUrl:null;
+    const databaseSrc=img?supabase.storage.from("product-images").getPublicUrl(img.storage_path).data.publicUrl:null;
+    const fallback=getProductFallbackImage(p.slug);
+    const src=databaseSrc||fallback?.src||null;
     return <Link key={p.id} href={`/products/${p.slug}`} className="group block overflow-hidden rounded-2xl border border-neutral-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_18px_42px_rgba(20,25,32,.08)]">
-     <div className="grid aspect-square place-items-center bg-[radial-gradient(circle_at_50%_42%,#f0e6e3_0,#f6f2ed_48%,#ece9e2_100%)]">{src?<Image src={src} alt={p.name} width={480} height={480} className="h-full w-full object-contain p-5"/>:<PackageOpen className="text-neutral-300" size={44}/>}</div>
+     <div className="grid aspect-square place-items-center bg-[radial-gradient(circle_at_50%_42%,#f0e6e3_0,#f6f2ed_48%,#ece9e2_100%)]">{src?<Image src={src} alt={fallback?.alt||p.name} width={480} height={480} unoptimized={!databaseSrc} className="h-full w-full object-contain p-5"/>:<div className="flex flex-col items-center gap-2 text-neutral-300"><PackageOpen size={42}/><span className="text-[9px] text-neutral-400">تصویر به‌زودی</span></div>}</div>
      <div className="p-4"><h2 className="font-bold leading-7">{p.name}</h2>{p.summary&&<p className="mt-2 line-clamp-2 text-xs leading-6 text-neutral-500">{p.summary}</p>}<div className="mt-4 flex items-end justify-between gap-2"><div>{price!==null?<><p className="text-xs text-neutral-400">{lowest?.price_source_url?"قیمت مرجع بازار":"قیمت فروش"}</p><p className="mt-1 font-black tabular-nums">{price.toLocaleString("fa-IR")} <span className="text-xs font-normal">تومان</span></p></>:<p className="text-xs text-neutral-400">قیمت اعلام نشده</p>}<p className="mt-1 text-[11px] text-neutral-400">{available.length?"موجود":"ناموجود"}</p></div><span className="inline-flex items-center gap-1 text-xs font-bold text-red-700">جزئیات <ArrowLeft size={14}/></span></div></div>
     </Link>
    })}</div>}
