@@ -44,13 +44,15 @@ where u.id=p.id and lower(u.email)=lower('OWNER_EMAIL_HERE');
 ## CI و انتشار
 GitHub Actions شامل install، lint، typecheck و production build است. تست Vitest/Playwright هنوز اضافه نشده‌اند. هیچ سایت Netlify به این مخزن متصل نشده و deploy انجام نشده است.
 ## لینک‌های دقیق تنظیمات
-- فعال‌سازی Email OTP و تنظیم SMTP در Supabase: https://supabase.com/dashboard/project/bfibekvzmnsfhzfmtvhf/auth/providers
+- فعال‌سازی Email OTP و تنظیم SMTP در Supabase: https://supabase.com/dashboard/project/bfibekvzmnsfhzfmtvhf/auth/smtp
+- دریافت Publishable Key: https://supabase.com/dashboard/project/bfibekvzmnsfhzfmtvhf/settings/api-keys
 - تنظیم Site URL و Redirect URLs: https://supabase.com/dashboard/project/bfibekvzmnsfhzfmtvhf/auth/url-configuration
+- راهنمای افزودن Environment Variables در Netlify: https://docs.netlify.com/build/environment-variables/overview/
 - SQL Editor برای ارتقای نقش مالک: https://supabase.com/dashboard/project/bfibekvzmnsfhzfmtvhf/sql/new
 - اتصال مخزن به Netlify: https://app.netlify.com/start
 
 ### SMTP و ایمیل
-در Supabase > Authentication > SMTP Settings، نام فرستنده، آدرس فرستنده، SMTP host، پورت، username و password را از سرویس ایمیل خودت وارد کن. برای نمونه می‌توانی در https://resend.com/signup حساب بسازی، دامنه فرستنده را تأیید و اطلاعات SMTP را در این بخش وارد کنی. رمز یا کلید SMTP را در GitHub یا چت قرار نده.
+در Supabase > Authentication > SMTP Settings، نام فرستنده، آدرس فرستنده (مثلاً no-reply@your-domain.com)، SMTP host، پورت، username و password را از سرویس ایمیل خودت وارد کن. این آدرسِ فرستنده با ایمیل شخصیِ حساب مالک متفاوت است. برای نمونه می‌توانی در https://resend.com/signup حساب بسازی، دامنه فرستنده را تأیید و اطلاعات SMTP را در این بخش وارد کنی. رمز یا کلید SMTP را در GitHub یا چت قرار نده.
 
 ### اتصال دامنه بعد از ساخت سایت
 پس از Import مخزن در Netlify، دامنه واقعی پروژه را در Authentication > URL Configuration وارد کن:
