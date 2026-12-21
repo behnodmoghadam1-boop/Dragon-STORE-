@@ -41,12 +41,12 @@ export default async function HomePage() {
     const [categoryResult, brandResult, productResult] = await Promise.all([
       supabase.from("categories").select("id,name,slug").eq("is_active", true).is("parent_id", null).order("sort_order").limit(8),
       supabase.from("brands").select("id,name,slug").eq("is_active", true).in("slug", ["apple","samsung","xiaomi","asus","playstation"]),
-      supabase.from("products").select("id,name,slug,summary,brand_id").eq("status", "active").order("created_at", { ascending: false }).limit(24),
+      supabase.from("products").select("id,name,slug,summary,brand_id").eq("status", "active").order("created_at", { ascending: false }).limit(100),
     ]);
     categories = categoryResult.data ?? [];
     brands = brandResult.data ?? [];
     products = productResult.data ?? [];
-    const ranks = new Map(featuredOrder.map((slug, index) => [slug, index]));
+    const ranks = new Map(featuredOrder.map((slug, index) => [slug, index] as const));
     products.sort((a,b) => (ranks.get(a.slug) ?? 100) - (ranks.get(b.slug) ?? 100));
     products = products.slice(0,8);
     const ids = products.map((product) => product.id);
