@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 const movementSchema = z.object({
   variantId: z.string().uuid(),
-  delta: z.string().regex(/^-?\\d+$/).transform(Number).pipe(z.number().int().min(-2_000_000_000).max(2_000_000_000).refine((v) => v !== 0)),
+  delta: z.string().regex(/^-?\d+$/).transform(Number).pipe(z.number().int().min(-2_000_000_000).max(2_000_000_000).refine((v) => v !== 0)),
   reason: z.enum(["restock", "correction", "damaged", "return"]),
   reference: z.string().trim().max(120),
 });
