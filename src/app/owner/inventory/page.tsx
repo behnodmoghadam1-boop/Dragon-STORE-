@@ -54,6 +54,12 @@ export default async function OwnerInventoryPage({
     .order("created_at", { ascending: false })
     .limit(200);
 
+  const { data: movements } = await supabase
+    .from("inventory_movements")
+    .select("id,delta,reason,reference,created_at,product_variants(sku,title,products(name))")
+    .order("created_at", { ascending: false })
+    .limit(50);
+
   return (
     <main dir="rtl" className="min-h-screen bg-[#f5f6f8] p-5 text-neutral-900 md:p-10">
       <div className="mx-auto max-w-6xl">
@@ -95,7 +101,23 @@ export default async function OwnerInventoryPage({
             );
           })}
         </section>
-        <p className="mt-6 text-xs leading-6 text-neutral-500">سوابق گردش فقط از طریق درج رکورد جدید نگهداری می‌شوند؛ ویرایش یا حذف مستقیم تاریخچه برای کاربران عادی و مدیران پنل بسته است.</p>
+        <section className="mt-10">
+          <div className="flex items-center gap-2"><History size={18} className="text-red-700"/><h2 className="text-lg font-black">تاریخچه گردش موجودی</h2></div>
+          <div className="mt-4 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+            {!movements?.length ? <p className="p-6 text-sm text-neutral-500">هنوز گردش موجودی ثبت نشده است.</p> : <div className="divide-y divide-neutral-100">
+              {movements.map((movement) => {
+                const variant = Array.isArray(movement.product_variants) ? movement.product_variants[0] : movement.product_variants;
+                const product = variant && (Array.isArray(variant.products) ? variant.products[0] : variant.products);
+                const reason = movement.reason === "initial_stock" ? "موجودی اولیه" : reasonLabels[movement.reason] ?? movement.reason;
+                return <div key={movement.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                  <div><p className="text-sm font-bold">{product?.name ?? "محصول"} · {variant?.title ?? "تنوع"}</p><p dir="ltr" className="mt-1 text-xs text-neutral-400">{variant?.sku ?? ""}</p><p className="mt-1 text-xs text-neutral-500">{reason}{movement.reference ? " · " + movement.reference : ""}</p></div>
+                  <div className="text-left"><p dir="ltr" className={`text-lg font-black tabular-nums ${movement.delta > 0 ? "text-emerald-700" : "text-red-700"}`}>{movement.delta > 0 ? "+" : ""}{movement.delta.toLocaleString("fa-IR")}</p><time className="text-xs text-neutral-400">{new Intl.DateTimeFormat("fa-IR", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Tehran" }).format(new Date(movement.created_at))}</time></div>
+                </div>;
+              })}
+            </div>}
+          </div>
+        </section>
+        <p className="mt-6 text-xs leading-6 text-neutral-500">سوابق گردش فقط از طریق درج رکورد جدید نگهداری می‌شوند؛ ویرایش یا حذف مستقیم تاریخچه برای کاربران API بسته است.</p>
       </div>
     </main>
   );
