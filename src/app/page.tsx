@@ -1,26 +1,26 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ChevronDown, Heart, Search, ShoppingBag, UserRound, Menu, Smartphone, Headphones, Tv, Laptop, Gamepad2, Watch, Camera, PackageOpen, ShieldCheck, Truck, Headset, Zap } from "lucide-react";
+import { ArrowLeft, Heart, Search, ShoppingBag, UserRound, Menu, PackageOpen, ShieldCheck, Truck, Headset, Zap } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { getProductFallbackImage } from "@/lib/product-fallback-images";
+import { getProductFallbackImage, getCategoryFallbackImage } from "@/lib/product-fallback-images";
 
-type Category = { id: string; name: string; slug: string };
+type Category = { id: string; name: string; slug: string; parent_id: string | null };
 type Brand = { id: string; name: string; slug: string };
-type Product = { id: string; name: string; slug: string; summary: string | null };
+type Product = { id: string; name: string; slug: string; summary: string | null; category_id: string | null };
 type Variant = { product_id: string; price_toman: number | string; stock_quantity: number; price_source_url: string | null };
 type ProductImage = { product_id: string; storage_path: string; is_primary: boolean; sort_order: number };
 
-const categoryIcons: Record<string, typeof Smartphone> = {
-  "mobile-phones": Smartphone, "gaming-consoles": Gamepad2, "computer-components": Laptop,
-  "laptops": Laptop, "accessories": Headphones, "digital-goods": Watch,
-  "phone-cases": PackageOpen, "screen-protectors": ShieldCheck,
+const labels: Record<string,string> = {
+  "mobile-phones":"گوشی موبایل","gaming-consoles":"کنسول بازی","computer-components":"قطعات کامپیوتر",
+  "laptops":"لپ‌تاپ","accessories":"لوازم جانبی","digital-goods":"کالای دیجیتال",
+  "phone-cases":"قاب و گارد","screen-protectors":"محافظ صفحه","televisions":"تلویزیون",
+  "home-appliances":"لوازم خانگی برقی","headphones":"هدفون","smartwatches":"ساعت هوشمند",
+  "speakers":"اسپیکر","console-accessories":"دسته بازی","hair-dryers":"سشوار","mixers":"همزن",
 };
-const labels: Record<string, string> = {
-  "mobile-phones": "گوشی موبایل", "gaming-consoles": "کنسول بازی",
-  "computer-components": "قطعات کامپیوتر", "laptops": "لپ‌تاپ",
-  "accessories": "هدفون و لوازم جانبی", "digital-goods": "ساعت هوشمند",
-  "phone-cases": "قاب و گارد", "screen-protectors": "محافظ صفحه",
-};
+const popularCategorySlugs = [
+  "mobile-phones","headphones","televisions","laptops","hair-dryers",
+  "mixers","speakers","smartwatches","console-accessories","computer-components",
+];
 const featuredOrder = [
   "apple-iphone-17-256", "samsung-galaxy-a17-4g-128-4",
   "playstation-5-slim-digital-cfi21", "gigabyte-rtx-5070-windforce-oc-sff-12gb",
@@ -36,14 +36,14 @@ export default async function HomePage() {
   try {
     const supabase = await createClient();
     const [c, b, p] = await Promise.all([
-      supabase.from("categories").select("id,name,slug").eq("is_active", true).is("parent_id", null).order("sort_order").limit(8),
+      supabase.from("categories").select("id,name,slug,parent_id").eq("is_active", true).order("sort_order").limit(100),
       supabase.from("brands").select("id,name,slug").eq("is_active", true).in("slug", ["apple","samsung","xiaomi","asus","playstation"]),
-      supabase.from("products").select("id,name,slug,summary").eq("status","active").order("created_at",{ascending:false}).limit(100),
+      supabase.from("products").select("id,name,slug,summary,category_id").eq("status","active").order("created_at",{ascending:false}).limit(250),
     ]);
     categories = c.data ?? []; brands = b.data ?? []; products = p.data ?? [];
     const rank = new Map(featuredOrder.map((slug, i) => [slug, i] as const));
     products.sort((a,b) => (rank.get(a.slug) ?? 100) - (rank.get(b.slug) ?? 100));
-    products = products.slice(0, 6);
+    products = products.slice(0, 12);
     const ids = products.map(x => x.id);
     if (ids.length) {
       const [v, im] = await Promise.all([
@@ -59,6 +59,10 @@ export default async function HomePage() {
   const imageMap = new Map<string, ProductImage>();
   images.forEach(im => { if (!imageMap.has(im.product_id)) imageMap.set(im.product_id, im); });
   const brandMap = new Map(brands.map(b => [b.slug,b]));
+  const rootCategories = categories.filter(c => !c.parent_id);
+  const categoryBySlug = new Map(categories.map(c => [c.slug,c]));
+  const categorySlugById = new Map(categories.map(c => [c.id,c.slug]));
+  const popularCategories = popularCategorySlugs.map(slug => categoryBySlug.get(slug)).filter((c): c is Category => Boolean(c));
   const hero = getProductFallbackImage("apple-iphone-17-256");
   const samsung = getProductFallbackImage("samsung-galaxy-a17-4g-128-4");
 
@@ -89,7 +93,7 @@ export default async function HomePage() {
       <nav className="border-t border-white/10 bg-[#fff] text-[#333]">
         <div className="mx-auto flex max-w-[1440px] items-center gap-5 overflow-x-auto px-4 py-2.5 text-[10px] font-semibold [scrollbar-width:none] sm:px-7 sm:text-[11px]">
           <Link href="/products" className="shrink-0 text-[#bd1749]">پیشنهادهای ویژه</Link>
-          {categories.map(c => <Link key={c.id} href={"/category/"+c.slug} className="shrink-0 hover:text-[#c5164c]">{labels[c.slug] ?? c.name}</Link>)}
+          {rootCategories.map(c => <Link key={c.id} href={"/category/"+c.slug} className="shrink-0 hover:text-[#c5164c]">{labels[c.slug] ?? c.name}</Link>)}
           <Link href="/compare" className="shrink-0 hover:text-[#c5164c]">مقایسه محصولات</Link>
         </div>
       </nav>
@@ -109,9 +113,17 @@ export default async function HomePage() {
       </section>
 
       <section className="mt-6">
-        <div className="mb-3 flex items-center justify-between"><h2 className="text-base font-extrabold sm:text-lg">دسته‌بندی‌های محبوب</h2><Link href="/products" className="text-[10px] font-bold text-[#bd1749]">همه دسته‌ها</Link></div>
-        <div className="grid grid-cols-4 gap-2 sm:grid-cols-8 sm:gap-3">
-          {categories.slice(0,8).map(c => { const Icon = categoryIcons[c.slug] ?? PackageOpen; return <Link key={c.id} href={"/category/"+c.slug} className="group flex min-h-[105px] flex-col items-center justify-center gap-2 rounded-xl border border-[#ededed] bg-white px-2 py-3 shadow-[0_2px_8px_rgba(0,0,0,.025)] transition hover:-translate-y-0.5 hover:border-[#e9b5c5] hover:shadow-md sm:min-h-[125px]"><span className="grid size-12 place-items-center rounded-lg bg-[#f7f7f7] text-[#343b45] group-hover:bg-[#fff0f4] group-hover:text-[#bd1749]"><Icon size={25} strokeWidth={1.5}/></span><span className="text-center text-[9px] font-semibold leading-4 sm:text-[10px]">{labels[c.slug] ?? c.name}</span></Link>; })}
+        <div className="mb-3 flex items-center justify-between"><div><p className="text-[9px] font-black tracking-[.18em] text-[#bd1749]">POPULAR CATEGORIES</p><h2 className="mt-1 text-base font-extrabold sm:text-lg">دسته‌بندی‌های محبوب</h2></div><Link href="/products" className="text-[10px] font-bold text-[#bd1749]">همه دسته‌ها</Link></div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-10 sm:gap-3">
+          {popularCategories.map(c => {
+            const visual = getCategoryFallbackImage(c.slug);
+            return <Link key={c.id} href={"/category/"+c.slug} className="group flex min-h-[126px] flex-col items-center justify-between rounded-xl border border-[#ededed] bg-white px-2 py-3 shadow-[0_2px_8px_rgba(0,0,0,.025)] transition hover:-translate-y-0.5 hover:border-[#e9b5c5] hover:shadow-md sm:min-h-[142px]">
+              <span className="grid h-[82px] w-full place-items-center overflow-hidden rounded-lg bg-[#fafafa]">
+                {visual && <Image src={visual.src} alt={visual.alt} width={110} height={82} unoptimized className="h-full w-full object-contain p-1 transition duration-300 group-hover:scale-105"/>}
+              </span>
+              <span className="mt-2 text-center text-[9px] font-semibold leading-4 text-[#373c44] group-hover:text-[#bd1749] sm:text-[10px]">{labels[c.slug] ?? c.name}</span>
+            </Link>;
+          })}
         </div>
       </section>
     </div>
@@ -125,20 +137,20 @@ export default async function HomePage() {
             const variant = rows[0];
             const dbImage = imageMap.get(product.id);
             const dbSrc = dbImage && getImageUrl ? getImageUrl(dbImage.storage_path) : null;
-            const fallback = getProductFallbackImage(product.slug);
+            const fallback = getProductFallbackImage(product.slug,categorySlugById.get(product.category_id ?? ""));
             const src = dbSrc || fallback?.src || null;
             const inStock = rows.some(v => v.stock_quantity > 0);
             return <article key={product.id} className="group relative overflow-hidden rounded-xl border border-[#ededed] bg-white transition hover:-translate-y-0.5 hover:border-[#e6b4c3] hover:shadow-[0_8px_24px_rgba(0,0,0,.07)]">
               <Link href={"/products/"+product.slug} className="block">
                 <div className="relative grid aspect-square place-items-center bg-[#fafafa]">
                   {src ? <Image src={src} alt={fallback?.alt || product.name} width={360} height={360} unoptimized={!dbSrc} className="h-full w-full object-contain p-3 transition group-hover:scale-105"/> : <PackageOpen size={42} className="text-[#c9c9c9]"/>}
-                  <span className={"absolute right-2 top-2 rounded px-1.5 py-1 text-[8px] font-bold "+(inStock?"bg-[#e9f7ed] text-[#27834a]":"bg-[#f1f1f1] text-[#777]")}>{inStock?"موجود":"ناموجود"}</span>
+                  <span className={"absolute right-2 top-2 rounded px-1.5 py-1 text-[8px] font-bold "+(inStock?"bg-[#e9f7ed] text-[#27834a]":"bg-[#f1f1f1] text-[#777]")}>{inStock?"موجود":rows.length?"ناموجود":"در حال تکمیل"}</span>
                 </div>
                 <div className="px-3 pb-2 pt-2.5">
                   <div className="mb-1 text-[8px] font-bold text-[#c5164c]">DRAGON STORE</div>
                   <h3 className="line-clamp-2 min-h-10 text-[10px] font-bold leading-5 text-[#30343a] sm:text-[11px]">{product.name}</h3>
                   <div className="mt-2 border-t border-[#f0f0f0] pt-2">
-                    {variant ? <><span className="block text-[8px] text-[#999]">{variant.price_source_url?"قیمت مرجع":"قیمت فروش"}</span><b className="mt-1 block text-[12px] font-black text-[#272727] sm:text-sm">{toman(Number(variant.price_toman))} <small className="text-[8px] font-normal text-[#777]">تومان</small></b></> : <span className="text-[9px] text-[#999]">قیمت اعلام نشده</span>}
+                    {variant ? <><span className="block text-[8px] text-[#999]">{variant.price_source_url?"قیمت مرجع":"قیمت فروش"}</span><b className="mt-1 block text-[12px] font-black text-[#272727] sm:text-sm">{toman(Number(variant.price_toman))} <small className="text-[8px] font-normal text-[#777]">تومان</small></b></> : <span className="text-[9px] font-semibold text-[#9a6b45]">قیمت در حال تکمیل</span>}
                   </div>
                 </div>
               </Link>
