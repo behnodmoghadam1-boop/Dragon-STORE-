@@ -36,7 +36,7 @@ export default async function CategoryPage({params}:{params:Promise<{slug:string
     const price=v.length?Math.min(...v.map(x=>Number(x.price_toman))):null;
     const img=(images??[]).find(x=>x.product_id===p.id);
     const src=img?supabase.storage.from("product-images").getPublicUrl(img.storage_path).data.publicUrl:null;
-    return <article key={p.id} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
+    return <Link key={p.id} href={`/products/${p.slug}`} className="block overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
      <div className="grid aspect-square place-items-center bg-neutral-50">{src?<Image src={src} alt={p.name} width={480} height={480} className="h-full w-full object-contain p-5"/>:<PackageOpen className="text-neutral-300" size={44}/>}</div>
      <div className="p-4"><h2 className="font-bold leading-7">{p.name}</h2>{p.summary&&<p className="mt-2 line-clamp-2 text-xs leading-6 text-neutral-500">{p.summary}</p>}<div className="mt-4 flex items-end justify-between gap-2"><div>{price!==null?<><p className="text-xs text-neutral-400">شروع قیمت</p><p className="mt-1 font-black tabular-nums">{price.toLocaleString("fa-IR")} <span className="text-xs font-normal">تومان</span></p></>:<p className="text-xs text-neutral-400">قیمت اعلام نشده</p>}<p className="mt-1 text-[11px] text-neutral-400">{available.length?"موجود":"ناموجود"}</p></div><span className="inline-flex items-center gap-1 text-xs font-bold text-red-700">جزئیات <ArrowLeft size={14}/></span></div></div>
     </article>
