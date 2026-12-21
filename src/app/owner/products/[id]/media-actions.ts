@@ -18,19 +18,30 @@ export async function saveSpecifications(formData: FormData) {
   const productId = String(formData.get("productId") ?? "");
   const raw = String(formData.get("specifications") ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(productId) || raw.length > 30000) redirect("/owner/products?error=invalid");
-  const specifications: Array<{ group: string; label: string; value: string }> = [];
-  for (const line of raw.split("\n").map((v) => v.trim()).filter(Boolean)) {
-    const [group, label, ...rest] = line.split("|").map((v) => v.trim());
-    const value = rest.join(" | ").trim();
-    if (!group || !label || !value || group.length > 80 || label.length > 100 || value.length > 500 || specifications.length >= 100) {
-      redirect(`/owner/products/${productId}?specError=invalid`);
-    }
-    specifications.push({ group, label, value });
+  const specs: Array<{group:string;label:string;value:string}> = [];
+  const attrs: Array<{attribute_key:string;attribute_group:string;attribute_label:string;attribute_value:string}> = [];
+  const aliases: Record<string,string> = {
+    "سوکت پردازنده":"cpu_socket","سوکت":"cpu_socket","پردازنده":"cpu_model","سازنده پردازنده":"cpu_brand",
+    "نوع رم":"ram_type","نسل رم":"ram_type","ظرفیت رم":"ram_size","چیپست مادربرد":"motherboard_chipset",
+    "کارت گرافیک":"gpu_model","حافظه گرافیک":"gpu_memory","اندازه نمایشگر":"laptop_screen_size",
+    "پردازنده لپ‌تاپ":"laptop_cpu","کارت گرافیک لپ‌تاپ":"laptop_gpu","رم لپ‌تاپ":"laptop_ram","حافظه لپ‌تاپ":"laptop_storage"
+  };
+  const seen=new Set<string>();
+  for (const [i,line] of raw.split("\n").map(v=>v.trim()).filter(Boolean).entries()) {
+    const parts=line.split("|").map(v=>v.trim());
+    const group=parts[0]??"";
+    const explicit=parts.length>=4;
+    const key=explicit?parts[1]:(aliases[parts[1]??""]??"spec_"+String(i+1).padStart(2,"0"));
+    const label=explicit?parts[2]:parts[1];
+    const value=(explicit?parts.slice(3):parts.slice(2)).join(" | ").trim();
+    if(!group||!key||!label||!value||!/^[a-z][a-z0-9_]{1,63}$/.test(key)||group.length>80||label.length>100||value.length>300||seen.has(key)||specs.length>=100) redirect("/owner/products/"+productId+"?specError=invalid");
+    seen.add(key);specs.push({group,label,value});
+    attrs.push({attribute_key:key,attribute_group:group,attribute_label:label,attribute_value:value});
   }
-  const supabase = await authorized(productId);
-  const { error } = await supabase.from("products").update({ specifications }).eq("id", productId);
-  if (error) redirect(`/owner/products/${productId}?specError=save`);
-  redirect(`/owner/products/${productId}?specSaved=1`);
+  const supabase=await authorized(productId);
+  const {error}=await supabase.rpc("save_product_specifications",{p_product_id:productId,p_specifications:specs,p_attributes:attrs});
+  if(error) redirect("/owner/products/"+productId+"?specError=save");
+  redirect("/owner/products/"+productId+"?specSaved=1");
 }
 
 export async function addProductVideoUrl(formData: FormData) {

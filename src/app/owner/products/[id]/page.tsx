@@ -72,10 +72,10 @@ export default async function ProductDetail({params,searchParams}:{params:Promis
    {query.videoError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">لینک ویدیو معتبر نیست یا ذخیره آن انجام نشد. فقط لینک HTTPS یوتیوب و ویمئو پذیرفته می‌شود.</p>}
    <section className="mt-8 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7">
     <div className="flex items-center gap-2"><SlidersHorizontal className="text-red-700"/><h2 className="text-lg font-black">ویژگی‌ها و مشخصات فنی</h2></div>
-    <p className="mt-2 text-sm leading-6 text-neutral-500">هر خط را به شکل «گروه | ویژگی | مقدار» وارد کن. می‌توانی هر تعداد ویژگی مانند نمایشگر، پردازنده، دوربین، باتری، شبکه و اقلام داخل جعبه اضافه کنی.</p>
+    <p className="mt-2 text-sm leading-6 text-neutral-500">قالب معمولی: گروه | ویژگی | مقدار. برای فیلترهای تخصصی از قالب چهارستونه استفاده کن: گروه | کلید انگلیسی | عنوان ویژگی | مقدار. کلیدهای پشتیبانی‌شده شامل cpu_socket، ram_type، gpu_model، laptop_cpu، laptop_ram، laptop_gpu و laptop_screen_size هستند.</p>
     <form action={saveSpecifications} className="mt-4 space-y-3">
      <input type="hidden" name="productId" value={product.id}/>
-     <textarea name="specifications" rows={10} dir="rtl" defaultValue={specLines} placeholder={"نمایشگر | اندازه | 6.7 اینچ\nنمایشگر | نرخ نوسازی | 120 هرتز\nسخت‌افزار | پردازنده | Snapdragon ...\nدوربین | دوربین اصلی | 50 مگاپیکسل\nباتری | ظرفیت | 5000 میلی‌آمپر ساعت"} className="w-full rounded-xl border border-neutral-300 p-3 text-sm leading-7 outline-none focus:border-red-600"/>
+     <textarea name="specifications" rows={10} dir="rtl" defaultValue={specLines} placeholder={"سخت‌افزار | cpu_socket | سوکت پردازنده | AM5\nحافظه | ram_type | نوع رم | DDR5\nگرافیک | gpu_model | کارت گرافیک | RTX 5070\nلپ‌تاپ | laptop_ram | حافظه رم | 32GB\nنمایشگر | laptop_screen_size | اندازه نمایشگر | 16 اینچ"} className="w-full rounded-xl border border-neutral-300 p-3 text-sm leading-7 outline-none focus:border-red-600"/>
      <button className="rounded-xl bg-red-700 px-5 py-3 text-sm font-bold text-white">ذخیره مشخصات فنی</button>
     </form>
    </section>
