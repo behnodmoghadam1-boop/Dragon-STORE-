@@ -1,15 +1,50 @@
 import Link from "next/link";
-import { ArrowRight, Search, SlidersHorizontal, Smartphone } from "lucide-react";
-
-export const metadata = { title: "محصولات موبایل" };
-
-export default function ProductsPage() {
-  return <main dir="rtl" className="min-h-screen bg-[#f7f7f5]">
-    <header className="border-b border-neutral-200 bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5"><Link href="/" className="font-black tracking-wide">DRAGON STORE</Link><Link href="/" className="flex items-center gap-2 text-sm text-neutral-500 hover:text-red-700"><ArrowRight size={16}/> بازگشت به خانه</Link></div></header>
-    <div className="mx-auto max-w-7xl px-5 py-12">
-      <p className="text-xs font-bold tracking-widest text-red-700">STORE / CATALOG</p><h1 className="mt-3 text-3xl font-black">گوشی‌ها و محصولات</h1><p className="mt-3 text-sm text-neutral-500">محصول مناسب خودت را در کاتالوگ دراگون استور پیدا کن.</p>
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row"><div className="flex flex-1 items-center gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-400"><Search size={18}/> جست‌وجوی نام یا مدل محصول</div><button type="button" disabled className="flex items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-5 py-3 text-sm text-neutral-400"><SlidersHorizontal size={17}/> فیلترها (به‌زودی)</button></div>
-      <div className="mt-12 rounded-3xl border border-dashed border-neutral-300 bg-white px-6 py-16 text-center"><span className="mx-auto grid size-16 place-items-center rounded-2xl bg-neutral-100 text-neutral-500"><Smartphone size={28}/></span><h2 className="mt-5 text-lg font-bold">کاتالوگ در حال راه‌اندازی است</h2><p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-neutral-500">به‌محض اتصال پایگاه داده و ثبت محصولات واقعی، فهرست کالاها، قیمت‌ها و موجودی معتبر در این بخش نمایش داده می‌شود.</p><Link href="/" className="mt-7 inline-flex rounded-xl bg-neutral-950 px-5 py-3 text-sm text-white hover:bg-red-700">بازگشت به صفحه اصلی</Link></div>
-    </div>
-  </main>;
+import Image from "next/image";
+import {createClient} from "@/lib/supabase/server";
+import {ArrowLeft,ArrowRight,PackageOpen,Search,SlidersHorizontal} from "lucide-react";
+export const dynamic="force-dynamic";
+type Filters={q?:string;category?:string;brand?:string;minPrice?:string;maxPrice?:string;inStock?:string;sort?:string};
+export const metadata={title:"همه محصولات | DRAGON STORE",description:"جست‌وجو و مشاهده محصولات موبایل، گیمینگ، کامپیوتر و لوازم جانبی در دراگون استور."};
+export default async function ProductsPage({searchParams}:{searchParams:Promise<Filters>}){
+ const f=await searchParams;const supabase=await createClient();
+ const [{data:categories},{data:brands}]=await Promise.all([
+  supabase.from("categories").select("id,name,slug,parent_id").eq("is_active",true).order("sort_order"),
+  supabase.from("brands").select("id,name").eq("is_active",true).order("name")
+ ]);
+ let categoryIds:string[]|null=null;
+ if(f.category){const {data:category}=await supabase.from("categories").select("id").eq("slug",f.category).eq("is_active",true).maybeSingle();if(category){const {data:children}=await supabase.from("categories").select("id").eq("parent_id",category.id).eq("is_active",true);categoryIds=[category.id,...(children??[]).map(c=>c.id)];}else categoryIds=[];}
+ const {data:allProducts,error}=await supabase.from("products").select("id,name,slug,summary,brand_id,category_id,created_at").eq("status","active").order("created_at",{ascending:false}).limit(100);
+ let products=allProducts??[];
+ if(categoryIds)products=products.filter(p=>categoryIds!.includes(p.category_id??""));
+ if(f.q){const q=f.q.trim().slice(0,100).toLocaleLowerCase("fa");products=products.filter(p=>p.name.toLocaleLowerCase("fa").includes(q)||(p.summary??"").toLocaleLowerCase("fa").includes(q));}
+ if(f.brand)products=products.filter(p=>p.brand_id===f.brand);
+ let allowed=new Set(products.map(p=>p.id));
+ const min=f.minPrice&&/^\d+$/.test(f.minPrice)?Number(f.minPrice):null;
+ const max=f.maxPrice&&/^\d+$/.test(f.maxPrice)?Number(f.maxPrice):null;
+ if((min!==null||max!==null||f.inStock==="1")&&allowed.size){let query=supabase.from("product_variants").select("product_id").in("product_id",[...allowed]).eq("is_active",true);if(min!==null)query=query.gte("price_toman",min);if(max!==null)query=query.lte("price_toman",max);if(f.inStock==="1")query=query.gt("stock_quantity",0);const {data}=await query;const matched=new Set((data??[]).map(v=>v.product_id));allowed=new Set([...allowed].filter(id=>matched.has(id)));}
+ products=products.filter(p=>allowed.has(p.id));
+ const ids=products.map(p=>p.id);
+ const [{data:variants},{data:images}]=ids.length?await Promise.all([
+  supabase.from("product_variants").select("product_id,price_toman,stock_quantity").in("product_id",ids).eq("is_active",true),
+  supabase.from("product_images").select("product_id,storage_path,is_primary,sort_order").in("product_id",ids).order("is_primary",{ascending:false}).order("sort_order")
+ ]):[{data:[]},{data:[]}];
+ const getPrice=(id:string)=>{const rows=(variants??[]).filter(v=>v.product_id===id);return rows.length?Math.min(...rows.map(v=>Number(v.price_toman))):null;};
+ products=[...products].sort((a,b)=>f.sort==="price_asc"?(getPrice(a.id)??Number.MAX_SAFE_INTEGER)-(getPrice(b.id)??Number.MAX_SAFE_INTEGER):f.sort==="price_desc"?(getPrice(b.id)??-1)-(getPrice(a.id)??-1):new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
+ const hasFilters=Object.values(f).some(Boolean);
+ return <main dir="rtl" className="min-h-screen bg-[#f7f7f5] text-neutral-900">
+  <header className="border-b border-neutral-200 bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5"><Link href="/" className="font-black tracking-wide">DRAGON STORE</Link><Link href="/" className="flex items-center gap-2 text-sm text-neutral-500"><ArrowRight size={16}/> صفحه اصلی</Link></div></header>
+  <div className="mx-auto max-w-7xl px-5 py-10"><p className="text-xs font-bold tracking-widest text-red-700">STORE / CATALOG</p><h1 className="mt-2 text-3xl font-black">همه محصولات</h1><p className="mt-3 text-sm text-neutral-500">گوشی، کنسول بازی، قطعات کامپیوتر، لپ‌تاپ و لوازم جانبی را جست‌وجو و فیلتر کن.</p>
+   <div className="mt-6 flex flex-wrap gap-2">{(categories??[]).filter(c=>!c.parent_id).map(c=><Link key={c.id} href={"/category/"+c.slug} className="rounded-full border border-neutral-200 bg-white px-4 py-2 text-xs hover:border-red-300">{c.name}</Link>)}</div>
+   <form method="get" className="mt-7 rounded-2xl border border-neutral-200 bg-white p-5"><h2 className="mb-4 flex items-center gap-2 font-bold"><SlidersHorizontal size={18}/> فیلتر کاتالوگ</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <label className="grid gap-1 text-xs text-neutral-500">نام یا مدل محصول<input name="q" defaultValue={f.q} placeholder="جست‌وجو..." className="rounded-lg border border-neutral-200 px-3 py-2.5 text-sm"/></label>
+    <label className="grid gap-1 text-xs text-neutral-500">دسته‌بندی<select name="category" defaultValue={f.category??""} className="rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm"><option value="">همه دسته‌ها</option>{(categories??[]).filter(c=>!c.parent_id).map(parent=><optgroup key={parent.id} label={parent.name}><option value={parent.slug}>{parent.name}</option>{(categories??[]).filter(c=>c.parent_id===parent.id).map(child=><option key={child.id} value={child.slug}>{child.name}</option>)}</optgroup>)}</select></label>
+    <label className="grid gap-1 text-xs text-neutral-500">برند<select name="brand" defaultValue={f.brand??""} className="rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm"><option value="">همه برندها</option>{(brands??[]).map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+    <label className="grid gap-1 text-xs text-neutral-500">حداقل قیمت<input name="minPrice" inputMode="numeric" defaultValue={f.minPrice} className="rounded-lg border border-neutral-200 px-3 py-2.5 text-sm"/></label>
+    <label className="grid gap-1 text-xs text-neutral-500">حداکثر قیمت<input name="maxPrice" inputMode="numeric" defaultValue={f.maxPrice} className="rounded-lg border border-neutral-200 px-3 py-2.5 text-sm"/></label>
+    <label className="grid gap-1 text-xs text-neutral-500">مرتب‌سازی<select name="sort" defaultValue={f.sort??"newest"} className="rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm"><option value="newest">جدیدترین</option><option value="price_asc">ارزان‌ترین</option><option value="price_desc">گران‌ترین</option></select></label>
+    <label className="flex items-center gap-2 self-end rounded-lg border border-neutral-200 px-3 py-3 text-sm"><input type="checkbox" name="inStock" value="1" defaultChecked={f.inStock==="1"}/> فقط موجودها</label>
+   </div><div className="mt-4 flex items-center gap-4"><button className="rounded-xl bg-neutral-950 px-5 py-3 text-sm font-bold text-white">اعمال فیلتر</button><Link href="/products" className="text-sm text-neutral-500">پاک کردن</Link><span className="mr-auto text-xs text-neutral-400">{products.length.toLocaleString("fa-IR")} کالا</span></div></form>
+   {error?<p className="mt-9 rounded-xl bg-red-50 p-5 text-sm text-red-800">دریافت کاتالوگ ناموفق بود.</p>:!products.length?<div className="mt-9 rounded-2xl border border-dashed border-neutral-300 bg-white p-12 text-center"><PackageOpen className="mx-auto text-neutral-400" size={36}/><h2 className="mt-4 font-bold">{hasFilters?"محصولی با این فیلترها پیدا نشد":"هنوز محصولی برای نمایش وجود ندارد"}</h2><p className="mt-2 text-sm text-neutral-500">پس از ثبت و انتشار محصولات واقعی توسط مدیر فروشگاه، کالاها در این صفحه نمایش داده می‌شوند.</p></div>:<div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{products.map(p=>{const rows=(variants??[]).filter(v=>v.product_id===p.id);const price=getPrice(p.id);const available=rows.some(v=>v.stock_quantity>0);const img=(images??[]).find(x=>x.product_id===p.id);const src=img?supabase.storage.from("product-images").getPublicUrl(img.storage_path).data.publicUrl:null;return <Link key={p.id} href={"/products/"+p.slug} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:-translate-y-1 hover:shadow-lg"><div className="grid aspect-square place-items-center bg-neutral-50">{src?<Image src={src} alt={p.name} width={480} height={480} className="h-full w-full object-contain p-5"/>:<PackageOpen className="text-neutral-300" size={44}/>}</div><div className="p-4"><h2 className="font-bold">{p.name}</h2>{p.summary&&<p className="mt-2 line-clamp-2 text-xs leading-6 text-neutral-500">{p.summary}</p>}<div className="mt-4 flex justify-between gap-2"><div>{price!==null?<p className="font-black">{price.toLocaleString("fa-IR")} <span className="text-xs font-normal">تومان</span></p>:<p className="text-xs text-neutral-400">قیمت اعلام نشده</p>}<p className="mt-1 text-xs text-neutral-400">{available?"موجود":"ناموجود"}</p></div><span className="flex items-center gap-1 text-xs font-bold text-red-700">جزئیات <ArrowLeft size={14}/></span></div></div></Link>})}</div>}
+  </div>
+ </main>;
 }
