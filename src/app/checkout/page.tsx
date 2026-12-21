@@ -3,6 +3,8 @@ import {redirect} from "next/navigation";
 import {ArrowRight,MapPin,ShieldCheck} from "lucide-react";
 import {createClient} from "@/lib/supabase/server";
 import {checkoutFromCart} from "../cart/actions";
+import StoreHeader from "@/components/store-header";
+import MobileDock from "@/components/mobile-dock";
 export const dynamic="force-dynamic";
 export const metadata={title:"تسویه‌حساب | DRAGON STORE"};
 export default async function CheckoutPage({searchParams}:{searchParams:Promise<{error?:string}>}){
@@ -17,7 +19,7 @@ export default async function CheckoutPage({searchParams}:{searchParams:Promise<
  const subtotal=(items??[]).reduce((sum,item)=>{const v=Array.isArray(item.product_variants)?item.product_variants[0]:item.product_variants;return sum+(v?Number(v.price_toman)*item.quantity:0);},0);
  const unavailable=(items??[]).some(item=>{const v=Array.isArray(item.product_variants)?item.product_variants[0]:item.product_variants;const p=v?.products?(Array.isArray(v.products)?v.products[0]:v.products):null;return !v?.is_active||!p||p.status!=="active"||v.stock_quantity<item.quantity;});
  const shippingConfigured=Boolean(settings?.shipping_configured);
- return <main dir="rtl" className="min-h-screen bg-[#f7f7f5] px-5 py-10"><div className="mx-auto max-w-3xl"><Link href="/cart" className="inline-flex items-center gap-2 text-sm text-neutral-500"><ArrowRight size={16}/> بازگشت به سبد</Link><header className="mt-7"><MapPin className="text-red-700"/><h1 className="mt-2 text-2xl font-black">تسویه‌حساب</h1><p className="mt-2 text-sm text-neutral-500">نشانی تحویل را انتخاب کن و سفارش را ثبت کن.</p></header>
+ return <main dir="rtl" className="min-h-screen bg-[#f7f7f7] px-4 pb-24 pt-6 text-[#202124] sm:px-6 sm:py-8 md:pb-10"><StoreHeader/><div className="mx-auto max-w-3xl"><Link href="/cart" className="inline-flex items-center gap-2 text-sm text-neutral-500"><ArrowRight size={16}/> بازگشت به سبد</Link><header className="mt-7"><MapPin className="text-red-700"/><h1 className="mt-2 text-2xl font-black">تسویه‌حساب</h1><p className="mt-2 text-sm text-neutral-500">نشانی تحویل را انتخاب کن و سفارش را ثبت کن.</p></header>
   {params.error&&<p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-800">{params.error==="shipping"?"مدیر فروشگاه هنوز هزینه ارسال را پیکربندی نکرده است.":params.error==="create"?"ثبت سفارش انجام نشد؛ موجودی، نشانی و سبد خرید را دوباره بررسی کن.":"اطلاعات تسویه‌حساب معتبر نیست."}</p>}
   {addressError?<p className="mt-5 text-sm text-red-700">دریافت نشانی‌ها ناموفق بود.</p>:!addresses?.length?<div className="mt-6 rounded-2xl border border-neutral-200 bg-white p-6"><p className="text-sm">برای ثبت سفارش ابتدا یک نشانی اضافه کن.</p><Link href="/account/addresses" className="mt-4 inline-block text-sm font-bold text-red-700">ثبت نشانی</Link></div>:null}
   {error&&<p className="mt-5 text-sm text-red-700">دریافت سبد خرید ناموفق بود.</p>}
@@ -29,5 +31,5 @@ export default async function CheckoutPage({searchParams}:{searchParams:Promise<
    {!shippingConfigured&&<p className="text-xs text-neutral-500">تا زمانی که مدیر هزینه ارسال را در پنل وارد نکند، ثبت سفارش امکان‌پذیر نیست.</p>}
    {unavailable&&<p className="text-xs text-red-700">موجودی بعضی کالاها تغییر کرده؛ به سبد خرید برگرد.</p>}
   </form>}
- </div></main>;
+ </div><MobileDock/></main>;
 }

@@ -61,3 +61,14 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Shared horizontal product/category rails and touch-friendly storefront controls. */
+.horizontal-rail {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-inline: contain;
+}
+.horizontal-rail::-webkit-scrollbar { display: none; }
+@media (max-width: 767px) {
+  html { scroll-padding-top: 7rem; }
+}

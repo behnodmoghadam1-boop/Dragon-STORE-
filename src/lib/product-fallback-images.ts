@@ -1,117 +1,144 @@
-export type ProductFallbackImage = { src: string; alt: string; source: string };
+export type ProductFallbackImage = { src:string; alt:string; source:string };
 
-const image = (file: string, alt: string): ProductFallbackImage => ({
-  src: `/catalog/${file}.svg`,
-  alt,
-  source: "تصویر طراحی‌شده برای DRAGON STORE",
-});
+const product = (src:string,alt:string,source="تصویر رسمی محصول") : ProductFallbackImage => ({src,alt,source});
 
-const CATEGORY_IMAGES: Record<string, ProductFallbackImage> = {
-  "mobile-phones": image("smartphone", "تصویر نمایشی گوشی هوشمند"),
-  "smartwatches": image("smartwatch", "تصویر نمایشی ساعت هوشمند"),
-  "headphones": image("headphones", "تصویر نمایشی هدفون بی‌سیم"),
-  "tablets": image("tablet", "تصویر نمایشی تبلت"),
-  "speakers": image("speaker", "تصویر نمایشی اسپیکر"),
-  "gaming-consoles": image("console", "تصویر نمایشی کنسول بازی"),
-  "playstation-5": image("console", "تصویر نمایشی کنسول بازی"),
-  "playstation-4": image("console", "تصویر نمایشی کنسول بازی"),
-  "playstation-3": image("console", "تصویر نمایشی کنسول بازی"),
-  "xbox-series-xs": image("console", "تصویر نمایشی کنسول بازی"),
-  "xbox-one": image("console", "تصویر نمایشی کنسول بازی"),
-  "xbox-360": image("console", "تصویر نمایشی کنسول بازی"),
-  "console-accessories": image("game-controller", "تصویر نمایشی دسته بازی"),
-  "laptops": image("laptop", "تصویر نمایشی لپ‌تاپ"),
-  "gaming-laptops": image("laptop", "تصویر نمایشی لپ‌تاپ گیمینگ"),
-  "student-laptops": image("laptop", "تصویر نمایشی لپ‌تاپ"),
-  "business-laptops": image("laptop", "تصویر نمایشی لپ‌تاپ اداری"),
-  "workstation-laptops": image("laptop", "تصویر نمایشی ورک‌استیشن"),
-  "computer-components": image("pc-components", "تصویر نمایشی قطعات کامپیوتر"),
-  "processors": image("pc-components", "تصویر نمایشی پردازنده"),
-  "graphics-cards": image("pc-components", "تصویر نمایشی کارت گرافیک"),
-  "motherboards": image("pc-components", "تصویر نمایشی مادربرد"),
-  "computer-memory": image("pc-components", "تصویر نمایشی حافظه رم"),
-  "storage-drives": image("pc-components", "تصویر نمایشی حافظه ذخیره‌سازی"),
-  "power-supplies": image("pc-components", "تصویر نمایشی منبع تغذیه"),
-  "pc-cases": image("pc-components", "تصویر نمایشی کیس کامپیوتر"),
-  "pc-cooling": image("pc-components", "تصویر نمایشی خنک‌کننده کامپیوتر"),
-  "monitors": image("tv", "تصویر نمایشی مانیتور"),
-  "keyboards-mice": image("pc-components", "تصویر نمایشی لوازم کامپیوتر"),
-  "televisions": image("tv", "تصویر نمایشی تلویزیون"),
-  "chargers": image("charger", "تصویر نمایشی شارژر"),
-  "cables": image("charger", "تصویر نمایشی کابل و شارژر"),
-  "power-banks": image("charger", "تصویر نمایشی پاوربانک"),
-  "holders": image("charger", "تصویر نمایشی پایه و هولدر"),
-  "accessories": image("charger", "تصویر نمایشی لوازم جانبی"),
-  "phone-cases": image("smartphone", "تصویر نمایشی قاب گوشی"),
-  "screen-protectors": image("smartphone", "تصویر نمایشی محافظ صفحه"),
-  "hair-dryers": image("hairdryer", "تصویر نمایشی سشوار"),
-  "mixers": image("mixer", "تصویر نمایشی همزن"),
-  "home-appliances": image("hairdryer", "تصویر نمایشی لوازم خانگی برقی"),
+// Only exact product-model matches belong here. Never substitute a generic category
+// illustration for an individual product (especially accessories such as phone cases).
+export const PRODUCT_FALLBACK_IMAGES: Record<string,ProductFallbackImage> = {
+  "samsung-galaxy-s25-ultra-256": product("https://multimedia.bbycastatic.ca/multimedia/products/1500x1500/189/18965/18965820.jpg","Samsung Galaxy S25 Ultra 256GB","Best Buy Canada"),
+  "apple-iphone-16-pro-256": product("https://ak-asset.jarir.com/akeneo-prod/asset/f/f/4/d/ff4deed48ac0aebf40e15a12aac13efa86fd62c8_642631.jpg","Apple iPhone 16 Pro 256GB","Jarir"),
+  "oneplus-13-512": product("https://www.proshop.fi/Images/1600x1200/3319811_ee96797ffbbb.png","OnePlus 13 512GB","Proshop"),
+  "spigen-tough-armor-galaxy-s25-ultra": product("https://i5.walmartimages.com/asr/f9d898cf-9878-4b21-916d-69a522ab6809.a93e245ded978e4becf7d928f08d2e4f.jpeg","Spigen Tough Armor MagFit for Galaxy S25 Ultra","Walmart"),
+  "ringke-onyx-iphone-16-pro": product("https://phonelife.cdn-norce.tech/4dd3ad20-f97e-45fd-9191-3a6975f3a151?f=webp&q=75&w=3840","Ringke Onyx for iPhone 16 Pro","PhoneLife"),
+  "samsung-galaxy-tab-s10-fe-128": product("https://shop.samsung.com/latin/ecu/pub/media/catalog/product/cache/a69170b4a4f0666a52473c2224ba9220/s/m/sm-x520n_galaxy-tab-s10-fe_blue_product-image_set-cut-all-1.png","Samsung Galaxy Tab S10 FE 128GB","Samsung"),
+  "anker-prime-20000mah": product("https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/101/MTA-157374614/anker_anker_powerbank_prime_20-000_mah_200w_-_sku_a1336_-_garansi_resmi_18_bulan_full09_u6l74czy.jpg","Anker Prime Power Bank 20000mAh","Anker"),
+  "anker-735-charger-65w": product("https://kotaku.com/app/uploads/2025/10/anker-65w.jpg","Anker 735 Charger 65W","Anker"),
+  "spigen-glas-tr-galaxy-s25": product("https://www.spigen.com/cdn/shop/files/detail_web_sp64e_glastr_ezfit_02.jpg?v=1736364147&width=1946","Spigen GLAS.tR EZ Fit for Galaxy S25","Spigen"),
+  "xiaomi-poco-c71-64-3": product("https://down-br.img.susercontent.com/file/sg-11134201-8261p-mj75ooc1jx8j46","Xiaomi Poco C71","Shopee"),
+  "logitech-g29-driving-force": product("https://hca.pe/storage/media/large_JfWoC9JRBdXnCb5AvbPD07J3zAhSq3pWSRhcvP14.webp","Logitech G29 Driving Force","HCA"),
+  "asus-vivobook-go-14": product("https://www.elon.no/media/catalog/product/cache/0614636f34e860ffe374018e58501beb/1/2/123905_1_161409358ff1a41a082f5fb53679b868.jpeg","ASUS Vivobook Go 14","Elon"),
+  "lexar-nm620-1tb": product("https://img.bobshop.co.za/f_auto%2Cc_fit%2Cw_900%2Ch_900%2Cd_notfound.png/user/5539174/1040_15ATicc0Zn.png","Lexar NM620 1TB NVMe SSD","Bobshop"),
+  "jbl-charge-5": product("https://cdn11.bigcommerce.com/s-3du79fd4vr/images/stencil/1280x1280/products/388/2248/399198-Product-0-I-638240333232040430__90719.1719380552.jpg?c=1","JBL Charge 5 Portable Speaker","JBL"),
+  "3mk-clear-case-redmi-note-14-4g": product("https://f00.esfr.pl/foto/1/157354402633/de79ab26b4b5d528301c202cb31bfde9/3mk-clear-case-do-xiaomi-redmi-note-14-4g-przezroczysty%2C157354402633_5.webp","3mk Clear Case for Xiaomi Redmi Note 14 4G","RTV EURO AGD"),
+  "3mk-flexibleglass-redmi-note-14-4g": product("https://mi-store.pl/hpeciai/b07ae15f6a31ec87014c8f538695c71f/pol_pl_Szklo-3mk-FlexibleGlass-Xiaomi-Redmi-Note-14-4G-3108_1.webp","3mk FlexibleGlass for Xiaomi Redmi Note 14 4G","Mi-Store"),
+  "amd-ryzen-7-9800x3d": product("https://cdn.visaovip.com/img/prod/processador-amd-ryzen-7-9800x3d-socket-am5-52-104mb/48934/688958.jpg","AMD Ryzen 7 9800X3D","Visão VIP"),
+  "kingston-hyperx-fury-ddr4-16gb": product("https://fujiokadistribuidor.vteximg.com.br/arquivos/ids/175903","Kingston HyperX Fury DDR4 16GB","Fujioka"),
+  "intel-core-i5-14400f": product("https://www.fabritec.pe/assets/media/producto/2171-102.jpg","Intel Core i5-14400F","Fabritec"),
+  "xbox-series-x-1tb": product("https://shopcgx.com/cdn/shop/products/f79cf7d6-8fe6-407d-817e-441767306365.png?v=1653168036","Xbox Series X 1TB","ShopCGX"),
+  "playstation-5-pro-2tb": product("https://www.maxgaming.dk/bilder/artiklar/zoom/32225_1.jpg?m=1726735961","PlayStation 5 Pro 2TB","MaxGaming"),
+  "samsung-galaxy-a26-5g-128-6": product("https://cdn.obchod-samsung.cz/files/photos/1600/2/278c3bd23f3f71c37ebe62d5fba14a740994e246.webp","Samsung Galaxy A26 5G","Samsung Store"),
+  "ugreen-foldable-phone-stand": product("https://i5.walmartimages.com/asr/3efef2ce-96b7-48c4-8a2d-1c08365b833a.2e1bf618f4450bf7fe98b6889fe8d35f.jpeg?odnBg=FFFFFF&odnHeight=768&odnWidth=768","UGREEN Foldable Aluminum Phone Stand","Walmart"),
+  "jbl-tune-770nc": product("https://cdn11.bigcommerce.com/s-sp9oc95xrw/images/stencil/1280x1280/products/19019/71234/1__05300.1701191481.jpg?c=2","JBL Tune 770NC","Ayoub Computers"),
+  "anker-soundcore-q20i": product("https://cdn.shopify.com/s/files/1/0516/3761/6830/files/20251230-142814_3840x.png?v=1767076187","Anker Soundcore Q20i","Soundcore"),
+  "samsung-galaxy-buds3-pro": product("https://proxymedia.woopic.com/api/v1/images/1618%2Fedithor%2Faccessoires%2FCarrousel_01_Galaxy_Buds3_Pro_Argent_504x504_6819bc89e92a1851e374bf04.png?format=504x504&saveas=webp&saveasquality=80","Samsung Galaxy Buds3 Pro","Orange"),
+  "apple-watch-ultra-2-49mm": product("https://img.globaldata.pt/products/MREH3PO-A.jpg","Apple Watch Ultra 2 49mm","Globaldata"),
+  "huawei-watch-gt5-46mm": product("https://vmart.pk/cdn/shop/files/HuaweiWatchGT546mm_3.jpg?v=1748856628","Huawei Watch GT 5 46mm","Vmart"),
+  "amazfit-balance": product("https://fr.amazfit.com/cdn/shop/files/5_7ba410d2-d351-45d3-9a98-ffbda9f295f3.jpg?v=1745292130&width=1946","Amazfit Balance","Amazfit"),
+  "samsung-galaxy-tab-s10-plus-256": product("https://www.virginmegastore.qa/medias/1020271-main.jpg?context=bWFzdGVyfHJvb3R8NTE2MDR8aW1hZ2UvanBlZ3xhR00yTDJneVpDOHhNRFl6TnprMU1qRXlNamt4TUM4eE1ESXdNamN4WDE5dFlXbHVMbXB3Wnd8NmMwMmRlNmRlMjRhYjk4ZTRkYzFiNTVlNTgxYTgxZjkxOTFjZDUzZDA4OGMzZTkyMDA4OWM0YjUzZWQ0ZDlhNA","Samsung Galaxy Tab S10 Plus","Virgin Megastore"),
+  "lenovo-tab-p12-128": product("https://files.foxtrot.com.ua/PhotoNew/6908515_7_638276099259360980.jpg","Lenovo Tab P12","Foxtrot"),
+  "ugreen-nexode-100w": product("https://thietbimangthc.com/images/i/cu-sac-nhanh-100w-gan-nexode-3c-1a-ho-tro-qc4-pd3-0-ugreen-40747-eu-cao-cap_683.jpg","UGREEN Nexode 100W Charger","Thiet Bi Mang"),
+  "baseus-blade-100w-20000mah": product("https://image.ceneostatic.pl/data/products/159085940/i-baseus-blade-20000mah-czarny-ppbl000301.jpg","Baseus Blade 20000mAh 100W Power Bank","Ceneo"),
+  "green-gp800a-ged-800w": product("https://en.green.net.tr/assets/filemanager/userfiles/green/PSU/GED-Series/GP800A-GED/GREEN-GP800A-GED-PSU-G-10.jpg","Green GP800A-GED 800W Power Supply","Green"),
+  "philips-series-5000-hair-dryer": product("https://philips-eshop.hr/cdn/shop/files/4527a3dbf81f4d3aa55fae77013b0c51.png?v=1749475665","Philips Series 5000 Hair Dryer BHD510/00","Philips"),
+  "anker-usb-c-cable-100w": product("https://cdn.mwave.com.au/images/400/anker_powerline_iii_100w_usbc_to_usbc_charging_cable_black_18m_ac93469_33598.jpg","Anker PowerLine III USB-C 100W Cable","Mwave"),
+  "samsung-galaxy-a17-4g-128-4": product("https://images.samsung.com/is/image/samsung/p6pim/ie/sm-a175flbbeub/gallery/ie-galaxy-a17-sm-a175-sm-a175flbbeub-549272485?$1164_776_PNG$=","Samsung Galaxy A17 4G","Samsung"),
+  "samsung-galaxy-a07-4g-64-4": product("https://www.samsungstoretunisie.tn/4443-large_default/samsung-galaxy-a07-4g-4go-64go-prix-tunisie.jpg","Samsung Galaxy A07 4G","Samsung Store"),
+  "apple-iphone-17-256": product("https://img-prd-pim.poorvika.com/cdn-cgi/image/width%3D500%2Cheight%3D500%2Cquality%3D75/product/Apple-iphone-17-lavender-256gb-Front-Back-View.png","Apple iPhone 17","Poorvika"),
+  "samsung-galaxy-a36-5g-128-8": product("https://mobileplanet.ua/uploads/product/2025-05-05/samsung-galaxy-a36-5g-8-256gb-awesome-white-sm-a36-338699.webp","Samsung Galaxy A36 5G","MobilePlanet"),
+  "samsung-galaxy-a57-128-8": product("https://www.costco.com.au/medias/sys_master/images/h93/hff/449114992082974.jpg","Samsung Galaxy A57","Costco"),
+  "google-pixel-9-pro-xl": product("https://multimedia.bbycastatic.ca/multimedia/products/1500x1500/181/18165/18165682.jpg","Google Pixel 9 Pro XL","Best Buy"),
+  "oneplus-13": product("https://bestandroidphone.in/uploads/default/original/2X/b/b20e912fcefd336e78a886cc397c83a69a3cd32d.jpeg","OnePlus 13","Best Android Phone"),
+  "redmi-note-14-pro-5g": product("https://www.mistore-greece.gr/getmetafile/5c2b264e-0503-4cff-a922-9b60808d532d/note14propurple-5g.aspx","Redmi Note 14 Pro 5G","Xiaomi Store"),
+  "samsung-galaxy-z-fold7-256": product("https://www.dateks.lv/images/pic/2400/2400/353/2049.jpg","Samsung Galaxy Z Fold7","Dateks"),
+  "lenovo-v15-g5-i3-1315u": product("https://www.dateks.lv/images/pic/2400/2400/286/2235.jpg","Lenovo V15 G5 i3","Dateks"),
+  "asus-tuf-gaming-f16-fx608jmr-rtx5060": product("https://cdn1.technopark.ru/technopark/photos_resized/product/1000_1000/812038/1_812038.jpg?timestamp=2025-12-21_16-27-44","ASUS TUF Gaming F16","Technopark"),
+  "asus-dual-rtx-5060-oc-8gb": product("https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_157729832/fee_786_587_png","ASUS Dual GeForce RTX 5060","MediaMarkt"),
+  "gigabyte-rtx-5070-windforce-oc-sff-12gb": product("https://files.pccasegear.com/images/GV-N5070WF3OC-12GD-thumbx.jpg","Gigabyte GeForce RTX 5070 Windforce","PCCaseGear"),
+  "playstation-5-slim-digital-cfi21": product("https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_164931757?align=center&ex=697&ey=523&format=webp&quality=60&resizesource=&sp=yes&strip=yes&trim=yes&unsharp=0.5x0.5&x=697&y=523","PlayStation 5 Slim Digital","MediaMarkt"),
+  "sony-dualsense-wireless-controller": product("https://puntoscolombia.vtexassets.com/arquivos/ids/33197307/711719574293.jpg?v=639172231093470000","Sony DualSense Wireless Controller","Puntos Colombia"),
+  "xbox-wireless-controller-carbon-black": product("https://cynexmall.com/web/product/big/202503/c2152294b152e26bfdd95bdc2e51716c.jpg","Xbox Wireless Controller Carbon Black","Cynex Mall"),
+  "sony-wh-1000xm5": product("https://www.sony.ro/image/6145c1d32e6ac8e63a46c912dc33c5bb?fmt=png-alpha","Sony WH-1000XM5","Sony"),
+  "apple-airpods-4": product("https://youget.pt/190765-large_default/auriculares-apple-airpods-4-white.jpg","Apple AirPods 4","YouGet"),
+  "samsung-galaxy-watch7-44mm": product("https://image-us.samsung.com/us/galaxy-watch7/FB8_GalaxyWatch7.jpg","Samsung Galaxy Watch7","Samsung"),
+  "xiaomi-watch-s4": product("https://i05.appmifile.com/542_item_hu/13/08/2025/deb4f1b8424d57d80e07e4b8801d4804.png?q=85&thumb=1&w=400","Xiaomi Watch S4","Xiaomi"),
+  "apple-watch-se-2-44mm": product("https://api.priceinkenya.com/media/128814/conversions/applewatchse2j-original.webp","Apple Watch SE (2nd Gen)","Price in Kenya"),
+  "apple-ipad-air-11-m3": product("https://images.priceoye.pk/apple-ipad-air-11-m3-chip-pakistan-priceoye-4g2yn.jpeg","Apple iPad Air 11-inch M3","PriceOye"),
+  "xiaomi-pad-7-128": product("https://www.price.com.hk/space/product/643000/643403_a46h3i_0.png","Xiaomi Pad 7","Price.com.hk"),
+  "spigen-liquid-air-iphone-16-pro": product("https://assets.gadgetandgear.com/upload/media/natural_titanium_liquid-air-case-for-iphone-16_pro.jpeg","Spigen Liquid Air Case for iPhone 16 Pro","Gadget & Gear"),
+  "spigen-rugged-armor-galaxy-s25-ultra": product("https://www.spigen.com/cdn/shop/files/detail_web_sp691_rugged_armor_magfit_blk_01.jpg?v=1744844656&width=1946","Spigen Rugged Armor for Galaxy S25 Ultra","Spigen"),
+  "dyson-supersonic-nural": product("https://tangs-prd-cdn.ascentismedia.com/ProductImages/1c973f4a-214f-42f2-b453-84ac34e00451/1/std/dyson-supersonic-nural-hair-dryer-ceramic-pinkrose-gold-250831075032.jpg","Dyson Supersonic Nural","TANGS"),
+  "bosch-mfq4030-hand-mixer": product("https://media3.bsh-group.com/Product_Shots/MCSA02082458_H4945_MFQ4030_1471874_def.webp","Bosch MFQ4030 Hand Mixer","Bosch"),
+  "samsung-qled-q70d-55": product("https://images.samsung.com/is/image/samsung/p6pim/eg/qa55q70dauxeg/gallery/eg-qled-q70d-qa55q70dauxeg-541004508","Samsung QLED Q70D 55-inch","Samsung"),
+  "tcl-c755-65": product("https://jum3a.com/cdn/shop/files/IMG-3122_2400x.jpg?v=1722433543","TCL C755 65-inch","Jum3a"),
+  "logitech-mx-master-3s": product("https://goldtop.co.il/upload_files/Logitech%20MX%20Master%203S.png","Logitech MX Master 3S","Goldtop"),
+  "deepcool-ak620": product("https://img.danuri.io/catalog-image/728/279/015/21d5380f67f94a4691e4e4256784be8c.jpg?_v=20260410172641","DeepCool AK620","Danuri"),
+  "nzxt-h6-flow": product("https://nzxt.com/cdn/shop/files/h6-flow-rgb-hero-white.png?v=1762528073&width=2000","NZXT H6 Flow","NZXT"),
+  "asus-prime-h610m-k-d4": product("https://cdn.inet.se/product/1600x900/1903717_0.jpg","ASUS Prime H610M-K D4","Inet"),
+  "lg-ultragear-27gs60f": product("https://p1.akcdn.net/full/1320047461.lg-ultragear-27gs60f-b.jpg","LG UltraGear 27GS60F","Akakce"),
 };
 
-export const PRODUCT_FALLBACK_IMAGES: Record<string, ProductFallbackImage> = {
-  "samsung-galaxy-a17-4g-128-4": {
-    src: "https://pimcdn.sharafdg.com/cdn-cgi/image/width%3D600%2Cheight%3D600%2Cfit%3Dpad%2Cformat%3Dwebp%2Cquality%3D70/images/S500940360_1?1779449805%3Fg=0",
-    alt: "Samsung Galaxy A17 4G front and rear",
-    source: "Sharaf DG",
-  },
-  "apple-iphone-17-256": {
-    src: "https://img-prd-pim.poorvika.com/cdn-cgi/image/width%3D500%2Cheight%3D500%2Cquality%3D75/product/Apple-iphone-17-lavender-256gb-Front-Back-View.png",
-    alt: "Apple iPhone 17 front and rear",
-    source: "Poorvika",
-  },
-  "playstation-5-slim-digital-cfi21": {
-    src: "https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_164931757?align=center&ex=697&ey=523&format=webp&quality=60&resizesource=&sp=yes&strip=yes&trim=yes&unsharp=0.5x0.5&x=697&y=523",
-    alt: "PlayStation 5 Slim Digital console and controller",
-    source: "MediaMarkt",
-  },
-  "gigabyte-rtx-5070-windforce-oc-sff-12gb": {
-    src: "https://www.ultrapc.ma/49287/gigabyte-geforce-rtx-5070-windforce-oc-sff-12go-gddr7.jpg",
-    alt: "Gigabyte GeForce RTX 5070 Windforce OC SFF graphics card",
-    source: "UltraPC",
-  },
-  "samsung-galaxy-a36-5g-128-8": {
-    src: "https://mobileplanet.ua/uploads/product/2025-05-05/samsung-galaxy-a36-5g-8-256gb-awesome-white-sm-a36-338699.webp",
-    alt: "Samsung Galaxy A36 5G front and rear",
-    source: "MobilePlanet",
-  },
-  "samsung-galaxy-a57-128-8": {
-    src: "https://www.costco.com.au/medias/sys_master/images/h93/hff/449114992082974.jpg",
-    alt: "Samsung Galaxy A57 front and rear",
-    source: "Costco",
-  },
+const categoryProducts: Record<string,string> = {
+  "processors":"amd-ryzen-7-9800x3d",
+  "graphics-cards":"asus-dual-rtx-5060-oc-8gb",
+  "motherboards":"asus-prime-h610m-k-d4",
+  "computer-memory":"kingston-hyperx-fury-ddr4-16gb",
+  "storage-drives":"lexar-nm620-1tb",
+  "power-supplies":"green-gp800a-ged-800w",
+  "gaming-laptops":"asus-tuf-gaming-f16-fx608jmr-rtx5060",
+  "student-laptops":"asus-vivobook-go-14",
+  "business-laptops":"lenovo-v15-g5-i3-1315u",
+  "playstation-5":"playstation-5-pro-2tb",
+  "xbox-series-xs":"xbox-series-x-1tb",
+  "gaming-consoles":"playstation-5-slim-digital-cfi21",
+  "digital-goods":"samsung-galaxy-watch7-44mm",
+  "mobile-phones":"samsung-galaxy-a17-4g-128-4",
+  "headphones":"sony-wh-1000xm5",
+  "televisions":"samsung-qled-q70d-55",
+  "laptops":"lenovo-v15-g5-i3-1315u",
+  "hair-dryers":"dyson-supersonic-nural",
+  "mixers":"bosch-mfq4030-hand-mixer",
+  "speakers":"jbl-charge-5",
+  "smartwatches":"samsung-galaxy-watch7-44mm",
+  "console-accessories":"sony-dualsense-wireless-controller",
+  "gaming-consoles":"playstation-5-slim-digital-cfi21",
+  "tablets":"apple-ipad-air-11-m3",
+  "computer-components":"asus-dual-rtx-5060-oc-8gb",
+  "phone-cases":"spigen-rugged-armor-galaxy-s25-ultra",
+  "screen-protectors":"spigen-glas-tr-galaxy-s25",
+  "pc-cases":"nzxt-h6-flow",
+  "pc-cooling":"deepcool-ak620",
+  "monitors":"lg-ultragear-27gs60f",
+  "keyboards-mice":"logitech-mx-master-3s",
+  "chargers":"ugreen-nexode-100w",
+  "power-banks":"baseus-blade-100w-20000mah",
+  "cables":"anker-usb-c-cable-100w",
+  "holders":"ugreen-foldable-phone-stand",
+  "home-appliances":"dyson-supersonic-nural",
+  "accessories":"anker-735-charger-65w",
 };
 
-function inferCategory(slug: string): string | null {
-  const s = slug.toLowerCase();
-  if (/watch|smartwatch/.test(s)) return "smartwatches";
-  if (/headphone|airpods|galaxy-buds|soundcore-q/.test(s)) return "headphones";
-  if (/ipad|galaxy-tab|redmi-pad|xiaomi-pad|lenovo-tab/.test(s)) return "tablets";
-  if (/speaker|sound-outdoor|charge-5|srs-xb|motion-plus/.test(s)) return "speakers";
-  if (/dualsense|controller|g29|switch-pro/.test(s)) return "console-accessories";
-  if (/playstation|xbox|nintendo-switch/.test(s)) return "gaming-consoles";
-  if (/iphone|galaxy-[a-z0-9]|redmi-note|poco-|pixel-|oneplus-|oppo-|honor-/.test(s)) return "mobile-phones";
-  if (/laptop|vivobook|thinkpad|ideapad|victus|tuf-gaming|lenovo-v/.test(s)) return "laptops";
-  if (/monitor|odyssey|ultragear|s2722/.test(s)) return "monitors";
-  if (/tv-|television|qled|oled|mini-led/.test(s)) return "televisions";
-  if (/hair-dryer|supersonic|s5000-hair/.test(s)) return "hair-dryers";
-  if (/mixer|mfq|hmp30/.test(s)) return "mixers";
-  if (/liquid-air|rugged-armor|phone-case|case-iphone|case-galaxy/.test(s)) return "phone-cases";
-  if (/ultraglass|glas-tr|screen-protector|tempered-glass/.test(s)) return "screen-protectors";
-  if (/prime-20000|blade-100w|power-bank|powerbank/.test(s)) return "power-banks";
-  if (/mx-master|blackwidow|rival-5/.test(s)) return "keyboards-mice";
-  if (/charger|gan|nexode|cable|usb-c|holder/.test(s)) return "chargers";
-  if (/rtx|radeon|ryzen|core-|cpu|motherboard|ram|ddr[45]|ssd|sn850|990-pro|ak620|hyper-212/.test(s)) return "computer-components";
+const categoryDrawings: Record<string,string> = {
+  "computer-memory":"/catalog/pc-components.svg","processors":"/catalog/pc-components.svg",
+  "graphics-cards":"/catalog/pc-components.svg","motherboards":"/catalog/pc-components.svg",
+  "storage-drives":"/catalog/pc-components.svg","power-supplies":"/catalog/pc-components.svg",
+  "xbox-series-xs":"/catalog/console.svg","xbox-one":"/catalog/console.svg",
+  "xbox-360":"/catalog/console.svg","playstation-5":"/catalog/console.svg",
+  "playstation-4":"/catalog/console.svg","playstation-3":"/catalog/console.svg",
+  "business-laptops":"/catalog/laptop.svg","student-laptops":"/catalog/laptop.svg",
+  "gaming-laptops":"/catalog/laptop.svg","workstation-laptops":"/catalog/laptop.svg",
+  "tablets":"/catalog/tablet.svg","chargers":"/catalog/charger.svg",
+   "power-banks":"/catalog/charger.svg","cables":"/catalog/charger.svg",
+  "hair-dryers":"/catalog/hairdryer.svg","mixers":"/catalog/mixer.svg",
+};
+
+export function getProductFallbackImage(slug:string): ProductFallbackImage | null {
+  return PRODUCT_FALLBACK_IMAGES[slug] ?? null;
+}
+
+export function getCategoryFallbackImage(categorySlug:string): ProductFallbackImage | null {
+  const exactSlug = categoryProducts[categorySlug];
+  if (exactSlug && PRODUCT_FALLBACK_IMAGES[exactSlug]) return PRODUCT_FALLBACK_IMAGES[exactSlug];
+  const drawing = categoryDrawings[categorySlug];
+  if (drawing) return {src:drawing,alt:"تصویر دسته‌بندی "+categorySlug,source:"DRAGON STORE"};
   return null;
-}
-
-export function getProductFallbackImage(slug: string, categorySlug?: string | null): ProductFallbackImage | null {
-  const exact = PRODUCT_FALLBACK_IMAGES[slug];
-  if (exact) return exact;
-  const category = categorySlug || inferCategory(slug);
-  return category ? CATEGORY_IMAGES[category] ?? null : null;
-}
-
-export function getCategoryFallbackImage(categorySlug: string): ProductFallbackImage | null {
-  return CATEGORY_IMAGES[categorySlug] ?? null;
 }

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import Image from "next/image";
-import { ArrowRight, PackageOpen, Trash2, ShoppingBag, ShieldCheck } from "lucide-react";
+import CatalogImage from "@/components/catalog-image";
+import StoreHeader from "@/components/store-header";
+import MobileDock from "@/components/mobile-dock";
+import { ArrowRight, PackageOpen, Trash2, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getProductFallbackImage } from "@/lib/product-fallback-images";
 import { removeCartItem, updateCartItem } from "./actions";
@@ -43,12 +45,9 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
     : { data: [] };
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f5f4f1] px-4 py-7 text-[#171b22] sm:px-6 sm:py-10">
+    <main dir="rtl" className="min-h-screen bg-[#f7f7f7] px-4 pb-24 pt-6 text-[#202124] sm:px-6 sm:py-8 md:pb-10">
+      <StoreHeader/>
       <div className="mx-auto max-w-6xl">
-        <header className="flex items-center justify-between rounded-2xl border border-[#e9e7e1] bg-white px-4 py-3 sm:px-5">
-          <Link href="/" className="inline-flex items-center gap-2.5"><span className="grid size-9 place-items-center rounded-xl bg-[#a71925] text-white"><ShoppingBag size={17} /></span><span className="text-sm font-black tracking-[.08em]">DRAGON STORE</span></Link>
-          <Link href="/products" className="inline-flex items-center gap-2 text-xs font-bold text-[#69717b] transition hover:text-[#a71925]"><ArrowRight size={15} /> ادامه خرید</Link>
-        </header>
 
         <div className="mt-8 flex flex-wrap items-end justify-between gap-3">
           <div><p className="text-[9px] font-black tracking-[.22em] text-[#a71925]">YOUR BAG</p><h1 className="mt-1.5 text-2xl font-black">سبد خرید</h1><p className="mt-1 text-xs text-[#818993]">قبل از ادامه، تعداد و موجودی کالاها را بررسی کن.</p></div>
@@ -78,9 +77,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
                 return (
                   <article key={row.id} className="rounded-2xl border border-[#e9e7e1] bg-white p-4 sm:p-5">
                     <div className="flex gap-4">
-                      <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#f7f5f1] sm:size-28">
-                        {src && row.product ? <Image src={src} alt={fallback?.alt || row.product.name} width={140} height={140} unoptimized={!databaseSrc} className="h-full w-full object-contain p-2" /> : <PackageOpen className="text-[#c2c0ba]" size={28} />}
-                      </div>
+                      <CatalogImage src={src} fallbackSrc={fallback?.src} alt={row.product?.name??"محصول"} className="size-24 shrink-0 rounded-xl sm:size-28" imageClassName="p-2"/>
                       <div className="min-w-0 flex-1">
                         <Link href={row.product ? "/products/" + row.product.slug : "/products"} className="font-bold leading-7 transition hover:text-[#a71925]">{row.product?.name ?? "محصول ناموجود"}</Link>
                         <p className="mt-1 text-xs text-[#7b838d]">{row.variant?.title ?? "تنوع حذف شده"}</p>
@@ -115,6 +112,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
           </div>
         )}
       </div>
+    <MobileDock/>
     </main>
   );
 }
