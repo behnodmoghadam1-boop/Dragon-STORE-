@@ -10,18 +10,40 @@
 ~~~dotenv
 NEXT_PUBLIC_SUPABASE_URL=https://bfibekvzmnsfhzfmtvhf.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
-SUPABASE_SECRET_KEY=
+RESEND_API_KEY=
+RESEND_FROM_EMAIL=
+NEXT_PUBLIC_SITE_URL=
 ~~~
-publishable key برای مرورگر است. secret key فقط در سرور مجاز است. هیچ مقدار محرمانه‌ای در GitHub ثبت نشده است.
+کلید Resend فقط در سرور استفاده می‌شود و نباید با پیشوند NEXT_PUBLIC_ تعریف شود. مقدار آن را در GitHub قرار نده.
 
-## تاریخچه migration
-۲۷ نسخه migration در پروژه فعال ثبت شده و همگی فایل SQL هم‌نام در supabase/migrations دارند. آخرین نسخه‌ها شامل سبد، رزرو سفارش، تنظیم هزینه ارسال، انتقال توابع حساس به private، ادغام RLS، برندها، wishlist، shipment، قیمت مرجع، تاریخچه تغییر قیمت، انقضای رزرو و زمان‌بندی pg_cron هستند.
+## Resend و ایمیل‌های سفارش
+ارسال رسید ثبت سفارش از مسیر سرور و API رسمی Resend انجام می‌شود. پس از ایجاد سفارش، ایمیل تأیید برای ایمیل حساب کاربر ارسال می‌شود. خطای سرویس ایمیل باعث لغو یا خراب‌شدن سفارش نمی‌شود.
 
-نسخه دیتابیس فعال را دوباره با دستورهای migration روی همان پروژه اعمال نکن. آزمون بازسازی صفر تا صد روی پروژه جداگانه لازم است و هنوز انجام نشده است.
+در Netlify این متغیرها را برای Production تنظیم کن:
+- RESEND_API_KEY: کلید محرمانه ساخته‌شده در Resend.
+- RESEND_FROM_EMAIL: فرستنده تأییدشده، مانند DRAGON STORE <orders@your-domain.com>.
+- NEXT_PUBLIC_SITE_URL: آدرس اصلی سایت Netlify.
+
+**مهم:** تا وقتی دامنه فرستنده در Resend تأیید نشده و RESEND_FROM_EMAIL تنظیم نشده باشد، ایمیل سفارش ارسال نمی‌شود. آدرس onboarding@resend.dev فقط برای تست محدود به نشانی‌های تأییدشده در Resend است و برای ارسال ایمیل به مشتریان فروشگاه مناسب نیست.
+
+برای ورود با OTP، Supabase Auth از SMTP جداگانه استفاده می‌کند. API Key به‌تنهایی Supabase SMTP را پیکربندی نمی‌کند. پس از تأیید دامنه فرستنده، در Supabase > Authentication > SMTP Settings از تنظیمات SMTP زیر استفاده کن:
+- Host: smtp.resend.com
+- Port: 465 (یا 587)
+- Username: resend
+- Password: کلید API از Resend
+- Sender email: آدرس تأییدشده از دامنه
+- Sender name: DRAGON STORE
+
+## لینک‌های تنظیمات
+- Resend domains: https://resend.com/domains
+- Resend API keys: https://resend.com/api-keys
+- Supabase SMTP: https://supabase.com/dashboard/project/bfibekvzmnsfhzfmtvhf/auth/smtp
+- Supabase Site URL و Redirect URLs: https://supabase.com/dashboard/project/bfibekvzmnsfhzfmtvhf/auth/url-configuration
+- Netlify Environment Variables: https://app.netlify.com/projects/silver-syrniki-0c6a9e/configuration/env
+- Netlify project: https://app.netlify.com/projects/silver-syrniki-0c6a9e
 
 ## Auth و ساخت اولین مالک
 مسیر ورود از OTP ایمیلی و callback /auth/confirm استفاده می‌کند. در Supabase Authentication دامنه Site URL و Redirect URLs را تنظیم کن و برای محیط تولید SMTP معتبر معرفی کن.
-
 پس از ثبت اولین حساب واقعی، ابتدا ایمیل/شناسه را بررسی کن:
 ~~~sql
 select id,email from auth.users order by created_at desc;
@@ -33,46 +55,10 @@ set role='owner'
 from auth.users u
 where u.id=p.id and lower(u.email)=lower('OWNER_EMAIL_HERE');
 ~~~
-این تغییر باید دقیقاً یک ردیف را اصلاح کند. در آخرین بررسی هنوز کاربری در دیتابیس ثبت نشده بود؛ ارتقای نقش مالک پس از ثبت‌نام انجام می‌شود.
+این تغییر باید دقیقاً یک ردیف را اصلاح کند. ارتقای نقش مالک پس از ثبت‌نام انجام می‌شود.
 
 ## تنظیم عملیات
 - هزینه ارسال را در /owner/settings/shipping ثبت کن. تا وقتی shipping_configured=true نشود، checkout ثبت سفارش را مسدود می‌کند.
 - محصولات واقعی را از /owner/products/new ثبت کن؛ دسته، برند، SKU، قیمت، موجودی، تصویر و ویژگی فنی را کامل وارد کن.
 - سفارش بدون درگاه در وضعیت pending_payment/unpaid می‌ماند؛ موجودی رزروشده پس از ۳۰ دقیقه با job زمان‌بندی‌شده آزاد می‌شود.
 - درگاه پرداخت بنا به تصمیم مالک به فاز پس از انتشار موکول شده است. SMS و کد تحویل نیز بعداً با سرویس‌دهنده معتبر متصل می‌شوند.
-
-## CI و انتشار
-GitHub Actions شامل install، lint، typecheck و production build است. تست Vitest/Playwright هنوز اضافه نشده‌اند. هیچ سایت Netlify به این مخزن متصل نشده و deploy انجام نشده است.
-## لینک‌های دقیق تنظیمات
-- فعال‌سازی Email OTP و تنظیم SMTP در Supabase: https://supabase.com/dashboard/project/bfibekvzmnsfhzfmtvhf/auth/smtp
-- دریافت Publishable Key: https://supabase.com/dashboard/project/bfibekvzmnsfhzfmtvhf/settings/api-keys
-- تنظیم Site URL و Redirect URLs: https://supabase.com/dashboard/project/bfibekvzmnsfhzfmtvhf/auth/url-configuration
-- راهنمای افزودن Environment Variables در Netlify: https://docs.netlify.com/build/environment-variables/overview/
-- SQL Editor برای ارتقای نقش مالک: https://supabase.com/dashboard/project/bfibekvzmnsfhzfmtvhf/sql/new
-- اتصال مخزن به Netlify: https://app.netlify.com/start
-
-### SMTP و ایمیل
-در Supabase > Authentication > SMTP Settings، نام فرستنده، آدرس فرستنده (مثلاً no-reply@your-domain.com)، SMTP host، پورت، username و password را از سرویس ایمیل خودت وارد کن. این آدرسِ فرستنده با ایمیل شخصیِ حساب مالک متفاوت است. برای نمونه می‌توانی در https://resend.com/signup حساب بسازی، دامنه فرستنده را تأیید و اطلاعات SMTP را در این بخش وارد کنی. رمز یا کلید SMTP را در GitHub یا چت قرار نده.
-
-### اتصال دامنه بعد از ساخت سایت
-پس از Import مخزن در Netlify، دامنه واقعی پروژه را در Authentication > URL Configuration وارد کن:
-- Site URL: `https://YOUR-SITE.netlify.app`
-- Redirect URL: `https://YOUR-SITE.netlify.app/auth/confirm`
-مقدار YOUR-SITE را با آدرس واقعی Netlify جایگزین کن.
-
-### ارتقای حساب مالک
-پس از ثبت‌نام و ورود با ایمیل مالک، در SQL Editor ابتدا اجرا کن:
-```sql
-select id,email from auth.users where lower(email)=lower('OWNER_EMAIL_HERE');
-```
-سپس:
-```sql
-update public.profiles p
-set role='owner'
-from auth.users u
-where u.id=p.id and lower(u.email)=lower('OWNER_EMAIL_HERE');
-```
-باید دقیقاً یک ردیف به‌روزرسانی شود. عبارت OWNER_EMAIL_HERE را با ایمیل خودت جایگزین کن.
-
-### زمان‌بندی سفارش‌ها
-job فعال `dragon-store-expire-unpaid-orders` هر پنج دقیقه اجرا می‌شود. سفارش‌های پرداخت‌نشده پس از ۳۰ دقیقه منقضی و موجودی آن‌ها آزاد می‌شود. پرداخت دستی یا جعلی فعال نیست.

@@ -1,6 +1,7 @@
 "use server";
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
+import {sendOrderConfirmationEmail} from "@/lib/email";
 
 export async function addToCart(formData:FormData){
  const variantId=String(formData.get("variantId")??"");
@@ -31,5 +32,6 @@ export async function checkoutFromCart(formData:FormData){
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login?next=/checkout");
  const {data:orderId,error}=await supabase.rpc("create_order_from_cart",{p_address_id:addressId,p_customer_note:note||null});
  if(error)redirect("/checkout?error="+(error.message.includes("shipping is not configured")?"shipping":"create"));
+ if (orderId && user.email) await sendOrderConfirmationEmail({to:user.email,orderId:String(orderId)});
  redirect("/account/orders/"+orderId+"?created=1");
 }
