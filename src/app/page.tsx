@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowLeft, ArrowUpLeft, Headphones, PackageCheck, ShieldCheck, Smartphone, Truck } from "lucide-react";
 
 const categories = [
@@ -14,21 +15,22 @@ export default function HomePage() {
       </div>
       <header className="sticky top-0 z-20 border-b border-neutral-200/80 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-4">
-          <a href="/" className="flex items-center gap-2" aria-label="صفحه اصلی دراگون استور">
+          <Link href="/" className="flex items-center gap-2" aria-label="صفحه اصلی دراگون استور">
             <span className="grid size-10 place-items-center rounded-xl bg-red-700 text-white"><Smartphone size={21}/></span>
             <span>
               <strong className="block text-lg tracking-wide">DRAGON STORE</strong>
               <small className="text-[10px] text-neutral-500">SMARTER WAY TO BUY</small>
             </span>
-          </a>
+          </Link>
           <nav className="hidden items-center gap-7 text-sm text-neutral-600 md:flex">
-            <a href="#categories" className="transition hover:text-red-700">دسته‌بندی‌ها</a>
-            <a href="#why-us" className="transition hover:text-red-700">چرا دراگون استور؟</a>
-            <a href="#contact" className="transition hover:text-red-700">ارتباط با ما</a>
+            <Link href="#categories" className="transition hover:text-red-700">دسته‌بندی‌ها</Link>
+            <Link href="#why-us" className="transition hover:text-red-700">چرا دراگون استور؟</Link>
+            <Link href="#contact" className="transition hover:text-red-700">ارتباط با ما</Link>
           </nav>
-          <div className="flex items-center gap-2"><a href="/login" className="hidden rounded-xl border border-neutral-200 px-4 py-2.5 text-sm text-neutral-700 hover:border-red-300 sm:block">ورود</a><a href="/products" className="flex items-center gap-2 rounded-xl bg-neutral-950 px-4 py-2.5 text-sm text-white transition hover:bg-red-700">
+          <div className="flex items-center gap-2"><Link href="/login" className="hidden rounded-xl border border-neutral-200 px-4 py-2.5 text-sm text-neutral-700 hover:border-red-300 sm:block">ورود</Link><Link href="/products" className="flex items-center gap-2 rounded-xl bg-neutral-950 px-4 py-2.5 text-sm text-white transition hover:bg-red-700">
             مشاهده محصولات <ArrowLeft size={16}/>
-          </a>
+          </Link>
+        </div>
         </div>
       </header>
 
@@ -41,8 +43,8 @@ export default function HomePage() {
             <h1 className="max-w-2xl text-4xl font-black leading-[1.5] md:text-6xl">گوشی بعدی‌ات،<br/><span className="text-red-500">انتخاب درست تو.</span></h1>
             <p className="mt-6 max-w-xl text-sm leading-8 text-neutral-300 md:text-base">برای پیدا کردن همراه هوشمند بعدی‌ات، با خیال آسوده مقایسه کن، بررسی کن و انتخاب کن.</p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <a href="#categories" className="inline-flex items-center gap-3 rounded-xl bg-red-700 px-6 py-3.5 text-sm font-bold transition hover:bg-red-600">شروع خرید <ArrowUpLeft size={18}/></a>
-              <a href="#why-us" className="rounded-xl border border-white/20 px-6 py-3.5 text-sm text-white/80 transition hover:bg-white/10">آشنایی با ما</a>
+              <Link href="#categories" className="inline-flex items-center gap-3 rounded-xl bg-red-700 px-6 py-3.5 text-sm font-bold transition hover:bg-red-600">شروع خرید <ArrowUpLeft size={18}/></Link>
+              <Link href="#why-us" className="rounded-xl border border-white/20 px-6 py-3.5 text-sm text-white/80 transition hover:bg-white/10">آشنایی با ما</Link>
             </div>
           </div>
           <div className="relative mx-auto flex aspect-square w-full max-w-[390px] items-center justify-center">
@@ -65,11 +67,11 @@ export default function HomePage() {
           <span className="hidden text-sm text-neutral-400 sm:block">دنیای تکنولوژی در یک انتخاب</span>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
-          {categories.map(({title,caption,icon:Icon},i)=><a key={title} href="#contact" className="group rounded-2xl border border-neutral-200 bg-white p-6 transition hover:-translate-y-1 hover:border-red-200 hover:shadow-xl hover:shadow-neutral-200/50">
+          {categories.map(({title,caption,icon:Icon},i)=><Link key={title} href="#contact" className="group rounded-2xl border border-neutral-200 bg-white p-6 transition hover:-translate-y-1 hover:border-red-200 hover:shadow-xl hover:shadow-neutral-200/50">
             <div className="mb-8 flex items-center justify-between"><span className="grid size-12 place-items-center rounded-xl bg-neutral-100 text-neutral-800 transition group-hover:bg-red-700 group-hover:text-white"><Icon size={22}/></span><span className="text-xs text-neutral-400">0{i+1}</span></div>
             <h3 className="font-bold">{title}</h3><p className="mt-2 text-sm text-neutral-500">{caption}</p>
             <div className="mt-6 flex items-center gap-2 text-xs font-bold text-red-700">مشاهده دسته <ArrowLeft size={15}/></div>
-          </a>)}
+          </Link>)}
         </div>
       </section>
 
