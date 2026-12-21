@@ -50,7 +50,8 @@ export default async function OwnerPage() {
         <Link href="/owner/inventory" className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-red-300"><Warehouse className="text-red-700"/><h2 className="mt-4 font-bold">مدیریت موجودی</h2><p className="mt-2 text-sm text-neutral-500">ثبت ورود و خروج کالا و مشاهده موجودی هر تنوع</p></Link>
         <Link href="/owner/categories" className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-red-300"><FolderTree className="text-red-700"/><h2 className="mt-4 font-bold">مدیریت دسته‌بندی‌ها</h2><p className="mt-2 text-sm text-neutral-500">ساخت دسته اصلی و زیر‌دسته برای همه گروه‌های فروشگاه</p></Link>
         <Link href="/owner/brands" className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-red-300"><Tags className="text-red-700"/><h2 className="mt-4 font-bold">مدیریت برندها</h2><p className="mt-2 text-sm text-neutral-500">ثبت برندها برای محصول و فیلتر کاتالوگ</p></Link>
-        <div className="rounded-2xl border border-neutral-200 bg-white p-6"><ClipboardList className="text-neutral-700"/><h2 className="mt-4 font-bold">سفارش‌ها</h2><p className="mt-2 text-sm text-neutral-500">نمایش و عملیات سفارش‌ها در مرحله بعد تکمیل می‌شود.</p></div>
+        <Link href="/owner/support" className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-red-300"><MessageSquare className="text-red-700"/><h2 className="mt-4 font-bold">پشتیبانی مشتریان</h2><p className="mt-2 text-sm text-neutral-500">مشاهده درخواست‌ها و پاسخ به مشتریان</p></Link>
+        <div className="rounded-2xl border border-neutral-200 bg-white p-6"><ClipboardList className="text-neutral-700"/><h2 className="mt-4 font-bold">سفارش‌ها</h2><p className="mt-2 text-sm text-neutral-500">مدیریت سفارش‌ها پس از راه‌اندازی سبد خرید و درگاه پرداخت تکمیل می‌شود.</p></div>
       </section>
     </div>
   </main>;
