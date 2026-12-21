@@ -1,27 +1,53 @@
-import { ArrowRight, Boxes, ClipboardList, LayoutDashboard, Settings, ShieldCheck, Users } from "lucide-react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ArrowRight, Boxes, ClipboardList, LayoutDashboard, ShieldCheck, Users } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
 
-const sections = [
-  { icon: Boxes, title: "مدیریت محصولات", detail: "کالاها، مدل‌ها، رنگ و ظرفیت" },
-  { icon: ClipboardList, title: "سفارش‌ها", detail: "بررسی و مدیریت سفارش‌های مشتریان" },
-  { icon: Users, title: "مشتریان", detail: "پروفایل و سوابق خرید" },
-  { icon: Settings, title: "تنظیمات فروشگاه", detail: "پیکربندی و سرویس‌های متصل" },
-];
-
+export const dynamic = "force-dynamic";
 export const metadata = { title: "DRAGO STORE | پنل مالک" };
 
-export default function OwnerPage() {
+function Metric({ label, value, icon: Icon }: { label: string; value: number | string; icon: typeof Boxes }) {
+  return <div className="rounded-2xl border border-neutral-200 bg-white p-5">
+    <div className="flex items-center justify-between"><span className="text-sm text-neutral-500">{label}</span><span className="grid size-10 place-items-center rounded-xl bg-neutral-100"><Icon size={18}/></span></div>
+    <p className="mt-5 text-3xl font-black tabular-nums">{value}</p>
+  </div>;
+}
+
+export default async function OwnerPage() {
+  let supabase;
+  try { supabase = await createClient(); } catch {
+    return <main dir="rtl" className="mx-auto max-w-xl p-8"><h1 className="text-2xl font-black">اتصال دیتابیس تنظیم نشده</h1><p className="mt-3 text-neutral-600">متغیرهای محیطی Supabase را تنظیم کنید تا پنل مالک فعال شود.</p></main>;
+  }
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login?next=/owner");
+  const { data: profile } = await supabase.from("profiles").select("role,full_name").eq("id", user.id).maybeSingle();
+  if (!profile || !["owner", "admin"].includes(profile.role)) {
+    return <main dir="rtl" className="mx-auto max-w-xl p-8"><div className="rounded-2xl border border-red-200 bg-white p-7"><ShieldCheck className="text-red-700" size={28}/><h1 className="mt-4 text-xl font-black">دسترسی مجاز نیست</h1><p className="mt-2 text-sm leading-7 text-neutral-600">این بخش فقط برای مالک و مدیر کل فروشگاه است. حساب شما مجوز ورود به پنل را ندارد.</p><Link className="mt-5 inline-block text-sm text-red-700" href="/">بازگشت به فروشگاه</Link></div></main>;
+  }
+
+  const [products, orders, customers] = await Promise.all([
+    supabase.from("products").select("id", { count: "exact", head: true }),
+    supabase.from("orders").select("id", { count: "exact", head: true }).in("status", ["pending_payment", "paid", "processing"]),
+    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "customer"),
+  ]);
+
   return <main dir="rtl" className="min-h-screen bg-[#f5f6f8] text-neutral-900">
     <aside className="fixed inset-y-0 right-0 hidden w-64 border-l border-neutral-200 bg-white p-6 lg:block">
-      <a href="/" className="text-xl font-black tracking-wide">DRAGO <span className="text-red-700">STORE</span></a>
+      <Link href="/" className="text-xl font-black tracking-wide">DRAGO <span className="text-red-700">STORE</span></Link>
       <p className="mt-1 text-xs text-neutral-400">پنل مدیریت مالک</p>
-      <div className="mt-12 flex items-center gap-3 rounded-xl bg-neutral-50 p-3"><span className="grid size-9 place-items-center rounded-lg bg-neutral-900 text-white"><ShieldCheck size={18}/></span><div><b className="block text-sm">ناحیه مدیریت</b><small className="text-xs text-neutral-400">دسترسی محدود</small></div></div>
-      <a href="/" className="mt-8 flex items-center gap-2 text-sm text-neutral-500 hover:text-red-700"><ArrowRight size={16}/> بازگشت به فروشگاه</a>
+      <div className="mt-12 flex items-center gap-3 rounded-xl bg-neutral-50 p-3"><span className="grid size-9 place-items-center rounded-lg bg-neutral-900 text-white"><ShieldCheck size={18}/></span><div><b className="block text-sm">دسترسی تأیید شد</b><small className="text-xs text-neutral-400">{profile.role === "owner" ? "مالک فروشگاه" : "مدیر کل"}</small></div></div>
+      <Link href="/" className="mt-8 flex items-center gap-2 text-sm text-neutral-500 hover:text-red-700"><ArrowRight size={16}/> بازگشت به فروشگاه</Link>
     </aside>
     <div className="mx-auto max-w-6xl px-5 py-8 lg:mr-64 lg:px-10">
-      <header className="flex items-center justify-between"><div><p className="text-xs font-semibold text-red-700">DRAGO STORE / OWNER</p><h1 className="mt-2 text-2xl font-black">داشبورد مدیریت</h1><p className="mt-2 text-sm text-neutral-500">نمای کلی فضای مدیریت فروشگاه</p></div><span className="grid size-11 place-items-center rounded-xl bg-white text-neutral-600 shadow-sm"><LayoutDashboard size={20}/></span></header>
-      <div className="mt-9 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-900"><b>حالت راه‌اندازی اولیه</b><br/>این صفحه هنوز به احراز هویت و مجوزهای مالک متصل نشده است. پیش از فعال‌سازی پنل، باید پروژه Supabase و سیاست‌های دسترسی امن تنظیم شوند. این مسیر فعلاً اطلاعات عملیاتی یا محرمانه‌ای نمایش نمی‌دهد.</div>
+      <header className="flex items-center justify-between"><div><p className="text-xs font-semibold text-red-700">DRAGO STORE / OWNER</p><h1 className="mt-2 text-2xl font-black">داشبورد مدیریت</h1><p className="mt-2 text-sm text-neutral-500">خوش آمدید {profile.full_name || user.email}</p></div><span className="grid size-11 place-items-center rounded-xl bg-white text-neutral-600 shadow-sm"><LayoutDashboard size={20}/></span></header>
+      <section className="mt-8 grid gap-4 sm:grid-cols-3">
+        <Metric label="کل محصولات" value={products.count ?? "—"} icon={Boxes}/>
+        <Metric label="سفارش‌های در جریان" value={orders.count ?? "—"} icon={ClipboardList}/>
+        <Metric label="مشتریان ثبت‌شده" value={customers.count ?? "—"} icon={Users}/>
+      </section>
       <section className="mt-8 grid gap-4 sm:grid-cols-2">
-        {sections.map(({icon:Icon,title,detail})=><div key={title} className="rounded-2xl border border-neutral-200 bg-white p-6"><span className="grid size-11 place-items-center rounded-xl bg-neutral-100 text-neutral-700"><Icon size={20}/></span><h2 className="mt-5 font-bold">{title}</h2><p className="mt-2 text-sm text-neutral-500">{detail}</p><span className="mt-5 inline-block text-xs text-neutral-400">در مرحله بعد فعال می‌شود</span></div>)}
+        <Link href="/owner/products" className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-red-300"><Boxes className="text-red-700"/><h2 className="mt-4 font-bold">مدیریت محصولات</h2><p className="mt-2 text-sm text-neutral-500">مشاهده محصولات و ورود به فرایند ثبت کالا</p></Link>
+        <div className="rounded-2xl border border-neutral-200 bg-white p-6"><ClipboardList className="text-neutral-700"/><h2 className="mt-4 font-bold">سفارش‌ها</h2><p className="mt-2 text-sm text-neutral-500">نمایش و عملیات سفارش‌ها در مرحله بعد تکمیل می‌شود.</p></div>
       </section>
     </div>
   </main>;
