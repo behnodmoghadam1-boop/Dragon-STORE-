@@ -1,13 +1,15 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
-import { ArrowRight, Layers3, PackagePlus } from "lucide-react";
+import { ArrowRight, Layers3, PackagePlus, SlidersHorizontal, Video } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { addVariants } from "./actions";
 import { uploadProductImage } from "./image-actions";
+import { addProductVideoUrl, saveSpecifications } from "./media-actions";
+import ProductVideoUploader from "./video-uploader";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "تنوع‌های محصول | DRAGO STORE" };
+export const metadata = { title: "مدیریت محصول | DRAGO STORE" };
 
 const errors: Record<string,string> = {
  invalid:"فرمت اطلاعات تنوع‌ها صحیح نیست؛ هر تنوع باید در یک خط و با جداکننده | وارد شود.",
@@ -17,7 +19,24 @@ const errors: Record<string,string> = {
  save:"ثبت تنوع‌ها انجام نشد؛ اطلاعات و دسترسی را بررسی کنید.",
 };
 
-export default async function ProductDetail({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{error?:string;added?:string;imageError?:string;imageUploaded?:string}>}) {
+function videoEmbed(raw: string) {
+ try {
+  const url = new URL(raw);
+  if (["youtu.be"].includes(url.hostname)) return `https://www.youtube-nocookie.com/embed/${url.pathname.slice(1)}`;
+  if (["youtube.com","www.youtube.com","www.youtube-nocookie.com"].includes(url.hostname)) {
+   const id = url.searchParams.get("v") || url.pathname.split("/").filter(Boolean).at(-1);
+   return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+  }
+  if (["vimeo.com","www.vimeo.com"].includes(url.hostname)) {
+   const id = url.pathname.split("/").filter(Boolean).at(-1);
+   return id && /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : null;
+  }
+  if (url.hostname === "player.vimeo.com" && url.pathname.startsWith("/video/")) return raw;
+ } catch {}
+ return null;
+}
+
+export default async function ProductDetail({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{error?:string;added?:string;imageError?:string;imageUploaded?:string;specError?:string;specSaved?:string;videoError?:string;videoSaved?:string}>}) {
  const {id}=await params;
  const query=await searchParams;
  let supabase;
@@ -26,10 +45,19 @@ export default async function ProductDetail({params,searchParams}:{params:Promis
  if(!user) redirect("/login?next=/owner/products");
  const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).maybeSingle();
  if(!profile || !["owner","admin","product_manager"].includes(profile.role)) return <main dir="rtl" className="p-8">دسترسی مجاز نیست.</main>;
- const {data:product,error}=await supabase.from("products").select("id,name,slug,status,summary,description,created_at").eq("id",id).maybeSingle();
+ const {data:product,error}=await supabase.from("products").select("id,name,slug,status,summary,description,specifications,created_at").eq("id",id).maybeSingle();
  if(error || !product) notFound();
- const {data:variants}=await supabase.from("product_variants").select("id,sku,title,attributes,price_toman,stock_quantity,is_active").eq("product_id",id).order("created_at");
- const {data:images}=await supabase.from("product_images").select("id,storage_path,alt_text,sort_order,is_primary").eq("product_id",id).order("sort_order");
+ const [{data:variants},{data:images},{data:videos}]=await Promise.all([
+  supabase.from("product_variants").select("id,sku,title,attributes,price_toman,stock_quantity,is_active").eq("product_id",id).order("created_at"),
+  supabase.from("product_images").select("id,storage_path,alt_text,sort_order,is_primary").eq("product_id",id).order("sort_order"),
+  supabase.from("product_videos").select("id,title,storage_path,video_url,created_at").eq("product_id",id).order("created_at"),
+ ]);
+ const rawSpecs=product.specifications;
+ const specLines=Array.isArray(rawSpecs)
+  ? rawSpecs.map((s:any)=>[s.group??"عمومی",s.label??"",s.value??""].join(" | ")).join("\n")
+  : rawSpecs && typeof rawSpecs==="object"
+   ? Object.entries(rawSpecs).flatMap(([group,items]:[string,any])=>Array.isArray(items)?items.map((s:any)=>[group,s.label??s.name??"",s.value??""].join(" | ")):Object.entries(items??{}).map(([label,value])=>[group,label,String(value)].join(" | "))).join("\n")
+   : "";
  return <main dir="rtl" className="min-h-screen bg-[#f5f6f8] p-5 text-neutral-900 md:p-10">
   <div className="mx-auto max-w-5xl">
    <Link href="/owner/products" className="inline-flex items-center gap-2 text-sm text-neutral-500"><ArrowRight size={16}/> بازگشت به محصولات</Link>
@@ -38,7 +66,20 @@ export default async function ProductDetail({params,searchParams}:{params:Promis
    {query.error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{errors[query.error]??errors.save}</p>}
    {query.imageUploaded && <p role="status" className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">تصویر محصول بارگذاری شد.</p>}
    {query.imageError && <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{({invalid:"فایل باید تصویر JPEG، PNG، WebP یا AVIF و حداکثر ۵ مگابایت باشد.",connection:"اتصال پایگاه داده برقرار نشد.",forbidden:"مجوز بارگذاری تصویر ندارید.",notfound:"محصول پیدا نشد.",upload:"بارگذاری فایل انجام نشد.",save:"ثبت اطلاعات تصویر انجام نشد."} as Record<string,string>)[query.imageError]??"بارگذاری تصویر ناموفق بود."}</p>}
+   {query.specSaved && <p role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">مشخصات فنی ذخیره شد.</p>}
+   {query.specError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">اطلاعات ویژگی‌ها معتبر نیست یا ذخیره نشد.</p>}
+   {query.videoSaved && <p role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">ویدیو ثبت شد.</p>}
+   {query.videoError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">لینک ویدیو معتبر نیست یا ذخیره آن انجام نشد. فقط لینک HTTPS یوتیوب و ویمئو پذیرفته می‌شود.</p>}
    <section className="mt-8 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7">
+    <div className="flex items-center gap-2"><SlidersHorizontal className="text-red-700"/><h2 className="text-lg font-black">ویژگی‌ها و مشخصات فنی</h2></div>
+    <p className="mt-2 text-sm leading-6 text-neutral-500">هر خط را به شکل «گروه | ویژگی | مقدار» وارد کن. می‌توانی هر تعداد ویژگی مانند نمایشگر، پردازنده، دوربین، باتری، شبکه و اقلام داخل جعبه اضافه کنی.</p>
+    <form action={saveSpecifications} className="mt-4 space-y-3">
+     <input type="hidden" name="productId" value={product.id}/>
+     <textarea name="specifications" rows={10} dir="rtl" defaultValue={specLines} placeholder={"نمایشگر | اندازه | 6.7 اینچ\nنمایشگر | نرخ نوسازی | 120 هرتز\nسخت‌افزار | پردازنده | Snapdragon ...\nدوربین | دوربین اصلی | 50 مگاپیکسل\nباتری | ظرفیت | 5000 میلی‌آمپر ساعت"} className="w-full rounded-xl border border-neutral-300 p-3 text-sm leading-7 outline-none focus:border-red-600"/>
+     <button className="rounded-xl bg-red-700 px-5 py-3 text-sm font-bold text-white">ذخیره مشخصات فنی</button>
+    </form>
+   </section>
+   <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7">
     <div className="flex items-center gap-2"><Layers3 className="text-red-700"/><h2 className="text-lg font-black">تنوع‌ها و قیمت‌ها</h2></div>
     {!variants?.length ? <p className="mt-4 text-sm text-neutral-500">هنوز تنوعی برای این محصول ثبت نشده است.</p> : <div className="mt-4 divide-y divide-neutral-100">{variants.map(v=><div key={v.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-bold">{v.title}</p><p dir="ltr" className="mt-1 text-xs text-neutral-500">{v.sku}</p><p className="mt-1 text-xs text-neutral-400">{Object.entries(v.attributes??{}).map(([k,val])=>String(val)).join(" · ")}</p></div><div className="text-left"><p className="font-black tabular-nums">{Number(v.price_toman).toLocaleString("fa-IR")} تومان</p><p className="mt-1 text-xs text-neutral-500">موجودی: {v.stock_quantity.toLocaleString("fa-IR")}</p></div></div>)}</div>}
    </section>
@@ -55,16 +96,25 @@ export default async function ProductDetail({params,searchParams}:{params:Promis
     <h2 className="font-black">تصاویر محصول</h2>
     <form action={uploadProductImage} encType="multipart/form-data" className="mt-4 grid gap-3 md:grid-cols-2">
      <input type="hidden" name="productId" value={product.id}/>
-     <label className="grid gap-2 text-sm font-medium">انتخاب تصویر (حداکثر ۵ مگابایت)
-      <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" required className="rounded-xl border border-neutral-300 p-3 text-sm"/>
-     </label>
-     <label className="grid gap-2 text-sm font-medium">متن جایگزین تصویر
-      <input name="altText" maxLength={180} placeholder={product.name} className="rounded-xl border border-neutral-300 p-3 text-sm"/>
-     </label>
+     <label className="grid gap-2 text-sm font-medium">انتخاب تصویر (حداکثر ۵ مگابایت)<input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" required className="rounded-xl border border-neutral-300 p-3 text-sm"/></label>
+     <label className="grid gap-2 text-sm font-medium">متن جایگزین تصویر<input name="altText" maxLength={180} placeholder={product.name} className="rounded-xl border border-neutral-300 p-3 text-sm"/></label>
      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="isPrimary"/> تصویر اصلی محصول</label>
      <div><button type="submit" className="rounded-xl bg-red-700 px-5 py-3 text-sm font-bold text-white hover:bg-red-800">بارگذاری تصویر</button></div>
     </form>
     {!images?.length ? <p className="mt-5 text-sm text-neutral-500">هنوز تصویری برای این محصول ثبت نشده است.</p> : <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">{images.map(img=>{const url=supabase.storage.from("product-images").getPublicUrl(img.storage_path).data.publicUrl;return <div key={img.id} className="overflow-hidden rounded-xl border border-neutral-200"><Image src={url} alt={img.alt_text||product.name} width={480} height={480} className="aspect-square w-full object-cover"/><p className="p-2 text-xs text-neutral-600">{img.is_primary?"تصویر اصلی":img.alt_text||"تصویر محصول"}</p></div>})}</div>}
+   </section>
+   <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7">
+    <div className="flex items-center gap-2"><Video className="text-red-700"/><h2 className="text-lg font-black">ویدیوی تست دستگاه</h2></div>
+    <p className="mt-2 text-sm leading-6 text-neutral-500">فایل MP4، WebM یا MOV تا سقف ۱۰۰ مگابایت مستقیماً در فضای ذخیره‌سازی بارگذاری می‌شود؛ یا لینک یوتیوب/ویمئو را ثبت کن.</p>
+    <ProductVideoUploader productId={product.id}/>
+    <div className="my-5 border-t border-neutral-100"/>
+    <form action={addProductVideoUrl} className="grid gap-3 md:grid-cols-2">
+     <input type="hidden" name="productId" value={product.id}/>
+     <label className="grid gap-2 text-sm font-medium">عنوان ویدیو<input name="title" required maxLength={180} placeholder="تست دوربین و عملکرد دستگاه" className="rounded-xl border border-neutral-300 p-3"/></label>
+     <label className="grid gap-2 text-sm font-medium">لینک یوتیوب یا ویمئو<input name="videoUrl" type="url" required placeholder="https://youtu.be/..." className="rounded-xl border border-neutral-300 p-3" dir="ltr"/></label>
+     <div><button className="rounded-xl border border-neutral-300 px-5 py-3 text-sm font-bold">ثبت لینک ویدیو</button></div>
+    </form>
+    {!videos?.length ? <p className="mt-5 text-sm text-neutral-500">هنوز ویدیویی برای این محصول ثبت نشده است.</p> : <div className="mt-6 grid gap-5 md:grid-cols-2">{videos.map(v=>{const src=v.storage_path?supabase.storage.from("product-videos").getPublicUrl(v.storage_path).data.publicUrl:videoEmbed(v.video_url??"");return <article key={v.id} className="overflow-hidden rounded-xl border border-neutral-200"><div className="aspect-video bg-neutral-950">{v.storage_path?<video src={src} controls preload="metadata" className="h-full w-full"/>:src?<iframe src={src} title={v.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="h-full w-full"/>:<p className="p-4 text-sm text-white">لینک ویدیو قابل نمایش نیست.</p>}</div><p className="p-3 text-sm font-semibold">{v.title}</p></article>})}</div>}
    </section>
   </div>
  </main>;
