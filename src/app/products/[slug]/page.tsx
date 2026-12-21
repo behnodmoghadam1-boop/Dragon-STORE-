@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowRight, PackageOpen } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { addToCart } from "@/app/cart/actions";
+import { toggleWishlist } from "@/app/account/wishlist/actions";
+import CompareButton from "@/components/compare-button";
 
 type SpecRow = { group: string; label: string; value: string };
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -61,13 +63,15 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
  const specs=specRows(p.specifications);
  const grouped=specs.reduce<Record<string,SpecRow[]>>((acc,s)=>{(acc[s.group]??=[]).push(s);return acc;},{});
  const photos=images??[];
+ const {data:{user}}=await supabase.auth.getUser();
+ const {data:wishlistEntry}=user?await supabase.from("wishlists").select("id").eq("user_id",user.id).eq("product_id",p.id).maybeSingle():{data:null};
  return <main dir="rtl" className="min-h-screen bg-[#f7f7f5] text-neutral-900">
   <header className="border-b border-neutral-200 bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5"><Link href="/" className="font-black tracking-wide">DRAGON STORE</Link><Link href={category?"/category/"+category.slug:"/products"} className="flex items-center gap-2 text-sm text-neutral-500"><ArrowRight size={16}/> بازگشت به دسته</Link></div></header>
   <div className="mx-auto max-w-7xl px-5 py-9">
    <nav className="text-xs text-neutral-400"><Link href="/">خانه</Link>{category&&<> / <Link href={"/category/"+category.slug}>{category.name}</Link></>} / <span className="text-neutral-700">{p.name}</span></nav>
    <div className="mt-7 grid gap-8 lg:grid-cols-2">
     <div className="grid gap-3 sm:grid-cols-2">{photos.length?photos.map(img=><div key={img.id} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><Image src={supabase.storage.from("product-images").getPublicUrl(img.storage_path).data.publicUrl} alt={img.alt_text||p.name} width={700} height={700} className="aspect-square w-full object-contain p-4"/></div>):<div className="grid aspect-square place-items-center rounded-2xl bg-white text-neutral-300"><PackageOpen size={56}/></div>}</div>
-    <div><p className="text-xs font-bold tracking-widest text-red-700">DRAGON STORE / PRODUCT</p><h1 className="mt-3 text-3xl font-black leading-relaxed">{p.name}</h1>{p.summary&&<p className="mt-4 leading-8 text-neutral-600">{p.summary}</p>}
+    <div><p className="text-xs font-bold tracking-widest text-red-700">DRAGON STORE / PRODUCT</p><h1 className="mt-3 text-3xl font-black leading-relaxed">{p.name}</h1>{p.summary&&<p className="mt-4 leading-8 text-neutral-600">{p.summary}</p>}<div className="mt-4 flex flex-wrap items-center gap-3"><CompareButton slug={p.slug}/>{user?<form action={toggleWishlist}><input type="hidden" name="productId" value={p.id}/><input type="hidden" name="slug" value={p.slug}/><button className="rounded-lg border border-neutral-200 px-3 py-2 text-xs text-neutral-700 hover:border-red-300 hover:text-red-700">{wishlistEntry?"حذف از علاقه‌مندی‌ها":"افزودن به علاقه‌مندی‌ها"}</button></form>:<Link href={"/login?next="+encodeURIComponent("/products/"+p.slug)} className="rounded-lg border border-neutral-200 px-3 py-2 text-xs text-neutral-700">ورود برای ذخیره علاقه‌مندی</Link>}</div>
      <section className="mt-7 rounded-2xl border border-neutral-200 bg-white p-5"><h2 className="font-bold">انتخاب مدل و قیمت</h2>{!variants?.length?<p className="mt-3 text-sm text-neutral-500">قیمت و تنوع این محصول هنوز ثبت نشده است.</p>:<div className="mt-3 divide-y divide-neutral-100">{variants.map(v=><div key={v.id} className="flex items-center justify-between gap-3 py-3"><div><p className="text-sm font-semibold">{v.title}</p><p className="mt-1 text-xs text-neutral-400">{Object.values(v.attributes??{}).map(String).join(" · ")}</p></div><div className="flex flex-col items-end gap-2"><p className="font-black tabular-nums">{Number(v.price_toman).toLocaleString("fa-IR")} تومان</p><p className={v.stock_quantity>0?"text-xs text-emerald-700":"text-xs text-red-600"}>{v.stock_quantity>0?"موجود":"ناموجود"}</p><form action={addToCart} className="flex items-center gap-2"><input type="hidden" name="variantId" value={v.id}/><input aria-label="تعداد" name="quantity" type="number" min="1" max={Math.min(50,v.stock_quantity)} defaultValue="1" className="w-14 rounded-lg border border-neutral-200 px-2 py-1 text-center text-xs"/><button disabled={v.stock_quantity<1} className="rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white disabled:bg-neutral-300">افزودن به سبد</button></form></div></div>)}</div>}</section>
      {p.description&&<section className="mt-6"><h2 className="font-black">معرفی محصول</h2><p className="mt-3 whitespace-pre-line text-sm leading-8 text-neutral-600">{p.description}</p></section>}
     </div>
