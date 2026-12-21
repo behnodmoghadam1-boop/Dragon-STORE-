@@ -55,7 +55,7 @@ export async function saveVariantPrice(formData: FormData) {
   const priceText = String(formData.get("price") ?? "");
   const sourceText = String(formData.get("sourceUrl") ?? "").trim();
   const path = `/owner/products/${productId}`;
-  if (!/^[0-9a-f-]{36}$/i.test(productId) || !/^[0-9a-f-]{36}$/i.test(variantId) || !/^\\d+$/.test(priceText)) redirect(`${path}?error=priceInvalid`);
+  if (!/^[0-9a-f-]{36}$/i.test(productId) || !/^[0-9a-f-]{36}$/i.test(variantId) || !/^[0-9]+$/.test(priceText)) redirect(`${path}?error=priceInvalid`);
   const price = Number(priceText);
   if (!Number.isSafeInteger(price) || price < 0 || price > 9_000_000_000_000) redirect(`${path}?error=priceInvalid`);
   let sourceUrl: string | null = null;
