@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import {createClient} from "@/lib/supabase/server";
-import {ArrowLeft,ArrowRight,PackageOpen,Search,SlidersHorizontal} from "lucide-react";
+import {ArrowLeft,ArrowRight,PackageOpen,SlidersHorizontal} from "lucide-react";
 export const dynamic="force-dynamic";
 type Filters={q?:string;category?:string;brand?:string;minPrice?:string;maxPrice?:string;inStock?:string;sort?:string};
 export const metadata={title:"همه محصولات | DRAGON STORE",description:"جست‌وجو و مشاهده محصولات موبایل، گیمینگ، کامپیوتر و لوازم جانبی در دراگون استور."};
