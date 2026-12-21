@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}) {
  const {slug}=await params;
+ const filters=await searchParams;
  const supabase=await createClient();
  const {data}=await supabase.from("categories").select("name,description").eq("slug",slug).eq("is_active",true).maybeSingle();
  return {title:data?data.name+" | DRAGON STORE":"دسته‌بندی فروشگاه",description:data?.description??undefined};
