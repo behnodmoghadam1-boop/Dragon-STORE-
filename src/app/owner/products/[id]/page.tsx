@@ -1,8 +1,10 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import { ArrowRight, Layers3, PackagePlus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { addVariants } from "./actions";
+import { uploadProductImage } from "./image-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "تنوع‌های محصول | DRAGO STORE" };
@@ -15,7 +17,7 @@ const errors: Record<string,string> = {
  save:"ثبت تنوع‌ها انجام نشد؛ اطلاعات و دسترسی را بررسی کنید.",
 };
 
-export default async function ProductDetail({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{error?:string;added?:string}>}) {
+export default async function ProductDetail({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{error?:string;added?:string;imageError?:string;imageUploaded?:string}>}) {
  const {id}=await params;
  const query=await searchParams;
  let supabase;
@@ -34,6 +36,8 @@ export default async function ProductDetail({params,searchParams}:{params:Promis
    <header className="mt-7"><p className="text-xs font-semibold text-red-700">DRAGO STORE / PRODUCT</p><h1 className="mt-2 text-2xl font-black">{product.name}</h1><p dir="ltr" className="mt-1 text-sm text-neutral-500">{product.slug}</p><p className="mt-2 text-sm text-neutral-500">وضعیت: {product.status}</p></header>
    {query.added && <p role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{query.added} تنوع جدید ثبت شد.</p>}
    {query.error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{errors[query.error]??errors.save}</p>}
+   {query.imageUploaded && <p role="status" className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">تصویر محصول بارگذاری شد.</p>}
+   {query.imageError && <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{({invalid:"فایل باید تصویر JPEG، PNG، WebP یا AVIF و حداکثر ۵ مگابایت باشد.",connection:"اتصال پایگاه داده برقرار نشد.",forbidden:"مجوز بارگذاری تصویر ندارید.",notfound:"محصول پیدا نشد.",upload:"بارگذاری فایل انجام نشد.",save:"ثبت اطلاعات تصویر انجام نشد."} as Record<string,string>)[query.imageError]??"بارگذاری تصویر ناموفق بود."}</p>}
    <section className="mt-8 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7">
     <div className="flex items-center gap-2"><Layers3 className="text-red-700"/><h2 className="text-lg font-black">تنوع‌ها و قیمت‌ها</h2></div>
     {!variants?.length ? <p className="mt-4 text-sm text-neutral-500">هنوز تنوعی برای این محصول ثبت نشده است.</p> : <div className="mt-4 divide-y divide-neutral-100">{variants.map(v=><div key={v.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-bold">{v.title}</p><p dir="ltr" className="mt-1 text-xs text-neutral-500">{v.sku}</p><p className="mt-1 text-xs text-neutral-400">{Object.entries(v.attributes??{}).map(([k,val])=>String(val)).join(" · ")}</p></div><div className="text-left"><p className="font-black tabular-nums">{Number(v.price_toman).toLocaleString("fa-IR")} تومان</p><p className="mt-1 text-xs text-neutral-500">موجودی: {v.stock_quantity.toLocaleString("fa-IR")}</p></div></div>)}</div>}
@@ -49,7 +53,18 @@ export default async function ProductDetail({params,searchParams}:{params:Promis
    </section>
    <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7">
     <h2 className="font-black">تصاویر محصول</h2>
-    {!images?.length ? <p className="mt-2 text-sm text-neutral-500">هنوز تصویری ثبت نشده است. بارگذاری امن تصویر در مرحله بعد تکمیل می‌شود.</p> : <ul className="mt-3 space-y-2">{images.map(img=><li key={img.id} className="text-sm text-neutral-600">{img.alt_text || img.storage_path}{img.is_primary ? " · تصویر اصلی" : ""}</li>)}</ul>}
+    <form action={uploadProductImage} encType="multipart/form-data" className="mt-4 grid gap-3 md:grid-cols-2">
+     <input type="hidden" name="productId" value={product.id}/>
+     <label className="grid gap-2 text-sm font-medium">انتخاب تصویر (حداکثر ۵ مگابایت)
+      <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" required className="rounded-xl border border-neutral-300 p-3 text-sm"/>
+     </label>
+     <label className="grid gap-2 text-sm font-medium">متن جایگزین تصویر
+      <input name="altText" maxLength={180} placeholder={product.name} className="rounded-xl border border-neutral-300 p-3 text-sm"/>
+     </label>
+     <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="isPrimary"/> تصویر اصلی محصول</label>
+     <div><button type="submit" className="rounded-xl bg-red-700 px-5 py-3 text-sm font-bold text-white hover:bg-red-800">بارگذاری تصویر</button></div>
+    </form>
+    {!images?.length ? <p className="mt-5 text-sm text-neutral-500">هنوز تصویری برای این محصول ثبت نشده است.</p> : <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">{images.map(img=>{const url=supabase.storage.from("product-images").getPublicUrl(img.storage_path).data.publicUrl;return <div key={img.id} className="overflow-hidden rounded-xl border border-neutral-200"><Image src={url} alt={img.alt_text||product.name} width={480} height={480} className="aspect-square w-full object-cover"/><p className="p-2 text-xs text-neutral-600">{img.is_primary?"تصویر اصلی":img.alt_text||"تصویر محصول"}</p></div>})}</div>}
    </section>
   </div>
  </main>;
