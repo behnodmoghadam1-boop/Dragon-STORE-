@@ -10,6 +10,7 @@ const productSchema = z.object({
   summary: z.string().trim().max(300),
   description: z.string().trim().max(10000),
   status: z.enum(["draft", "active", "archived"]),
+  categoryId: z.string().uuid().optional().or(z.literal("")),
   sku: z.string().trim().min(1).max(80),
   variantTitle: z.string().trim().min(1).max(180),
   price: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(0).max(9_000_000_000_000)),
@@ -25,6 +26,7 @@ export async function createProduct(formData: FormData) {
     summary: formData.get("summary") ?? "",
     description: formData.get("description") ?? "",
     status: formData.get("status"),
+    categoryId: String(formData.get("categoryId") ?? ""),
     sku: formData.get("sku"),
     variantTitle: formData.get("variantTitle"),
     price: formData.get("price"),
@@ -63,6 +65,7 @@ export async function createProduct(formData: FormData) {
       summary: value.summary,
       description: value.description,
       status: value.status,
+      category_id: value.categoryId || null,
     },
     p_variants: [{
       sku: value.sku,
