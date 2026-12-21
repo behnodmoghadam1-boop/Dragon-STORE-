@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Boxes, ClipboardList, LayoutDashboard, ShieldCheck, Users, Warehouse, FolderTree, Tags } from "lucide-react";
+import { ArrowRight, Boxes, ClipboardList, LayoutDashboard, ShieldCheck, Users, Warehouse, FolderTree, Tags, MessageSquare } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
