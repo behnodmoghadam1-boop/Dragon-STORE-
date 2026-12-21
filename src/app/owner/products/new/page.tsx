@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Save } from "lucide-react";
 import { createProduct } from "../actions";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "ثبت محصول جدید" };
 
@@ -19,6 +20,8 @@ export default async function NewProductPage({
 }) {
   const params = await searchParams;
   const error = params.error ? errors[params.error] : null;
+  let categories: {id:string;name:string;parent_id:string|null}[] = [];
+  try { const supabase = await createClient(); const {data} = await supabase.from("categories").select("id,name,parent_id").eq("is_active",true).order("sort_order").order("name"); categories = data ?? []; } catch {}
 
   return (
     <main dir="rtl" className="min-h-screen bg-[#f5f6f8] px-4 py-8 text-neutral-900 md:px-8">
@@ -45,6 +48,9 @@ export default async function NewProductPage({
                 <input name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="samsung-galaxy-s26" dir="ltr" className="rounded-xl border border-neutral-300 px-3 py-3 text-left outline-none focus:border-red-600" />
               </label>
             </div>
+            <label className="mt-4 grid gap-2 text-sm font-medium">دسته‌بندی محصول
+              <select name="categoryId" defaultValue="" className="rounded-xl border border-neutral-300 bg-white px-3 py-3"><option value="">بدون دسته‌بندی</option>{categories.filter(c=>!c.parent_id).map(parent=><optgroup key={parent.id} label={parent.name}><option value={parent.id}>{parent.name} (اصلی)</option>{categories.filter(c=>c.parent_id===parent.id).map(child=><option key={child.id} value={child.id}>{child.name}</option>)}</optgroup>)}</select>
+            </label>
             <label className="mt-4 grid gap-2 text-sm font-medium">خلاصه
               <input name="summary" maxLength={300} className="rounded-xl border border-neutral-300 px-3 py-3 outline-none focus:border-red-600" />
             </label>
