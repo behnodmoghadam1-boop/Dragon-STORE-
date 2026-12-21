@@ -100,7 +100,6 @@ const categoryProducts: Record<string,string> = {
   "speakers":"jbl-charge-5",
   "smartwatches":"samsung-galaxy-watch7-44mm",
   "console-accessories":"sony-dualsense-wireless-controller",
-  "gaming-consoles":"playstation-5-slim-digital-cfi21",
   "tablets":"apple-ipad-air-11-m3",
   "computer-components":"asus-dual-rtx-5060-oc-8gb",
   "phone-cases":"spigen-rugged-armor-galaxy-s25-ultra",
