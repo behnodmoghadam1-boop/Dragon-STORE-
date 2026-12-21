@@ -7,7 +7,6 @@ import { createClient } from "@/lib/supabase/server";
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}) {
  const {slug}=await params;
- const filters=await searchParams;
  const supabase=await createClient();
  const {data}=await supabase.from("categories").select("name,description").eq("slug",slug).eq("is_active",true).maybeSingle();
  return {title:data?data.name+" | DRAGON STORE":"دسته‌بندی فروشگاه",description:data?.description??undefined};
@@ -16,6 +15,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 type Filters={q?:string;brand?:string;minPrice?:string;maxPrice?:string;inStock?:string;attributeKey?:string;attributeValue?:string};
 export default async function CategoryPage({params,searchParams}:{params:Promise<{slug:string}>;searchParams:Promise<Filters>}){
  const {slug}=await params;
+ const filters=await searchParams;
  const supabase=await createClient();
  const {data:category}=await supabase.from("categories").select("id,name,slug,description,parent_id").eq("slug",slug).eq("is_active",true).maybeSingle();
  if(!category) notFound();
