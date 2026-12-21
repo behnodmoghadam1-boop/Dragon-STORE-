@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Boxes, ClipboardList, LayoutDashboard, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, Boxes, ClipboardList, LayoutDashboard, ShieldCheck, Users, Warehouse } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -45,9 +45,9 @@ export default async function OwnerPage() {
         <Metric label="سفارش‌های در جریان" value={orders.count ?? "—"} icon={ClipboardList}/>
         <Metric label="مشتریان ثبت‌شده" value={customers.count ?? "—"} icon={Users}/>
       </section>
-      <section className="mt-8 grid gap-4 sm:grid-cols-2">
+      <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Link href="/owner/products" className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-red-300"><Boxes className="text-red-700"/><h2 className="mt-4 font-bold">مدیریت محصولات</h2><p className="mt-2 text-sm text-neutral-500">مشاهده محصولات و ورود به فرایند ثبت کالا</p></Link>
-        <div className="rounded-2xl border border-neutral-200 bg-white p-6"><ClipboardList className="text-neutral-700"/><h2 className="mt-4 font-bold">سفارش‌ها</h2><p className="mt-2 text-sm text-neutral-500">نمایش و عملیات سفارش‌ها در مرحله بعد تکمیل می‌شود.</p></div>
+        <Link href="/owner/inventory" className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-red-300"><Warehouse className="text-red-700"/><h2 className="mt-4 font-bold">مدیریت موجودی</h2><p className="mt-2 text-sm text-neutral-500">ثبت ورود و خروج کالا و مشاهده موجودی هر تنوع</p></Link>\n        <div className="rounded-2xl border border-neutral-200 bg-white p-6"><ClipboardList className="text-neutral-700"/><h2 className="mt-4 font-bold">سفارش‌ها</h2><p className="mt-2 text-sm text-neutral-500">نمایش و عملیات سفارش‌ها در مرحله بعد تکمیل می‌شود.</p></div>
       </section>
     </div>
   </main>;
