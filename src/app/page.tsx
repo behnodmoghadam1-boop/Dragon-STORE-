@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpLeft, Headphones, PackageCheck, ShieldCheck, Smartphone, Truck, Layers3, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowUpLeft, Headphones, PackageCheck, ShieldCheck, Smartphone, Truck, Layers3, Sparkles, Gamepad2, Cpu, Laptop } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 
@@ -7,11 +7,11 @@ import { createClient } from "@/lib/supabase/server";
 export default async function HomePage() {
   let categories: {id:string;name:string;slug:string;description:string|null}[] = [];
   try { const supabase = await createClient(); const {data} = await supabase.from("categories").select("id,name,slug,description").eq("is_active",true).is("parent_id",null).order("sort_order").limit(12); categories = data ?? []; } catch {}
-  const icons = [Smartphone, Layers3, ShieldCheck, Sparkles, Headphones, PackageCheck];
+  const icons = [Smartphone, Layers3, ShieldCheck, Sparkles, Headphones, PackageCheck, Gamepad2, Cpu, Laptop, Gamepad2, Cpu, Laptop];
   return (
     <main className="min-h-screen">
       <div className="bg-neutral-950 px-4 py-2 text-center text-xs text-white/80">
-        تجربه‌ای مطمئن برای انتخاب گوشی هوشمند
+        مقصد خرید گوشی، گیمینگ و دنیای کامپیوتر
       </div>
       <header className="sticky top-0 z-20 border-b border-neutral-200/80 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-4">
@@ -40,8 +40,8 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 md:grid-cols-[1.15fr_.85fr] md:py-28">
           <div className="relative">
             <span className="mb-6 inline-flex rounded-full border border-red-400/30 bg-red-500/10 px-4 py-2 text-xs text-red-200">انتخابی فراتر از انتظار</span>
-            <h1 className="max-w-2xl text-4xl font-black leading-[1.5] md:text-6xl">گوشی بعدی‌ات،<br/><span className="text-red-500">انتخاب درست تو.</span></h1>
-            <p className="mt-6 max-w-xl text-sm leading-8 text-neutral-300 md:text-base">برای پیدا کردن همراه هوشمند بعدی‌ات، با خیال آسوده مقایسه کن، بررسی کن و انتخاب کن.</p>
+            <h1 className="max-w-2xl text-4xl font-black leading-[1.5] md:text-6xl">دنیای تکنولوژی،<br/><span className="text-red-500">همه در یک فروشگاه.</span></h1>
+            <p className="mt-6 max-w-xl text-sm leading-8 text-neutral-300 md:text-base">از جدیدترین گوشی‌ها و کنسول‌های بازی تا قطعات کامپیوتر و لپ‌تاپ؛ محصولات را بررسی و مقایسه کن و انتخاب مطمئنی داشته باش.</p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="#categories" className="inline-flex items-center gap-3 rounded-xl bg-red-700 px-6 py-3.5 text-sm font-bold transition hover:bg-red-600">شروع خرید <ArrowUpLeft size={18}/></Link>
               <Link href="#why-us" className="rounded-xl border border-white/20 px-6 py-3.5 text-sm text-white/80 transition hover:bg-white/10">آشنایی با ما</Link>
@@ -66,7 +66,7 @@ export default async function HomePage() {
           <div><span className="text-xs font-bold tracking-widest text-red-700">EXPLORE</span><h2 className="mt-2 text-2xl font-black md:text-3xl">از کجا شروع کنیم؟</h2><p className="mt-2 text-sm text-neutral-500">دسته موردنظرت را انتخاب کن.</p></div>
           <span className="hidden text-sm text-neutral-400 sm:block">دنیای تکنولوژی در یک انتخاب</span>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {categories.map((category,i)=>{const Icon=icons[i%icons.length];return <Link key={category.id} href={`/category/${category.slug}`} className="group rounded-2xl border border-neutral-200 bg-white p-6 transition hover:-translate-y-1 hover:border-red-200 hover:shadow-xl hover:shadow-neutral-200/50">
             <div className="mb-8 flex items-center justify-between"><span className="grid size-12 place-items-center rounded-xl bg-neutral-100 text-neutral-800 transition group-hover:bg-red-700 group-hover:text-white"><Icon size={22}/></span><span className="text-xs text-neutral-400">0{i+1}</span></div>
             <h3 className="font-bold">{category.name}</h3><p className="mt-2 text-sm text-neutral-500">{category.description||"مشاهده محصولات این دسته"}</p>
