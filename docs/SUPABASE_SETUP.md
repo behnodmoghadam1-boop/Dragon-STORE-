@@ -12,20 +12,22 @@ NEXT_PUBLIC_SUPABASE_URL=https://bfibekvzmnsfhzfmtvhf.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 RESEND_API_KEY=
 RESEND_FROM_EMAIL=
+RESEND_TEST_RECIPIENT=
 NEXT_PUBLIC_SITE_URL=
 ~~~
 کلید Resend فقط در سرور استفاده می‌شود و نباید با پیشوند NEXT_PUBLIC_ تعریف شود. مقدار آن را در GitHub قرار نده.
 
 ## Resend و ایمیل‌های سفارش
-ارسال رسید ثبت سفارش از مسیر سرور و API رسمی Resend انجام می‌شود. پس از ایجاد سفارش، ایمیل تأیید برای ایمیل حساب کاربر ارسال می‌شود. خطای سرویس ایمیل باعث لغو یا خراب‌شدن سفارش نمی‌شود.
+ارسال رسید ثبت سفارش از مسیر سرور و API رسمی Resend انجام می‌شود. خطای سرویس ایمیل باعث لغو یا خراب‌شدن سفارش نمی‌شود. در حالت آزمایشی، اگر RESEND_TEST_RECIPIENT تنظیم شده باشد، همه رسیدها فقط به همان نشانی فرستاده می‌شوند و نه به ایمیل خریدار.
 
 وضعیت فعلی Netlify برای تست:
 - RESEND_API_KEY: کلید محرمانه در محیط Production تنظیم شده است.
 - RESEND_FROM_EMAIL: DRAGON STORE <onboarding@resend.dev> به‌عنوان فرستنده محدود آزمایشی.
+- RESEND_TEST_RECIPIENT: behnodmoghadam1@gmail.com؛ تمام ایمیل‌های آزمایشی فقط به این گیرنده هدایت می‌شوند.
 - NEXT_PUBLIC_SITE_URL: آدرس اصلی Netlify.
 - آدرس عمومی فعلی: https://silver-syrniki-0c6a9e.netlify.app
 
-**مهم:** فرستنده onboarding@resend.dev فقط برای تست محدود به نشانی‌های تأییدشده در Resend است و برای ایمیل واقعی مشتریان مناسب نیست. گیرنده آزمایشی را در حساب Resend تأیید کن. پس از خرید دامنه، آن را در Resend تأیید و RESEND_FROM_EMAIL را به آدرس دامنه اختصاصی تغییر بده.
+**مهم:** فرستنده onboarding@resend.dev فقط برای تست محدود به نشانی‌های تأییدشده در Resend است و برای ایمیل واقعی مشتریان مناسب نیست. نشانی behnodmoghadam1@gmail.com را در حساب Resend تأیید کن. پس از خرید و تأیید دامنه، RESEND_FROM_EMAIL را به آدرس دامنه اختصاصی تغییر بده و RESEND_TEST_RECIPIENT را حذف کن تا رسیدها به ایمیل واقعی هر خریدار ارسال شوند.
 
 برای ورود با OTP، Supabase Auth از SMTP جداگانه استفاده می‌کند. API Key به‌تنهایی Supabase SMTP را پیکربندی نمی‌کند. پس از تأیید دامنه فرستنده، در Supabase > Authentication > SMTP Settings از تنظیمات SMTP زیر استفاده کن:
 - Host: smtp.resend.com
