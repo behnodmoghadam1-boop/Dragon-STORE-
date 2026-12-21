@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpLeft, Headphones, PackageCheck, ShieldCheck, Smartphone, Truck, Layers3, Sparkles, Gamepad2, Cpu, Laptop } from "lucide-react";
+import { ArrowLeft, ArrowUpLeft, Headphones, PackageCheck, ShieldCheck, Smartphone, Truck, Layers3, Sparkles, Gamepad2, Cpu, Laptop, ShoppingCart, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 
@@ -27,7 +27,7 @@ export default async function HomePage() {
             <Link href="#why-us" className="transition hover:text-red-700">چرا دراگون استور؟</Link>
             <Link href="#contact" className="transition hover:text-red-700">ارتباط با ما</Link>
           </nav>
-          <div className="flex items-center gap-2"><Link href="/login" className="hidden rounded-xl border border-neutral-200 px-4 py-2.5 text-sm text-neutral-700 hover:border-red-300 sm:block">ورود</Link><Link href="/products" className="flex items-center gap-2 rounded-xl bg-neutral-950 px-4 py-2.5 text-sm text-white transition hover:bg-red-700">
+          <div className="flex items-center gap-2"><Link href="/account" aria-label="حساب کاربری" className="rounded-xl border border-neutral-200 p-2.5 text-neutral-700 hover:border-red-300"><UserRound size={17}/></Link><Link href="/cart" aria-label="سبد خرید" className="rounded-xl border border-neutral-200 p-2.5 text-neutral-700 hover:border-red-300"><ShoppingCart size={17}/></Link><Link href="/login" className="hidden rounded-xl border border-neutral-200 px-4 py-2.5 text-sm text-neutral-700 hover:border-red-300 sm:block">ورود</Link><Link href="/products" className="flex items-center gap-2 rounded-xl bg-neutral-950 px-4 py-2.5 text-sm text-white transition hover:bg-red-700">
             مشاهده محصولات <ArrowLeft size={16}/>
           </Link>
         </div>
