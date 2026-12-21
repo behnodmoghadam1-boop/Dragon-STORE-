@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpLeft, Headphones, PackageCheck, ShieldCheck, Smartphone, Truck } from "lucide-react";
+import { ArrowLeft, ArrowUpLeft, Headphones, PackageCheck, ShieldCheck, Smartphone, Truck, Layers3, Sparkles } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
 
-const categories = [
-  { title: "گوشی‌های پرچم‌دار", caption: "قدرت و نوآوری", icon: Smartphone },
-  { title: "میان‌رده‌های محبوب", caption: "انتخاب هوشمندانه", icon: PackageCheck },
-  { title: "لوازم جانبی", caption: "تکمیل تجربه شما", icon: Headphones },
-];
 
-export default function HomePage() {
+
+export default async function HomePage() {
+  let categories: {id:string;name:string;slug:string;description:string|null}[] = [];
+  try { const supabase = await createClient(); const {data} = await supabase.from("categories").select("id,name,slug,description").eq("is_active",true).is("parent_id",null).order("sort_order").limit(12); categories = data ?? []; } catch {}
+  const icons = [Smartphone, Layers3, ShieldCheck, Sparkles, Headphones, PackageCheck];
   return (
     <main className="min-h-screen">
       <div className="bg-neutral-950 px-4 py-2 text-center text-xs text-white/80">
@@ -66,12 +66,13 @@ export default function HomePage() {
           <div><span className="text-xs font-bold tracking-widest text-red-700">EXPLORE</span><h2 className="mt-2 text-2xl font-black md:text-3xl">از کجا شروع کنیم؟</h2><p className="mt-2 text-sm text-neutral-500">دسته موردنظرت را انتخاب کن.</p></div>
           <span className="hidden text-sm text-neutral-400 sm:block">دنیای تکنولوژی در یک انتخاب</span>
         </div>
-        <div className="grid gap-4 md:grid-cols-3">
-          {categories.map(({title,caption,icon:Icon},i)=><Link key={title} href="#contact" className="group rounded-2xl border border-neutral-200 bg-white p-6 transition hover:-translate-y-1 hover:border-red-200 hover:shadow-xl hover:shadow-neutral-200/50">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {categories.map((category,i)=>{const Icon=icons[i%icons.length];return <Link key={category.id} href={`/category/${category.slug}`} className="group rounded-2xl border border-neutral-200 bg-white p-6 transition hover:-translate-y-1 hover:border-red-200 hover:shadow-xl hover:shadow-neutral-200/50">
             <div className="mb-8 flex items-center justify-between"><span className="grid size-12 place-items-center rounded-xl bg-neutral-100 text-neutral-800 transition group-hover:bg-red-700 group-hover:text-white"><Icon size={22}/></span><span className="text-xs text-neutral-400">0{i+1}</span></div>
-            <h3 className="font-bold">{title}</h3><p className="mt-2 text-sm text-neutral-500">{caption}</p>
+            <h3 className="font-bold">{category.name}</h3><p className="mt-2 text-sm text-neutral-500">{category.description||"مشاهده محصولات این دسته"}</p>
             <div className="mt-6 flex items-center gap-2 text-xs font-bold text-red-700">مشاهده دسته <ArrowLeft size={15}/></div>
-          </Link>)}
+          </Link>})}
+          {!categories.length&&<p className="text-sm text-neutral-500">دسته‌بندی‌ها پس از اتصال پایگاه داده نمایش داده می‌شوند.</p>}
         </div>
       </section>
 
