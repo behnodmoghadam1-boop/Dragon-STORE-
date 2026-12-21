@@ -19,7 +19,7 @@ export async function saveSpecifications(formData: FormData) {
   const raw = String(formData.get("specifications") ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(productId) || raw.length > 30000) redirect("/owner/products?error=invalid");
   const specifications: Array<{ group: string; label: string; value: string }> = [];
-  for (const line of raw.split("\\n").map((v) => v.trim()).filter(Boolean)) {
+  for (const line of raw.split("\n").map((v) => v.trim()).filter(Boolean)) {
     const [group, label, ...rest] = line.split("|").map((v) => v.trim());
     const value = rest.join(" | ").trim();
     if (!group || !label || !value || group.length > 80 || label.length > 100 || value.length > 500 || specifications.length >= 100) {
