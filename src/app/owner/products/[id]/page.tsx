@@ -3,7 +3,7 @@ import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import { ArrowRight, Layers3, PackagePlus, SlidersHorizontal, Video } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { addVariants } from "./actions";
+import { addVariants, saveVariantPrice } from "./actions";
 import { uploadProductImage } from "./image-actions";
 import { addProductVideoUrl, saveSpecifications } from "./media-actions";
 import ProductVideoUploader from "./video-uploader";
@@ -65,7 +65,7 @@ function videoEmbed(raw: string) {
  return null;
 }
 
-export default async function ProductDetail({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{error?:string;added?:string;imageError?:string;imageUploaded?:string;specError?:string;specSaved?:string;videoError?:string;videoSaved?:string}>}) {
+export default async function ProductDetail({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{error?:string;added?:string;imageError?:string;imageUploaded?:string;specError?:string;specSaved?:string;videoError?:string;videoSaved?:string;priceSaved?:string}>}) {
  const {id}=await params;
  const query=await searchParams;
  let supabase;
@@ -76,10 +76,11 @@ export default async function ProductDetail({params,searchParams}:{params:Promis
  if(!profile || !["owner","admin","product_manager"].includes(profile.role)) return <main dir="rtl" className="p-8">دسترسی مجاز نیست.</main>;
  const {data:product,error}=await supabase.from("products").select("id,name,slug,status,summary,description,specifications,created_at").eq("id",id).maybeSingle();
  if(error || !product) notFound();
- const [{data:variants},{data:images},{data:videos}]=await Promise.all([
-  supabase.from("product_variants").select("id,sku,title,attributes,price_toman,stock_quantity,is_active").eq("product_id",id).order("created_at"),
+ const [{data:variants},{data:images},{data:videos},{data:priceHistory}]=await Promise.all([
+  supabase.from("product_variants").select("id,sku,title,attributes,price_toman,stock_quantity,is_active,price_source_url,price_checked_at").eq("product_id",id).order("created_at"),
   supabase.from("product_images").select("id,storage_path,alt_text,sort_order,is_primary").eq("product_id",id).order("sort_order"),
   supabase.from("product_videos").select("id,title,storage_path,video_url,created_at").eq("product_id",id).order("created_at"),
+  supabase.from("product_price_history").select("id,old_price_toman,new_price_toman,source_url,changed_at").eq("product_id",id).order("changed_at",{ascending:false}).limit(10),
  ]);
  const specLines=specRows(product.specifications).map(s=>[s.group,s.label,s.value].join(" | ")).join("\n");
  return <main dir="rtl" className="min-h-screen bg-[#f5f6f8] p-5 text-neutral-900 md:p-10">
@@ -94,6 +95,8 @@ export default async function ProductDetail({params,searchParams}:{params:Promis
    {query.specError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">اطلاعات ویژگی‌ها معتبر نیست یا ذخیره نشد.</p>}
    {query.videoSaved && <p role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">ویدیو ثبت شد.</p>}
    {query.videoError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">لینک ویدیو معتبر نیست یا ذخیره آن انجام نشد. فقط لینک HTTPS یوتیوب و ویمئو پذیرفته می‌شود.</p>}
+   {query.priceSaved && <p role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">قیمت و منبع آن ذخیره شد؛ سابقه تغییر قیمت نیز ثبت شد.</p>}
+   {(query.error==="priceInvalid" || query.error==="priceSave") && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">قیمت یا لینک منبع معتبر نیست، یا ذخیره قیمت انجام نشد.</p>}
    <section className="mt-8 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7">
     <div className="flex items-center gap-2"><SlidersHorizontal className="text-red-700"/><h2 className="text-lg font-black">ویژگی‌ها و مشخصات فنی</h2></div>
     <p className="mt-2 text-sm leading-6 text-neutral-500">قالب معمولی: گروه | ویژگی | مقدار. برای فیلترهای تخصصی از قالب چهارستونه استفاده کن: گروه | کلید انگلیسی | عنوان ویژگی | مقدار. کلیدهای پشتیبانی‌شده شامل cpu_socket، ram_type، gpu_model، laptop_cpu، laptop_ram، laptop_gpu و laptop_screen_size هستند.</p>
@@ -105,8 +108,9 @@ export default async function ProductDetail({params,searchParams}:{params:Promis
    </section>
    <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7">
     <div className="flex items-center gap-2"><Layers3 className="text-red-700"/><h2 className="text-lg font-black">تنوع‌ها و قیمت‌ها</h2></div>
-    {!variants?.length ? <p className="mt-4 text-sm text-neutral-500">هنوز تنوعی برای این محصول ثبت نشده است.</p> : <div className="mt-4 divide-y divide-neutral-100">{variants.map(v=><div key={v.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-bold">{v.title}</p><p dir="ltr" className="mt-1 text-xs text-neutral-500">{v.sku}</p><p className="mt-1 text-xs text-neutral-400">{Object.values(v.attributes??{}).map(String).join(" · ")}</p></div><div className="text-left"><p className="font-black tabular-nums">{Number(v.price_toman).toLocaleString("fa-IR")} تومان</p><p className="mt-1 text-xs text-neutral-500">موجودی: {v.stock_quantity.toLocaleString("fa-IR")}</p></div></div>)}</div>}
+    {!variants?.length ? <p className="mt-4 text-sm text-neutral-500">هنوز تنوعی برای این محصول ثبت نشده است.</p> : <div className="mt-4 divide-y divide-neutral-100">{variants.map(v=><div key={v.id} className="grid gap-3 py-4 md:grid-cols-[1fr_1.3fr]"><div><p className="font-bold">{v.title}</p><p dir="ltr" className="mt-1 text-xs text-neutral-500">{v.sku}</p><p className="mt-1 text-xs text-neutral-400">{Object.values(v.attributes??{}).map(String).join(" · ")}</p><p className="mt-2 text-xs text-neutral-500">موجودی: {v.stock_quantity.toLocaleString("fa-IR")} عدد (از بخش انبار مدیریت می‌شود)</p></div><div><form action={saveVariantPrice} className="grid gap-2"><input type="hidden" name="productId" value={product.id}/><input type="hidden" name="variantId" value={v.id}/><label className="grid gap-1 text-xs text-neutral-500">قیمت فروش (تومان)<input name="price" type="number" min="0" step="1" required defaultValue={v.price_toman} className="rounded-lg border border-neutral-300 px-3 py-2 text-sm font-bold tabular-nums"/></label><label className="grid gap-1 text-xs text-neutral-500">لینک منبع قیمت (اختیاری، HTTPS)<input name="sourceUrl" type="url" maxLength={1000} defaultValue={v.price_source_url??""} placeholder="https://..." dir="ltr" className="rounded-lg border border-neutral-300 px-3 py-2 text-left text-xs"/></label><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[11px] text-neutral-400">{v.price_checked_at?`آخرین بررسی: ${new Intl.DateTimeFormat("fa-IR",{dateStyle:"medium",timeZone:"Asia/Tehran"}).format(new Date(v.price_checked_at))}`:"قیمت دستی / بدون منبع"}</span><button className="rounded-lg bg-neutral-900 px-3 py-2 text-xs font-bold text-white">ذخیره قیمت</button></div></form>{v.price_source_url&&<a href={v.price_source_url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[11px] text-red-700 underline">بازکردن منبع قیمت</a>}</div></div>)}</div>}
    </section>
+   <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7"><h2 className="font-black">تاریخچه قیمت</h2>{!priceHistory?.length?<p className="mt-3 text-sm text-neutral-500">هنوز تغییر قیمتی پس از ثبت اولیه انجام نشده است.</p>:<div className="mt-3 divide-y divide-neutral-100">{priceHistory.map(h=><div key={h.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"><span className="text-neutral-500">{new Intl.DateTimeFormat("fa-IR",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Tehran"}).format(new Date(h.changed_at))}</span><b className="tabular-nums">{h.old_price_toman===null?"—":Number(h.old_price_toman).toLocaleString("fa-IR")} ← {Number(h.new_price_toman).toLocaleString("fa-IR")} تومان</b>{h.source_url&&<a href={h.source_url} target="_blank" rel="noreferrer" className="text-xs text-red-700 underline">منبع</a>}</div>)}</div>}</section>
    <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7">
     <div className="flex items-center gap-2"><PackagePlus className="text-red-700"/><h2 className="text-lg font-black">افزودن چند تنوع</h2></div>
     <p className="mt-2 text-sm leading-6 text-neutral-500">هر خط یک تنوع است. قالب هر خط: SKU | عنوان | قیمت تومان | موجودی | رنگ | حافظه. چهار فیلد اول الزامی‌اند. حداکثر ۵۰ تنوع در هر ثبت.</p>

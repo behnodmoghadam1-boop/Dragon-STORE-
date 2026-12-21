@@ -47,3 +47,31 @@ export async function addVariants(formData: FormData) {
   if (error) redirect(`/owner/products/${parsed.data.productId}?error=${error.code === "23505" ? "duplicate" : "save"}`);
   redirect(`/owner/products/${parsed.data.productId}?added=${variants.length}`);
 }
+
+
+export async function saveVariantPrice(formData: FormData) {
+  const productId = String(formData.get("productId") ?? "");
+  const variantId = String(formData.get("variantId") ?? "");
+  const priceText = String(formData.get("price") ?? "");
+  const sourceText = String(formData.get("sourceUrl") ?? "").trim();
+  const path = `/owner/products/${productId}`;
+  if (!/^[0-9a-f-]{36}$/i.test(productId) || !/^[0-9a-f-]{36}$/i.test(variantId) || !/^\\d+$/.test(priceText)) redirect(`${path}?error=priceInvalid`);
+  const price = Number(priceText);
+  if (!Number.isSafeInteger(price) || price < 0 || price > 9_000_000_000_000) redirect(`${path}?error=priceInvalid`);
+  let sourceUrl: string | null = null;
+  if (sourceText) {
+    try { const parsed = new URL(sourceText); if (parsed.protocol !== "https:" || sourceText.length > 1000) throw new Error("invalid"); sourceUrl = parsed.toString(); }
+    catch { redirect(`${path}?error=priceInvalid`); }
+  }
+  let supabase;
+  try { supabase = await createClient(); } catch { redirect(`${path}?error=connection`); }
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login?next=/owner/products");
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  if (!profile || !["owner", "admin", "product_manager"].includes(profile.role)) redirect(`${path}?error=forbidden`);
+  const { data, error } = await supabase.from("product_variants")
+    .update({ price_toman: price, price_source_url: sourceUrl, price_checked_at: sourceUrl ? new Date().toISOString() : null })
+    .eq("id", variantId).eq("product_id", productId).select("id").maybeSingle();
+  if (error || !data) redirect(`${path}?error=priceSave`);
+  redirect(`${path}?priceSaved=1`);
+}
