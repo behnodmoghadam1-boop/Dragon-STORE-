@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Boxes, ClipboardList, LayoutDashboard, ShieldCheck, Users, Warehouse, FolderTree, Tags, MessageSquare } from "lucide-react";
+import { ArrowRight, Boxes, ClipboardList, LayoutDashboard, ShieldCheck, Users, Warehouse, FolderTree, Tags, MessageSquare, Truck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +51,8 @@ export default async function OwnerPage() {
         <Link href="/owner/categories" className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-red-300"><FolderTree className="text-red-700"/><h2 className="mt-4 font-bold">مدیریت دسته‌بندی‌ها</h2><p className="mt-2 text-sm text-neutral-500">ساخت دسته اصلی و زیر‌دسته برای همه گروه‌های فروشگاه</p></Link>
         <Link href="/owner/brands" className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-red-300"><Tags className="text-red-700"/><h2 className="mt-4 font-bold">مدیریت برندها</h2><p className="mt-2 text-sm text-neutral-500">ثبت برندها برای محصول و فیلتر کاتالوگ</p></Link>
         <Link href="/owner/support" className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-red-300"><MessageSquare className="text-red-700"/><h2 className="mt-4 font-bold">پشتیبانی مشتریان</h2><p className="mt-2 text-sm text-neutral-500">مشاهده درخواست‌ها و پاسخ به مشتریان</p></Link>
-        <div className="rounded-2xl border border-neutral-200 bg-white p-6"><ClipboardList className="text-neutral-700"/><h2 className="mt-4 font-bold">سفارش‌ها</h2><p className="mt-2 text-sm text-neutral-500">مدیریت سفارش‌ها پس از راه‌اندازی سبد خرید و درگاه پرداخت تکمیل می‌شود.</p></div>
+        <Link href="/owner/orders" className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-red-300"><ClipboardList className="text-red-700"/><h2 className="mt-4 font-bold">مدیریت سفارش‌ها</h2><p className="mt-2 text-sm text-neutral-500">مشاهده سفارش‌ها و پیگیری آماده‌سازی و ارسال</p></Link>
+        <Link href="/owner/settings/shipping" className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-red-300"><Truck className="text-red-700"/><h2 className="mt-4 font-bold">تنظیم هزینه ارسال</h2><p className="mt-2 text-sm text-neutral-500">تعیین هزینه ارسال پیش از فعال شدن ثبت سفارش</p></Link>
       </section>
     </div>
   </main>;
