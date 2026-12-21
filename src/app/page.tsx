@@ -26,7 +26,7 @@ export default function HomePage() {
             <a href="#why-us" className="transition hover:text-red-700">چرا دراگون استور؟</a>
             <a href="#contact" className="transition hover:text-red-700">ارتباط با ما</a>
           </nav>
-          <a href="#categories" className="flex items-center gap-2 rounded-xl bg-neutral-950 px-4 py-2.5 text-sm text-white transition hover:bg-red-700">
+          <div className="flex items-center gap-2"><a href="/login" className="hidden rounded-xl border border-neutral-200 px-4 py-2.5 text-sm text-neutral-700 hover:border-red-300 sm:block">ورود</a><a href="/products" className="flex items-center gap-2 rounded-xl bg-neutral-950 px-4 py-2.5 text-sm text-white transition hover:bg-red-700">
             مشاهده محصولات <ArrowLeft size={16}/>
           </a>
         </div>
