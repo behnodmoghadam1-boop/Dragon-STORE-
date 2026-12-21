@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft, ArrowUpLeft, BadgeCheck, Cpu, Flame, Gamepad2, Headphones,
-  Laptop, Layers3, Monitor, PackageOpen, Search, ShieldCheck, ShoppingBag,
-  Smartphone, Sparkles, Truck, UserRound
+  Laptop, Monitor, PackageOpen, Search, ShieldCheck, ShoppingBag,
+  Smartphone, Sparkles, UserRound, Watch
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,7 +12,16 @@ type Product = { id: string; name: string; slug: string; summary: string | null;
 type Variant = { product_id: string; price_toman: number | string; stock_quantity: number; price_source_url: string | null; price_checked_at: string | null };
 type ProductImage = { product_id: string; storage_path: string; is_primary: boolean; sort_order: number };
 
-const categoryIcons = [Smartphone, Gamepad2, Cpu, Laptop, Monitor, Headphones, Layers3, PackageOpen];
+const categoryVisuals: Record<string, { icon: typeof Smartphone; caption: string; tone: string }> = {
+  "mobile-phones": { icon: Smartphone, caption: "iPhone · Samsung · Xiaomi", tone: "rose" },
+  "gaming-consoles": { icon: Gamepad2, caption: "PlayStation · Xbox", tone: "violet" },
+  "computer-components": { icon: Cpu, caption: "CPU · GPU · RAM", tone: "blue" },
+  "laptops": { icon: Laptop, caption: "Gaming · Business · Creator", tone: "slate" },
+  "accessories": { icon: Headphones, caption: "Audio · Charging · Power", tone: "amber" },
+  "digital-goods": { icon: Monitor, caption: "Smart devices", tone: "cyan" },
+  "phone-cases": { icon: ShieldCheck, caption: "Cases & Covers", tone: "orange" },
+  "screen-protectors": { icon: Watch, caption: "Glass & Protection", tone: "emerald" },
+};
 const money = (value: number) => value.toLocaleString("fa-IR");
 
 export default async function HomePage() {
@@ -20,22 +29,16 @@ export default async function HomePage() {
   let products: Product[] = [];
   let variants: Variant[] = [];
   let images: ProductImage[] = [];
-  let productsTotal = 0;
-  let categoriesTotal = 0;
   let getImageUrl: ((path: string) => string) | null = null;
 
   try {
     const supabase = await createClient();
-    const [categoryResult, productResult, productCount, categoryCount] = await Promise.all([
+    const [categoryResult, productResult] = await Promise.all([
       supabase.from("categories").select("id,name,slug,description").eq("is_active", true).is("parent_id", null).order("sort_order").limit(8),
       supabase.from("products").select("id,name,slug,summary,category_id").eq("status", "active").order("created_at", { ascending: false }).limit(8),
-      supabase.from("products").select("id", { count: "exact", head: true }).eq("status", "active"),
-      supabase.from("categories").select("id", { count: "exact", head: true }).eq("is_active", true),
     ]);
     categories = categoryResult.data ?? [];
     products = productResult.data ?? [];
-    productsTotal = productCount.count ?? products.length;
-    categoriesTotal = categoryCount.count ?? categories.length;
     const ids = products.map((product) => product.id);
     if (ids.length) {
       const [variantResult, imageResult] = await Promise.all([
@@ -60,220 +63,181 @@ export default async function HomePage() {
   for (const image of images) if (!imageByProduct.has(image.product_id)) imageByProduct.set(image.product_id, image);
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#f5f4f0] text-[#11151b]">
-      <div className="bg-[#090d13] px-4 py-2.5 text-center text-[11px] font-medium text-white/75 sm:text-xs">
-        انتخاب آگاهانه در دنیای موبایل، گیمینگ و کامپیوتر
-        <span className="mx-2 text-red-400">✦</span>
-        قیمت‌های مرجع همراه با منبع بررسی
+    <main className="min-h-screen overflow-hidden bg-[#f6f6f4] text-[#11151b]">
+      <div className="bg-[#101318] px-4 py-2 text-center text-[10px] font-medium text-white/75 sm:text-xs">
+        DRAGON STORE <span className="mx-2 text-[#ee626a]">✦</span> دنیای تکنولوژی، یک انتخاب هوشمندانه
       </div>
 
-      <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-[#f8f7f3]/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-4 py-3.5 sm:px-6 lg:px-8">
-          <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="صفحه اصلی DRAGON STORE">
-            <span className="grid size-11 place-items-center rounded-2xl bg-[#a71925] text-white shadow-lg shadow-red-950/15">
-              <Flame size={24} strokeWidth={2.2} />
-            </span>
-            <span className="leading-none">
-              <strong className="block text-[17px] font-black tracking-[.12em]">DRAGON</strong>
-              <span className="mt-1.5 block text-[9px] font-bold tracking-[.34em] text-[#a71925]">STORE</span>
-            </span>
+      <header className="sticky top-0 z-40 border-b border-black/[.06] bg-white/95 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-3 sm:px-6 lg:gap-6 lg:px-8">
+          <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="صفحه اصلی DRAGON STORE">
+            <span className="grid size-10 place-items-center rounded-xl bg-[#a71925] text-white shadow-md shadow-red-950/15"><Flame size={22} /></span>
+            <span className="leading-none"><strong className="block text-[16px] font-black tracking-[.1em]">DRAGON</strong><span className="mt-1.5 block text-[9px] font-bold tracking-[.34em] text-[#a71925]">STORE</span></span>
           </Link>
 
-          <nav className="hidden items-center gap-8 text-[13px] font-semibold text-[#59616b] lg:flex">
-            <Link href="/products" className="transition hover:text-[#a71925]">همه محصولات</Link>
-            <Link href="#categories" className="transition hover:text-[#a71925]">دسته‌بندی‌ها</Link>
-            <Link href="#featured" className="transition hover:text-[#a71925]">منتخب‌ها</Link>
-            <Link href="#about" className="transition hover:text-[#a71925]">درباره دراگون</Link>
-          </nav>
-
-          <form action="/products" method="get" className="hidden h-11 min-w-48 max-w-xs flex-1 items-center gap-2 rounded-xl border border-black/[0.08] bg-white px-3 text-[#7b838d] xl:flex">
+          <form action="/products" method="get" className="order-3 flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-[#e9e9e6] bg-[#f6f6f4] px-3 text-[#7b838d] sm:order-none sm:mx-2 lg:mx-7">
             <Search size={17} />
-            <input name="q" placeholder="نام یا مدل محصول..." className="w-full bg-transparent text-xs text-[#151a21] outline-none placeholder:text-[#9aa0a8]" />
+            <input name="q" placeholder="جست‌وجوی گوشی، لپ‌تاپ، کنسول و قطعات..." className="w-full bg-transparent text-xs text-[#151a21] outline-none placeholder:text-[#9aa0a8] sm:text-sm" />
           </form>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <Link href="/account" aria-label="حساب کاربری" className="grid size-10 place-items-center rounded-xl border border-black/[0.08] bg-white text-[#343c46] transition hover:border-red-200 hover:text-[#a71925]">
-              <UserRound size={18} />
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <Link href="/owner" className="hidden items-center gap-1.5 rounded-xl border border-[#e9e9e6] px-3 py-2.5 text-[11px] font-bold text-[#3d4650] transition hover:border-red-200 hover:text-[#a71925] md:inline-flex">
+              <ShieldCheck size={15} /> پنل مدیریت
             </Link>
-            <Link href="/cart" aria-label="سبد خرید" className="grid size-10 place-items-center rounded-xl border border-black/[0.08] bg-white text-[#343c46] transition hover:border-red-200 hover:text-[#a71925]">
-              <ShoppingBag size={18} />
-            </Link>
-            <Link href="/products" className="hidden items-center gap-2 rounded-xl bg-[#a71925] px-4 py-3 text-xs font-bold text-white shadow-lg shadow-red-950/10 transition hover:bg-[#87131d] sm:inline-flex">
-              ورود به فروشگاه <ArrowLeft size={15} />
-            </Link>
+            <Link href="/account" aria-label="حساب کاربری" className="grid size-10 place-items-center rounded-xl border border-[#e9e9e6] text-[#343c46] transition hover:border-red-200 hover:text-[#a71925]"><UserRound size={18} /></Link>
+            <Link href="/cart" aria-label="سبد خرید" className="grid size-10 place-items-center rounded-xl bg-[#a71925] text-white transition hover:bg-[#87131d]"><ShoppingBag size={18} /></Link>
           </div>
         </div>
-        <div className="border-t border-black/[0.04] px-4 py-2 lg:hidden">
-          <form action="/products" method="get" className="mx-auto flex max-w-7xl items-center gap-2 rounded-lg bg-white px-3 py-2 text-[#7b838d]">
-            <Search size={16} />
-            <input name="q" placeholder="جست‌وجو در محصولات..." className="w-full bg-transparent text-xs text-[#151a21] outline-none placeholder:text-[#9aa0a8]" />
-          </form>
-        </div>
+
+        <nav className="border-t border-black/[.045]">
+          <div className="mx-auto flex max-w-[1440px] items-center gap-2 overflow-x-auto px-4 py-2.5 text-[11px] font-semibold text-[#626a73] [scrollbar-width:none] sm:px-6 lg:gap-5 lg:px-8">
+            <Link href="/products" className="shrink-0 rounded-lg bg-[#f8ecea] px-3 py-2 font-extrabold text-[#a71925]">همه محصولات</Link>
+            {categories.map((category) => <Link key={category.id} href={"/category/" + category.slug} className="shrink-0 rounded-lg px-2.5 py-2 transition hover:bg-[#f5f4f1] hover:text-[#a71925]">{category.name}</Link>)}
+            <Link href="/compare" className="shrink-0 px-2 py-2 transition hover:text-[#a71925]">مقایسه محصولات</Link>
+          </div>
+        </nav>
       </header>
 
-      <section className="relative isolate overflow-hidden bg-[#080d14] text-white">
-        <div aria-hidden="true" className="absolute inset-0 opacity-[.16] [background-image:linear-gradient(rgba(255,255,255,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:54px_54px]" />
-        <div aria-hidden="true" className="absolute -right-40 -top-52 size-[34rem] rounded-full bg-[#a71925]/25 blur-[100px]" />
-        <div aria-hidden="true" className="absolute -bottom-64 left-[15%] size-[30rem] rounded-full bg-[#26496b]/25 blur-[100px]" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-16 sm:px-8 md:grid-cols-[1.05fr_.95fr] md:gap-8 md:pb-24 md:pt-24 lg:px-10">
+      <section className="relative isolate overflow-hidden bg-[#0b1119] text-white">
+        <div aria-hidden="true" className="absolute inset-0 opacity-[.14] [background-image:linear-gradient(rgba(255,255,255,.1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.1)_1px,transparent_1px)] [background-size:48px_48px]" />
+        <div aria-hidden="true" className="absolute -right-36 -top-44 size-[30rem] rounded-full bg-[#a71925]/30 blur-[100px]" />
+        <div aria-hidden="true" className="absolute -bottom-48 left-[18%] size-[25rem] rounded-full bg-[#23547c]/25 blur-[100px]" />
+
+        <div className="relative mx-auto grid max-w-[1440px] items-center gap-5 px-5 py-9 sm:px-8 md:grid-cols-[1fr_.92fr] md:gap-8 md:py-12 lg:px-12 lg:py-14">
           <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-[11px] font-semibold text-white/75 backdrop-blur">
-              <Sparkles size={14} className="text-red-300" />
-              انتخاب هوشمندانه، تجربه متفاوت
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.06] px-3.5 py-2 text-[10px] font-semibold text-white/75">
+              <Sparkles size={13} className="text-[#ff9999]" /> تجربه خرید تکنولوژی با استانداردی تازه
             </div>
-            <p className="mt-7 text-[11px] font-bold tracking-[.36em] text-red-300">THE NEXT LEVEL OF TECH</p>
-            <h1 className="mt-4 max-w-2xl text-[2.55rem] font-black leading-[1.45] tracking-tight sm:text-5xl lg:text-[4rem]">
-              تکنولوژی را
-              <br />
-              <span className="bg-gradient-to-l from-[#ff8c82] via-[#f14b55] to-[#c82736] bg-clip-text text-transparent">هوشمندانه انتخاب کن.</span>
+            <p className="mt-5 text-[10px] font-bold tracking-[.34em] text-[#ff9298]">DISCOVER YOUR NEXT TECH</p>
+            <h1 className="mt-3 max-w-2xl text-[2rem] font-black leading-[1.5] tracking-tight sm:text-4xl lg:text-[3.55rem]">
+              انتخابت را
+              <span className="block bg-gradient-to-l from-[#ffaaa9] via-[#f46b72] to-[#cf3544] bg-clip-text text-transparent">یک سطح بالاتر ببر.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-sm leading-8 text-white/65 sm:text-[15px]">
-              از گوشی و کنسول تا لپ‌تاپ و قطعات حرفه‌ای کامپیوتر؛ مشخصات را مقایسه کن، قیمت‌های مرجع را ببین و با اطلاعات کامل تصمیم بگیر.
+            <p className="mt-4 max-w-xl text-xs leading-7 text-white/65 sm:text-sm sm:leading-8">
+              موبایل، کنسول، لپ‌تاپ و قطعات حرفه‌ای؛ مدل‌ها را کنار هم ببین، مشخصات را مقایسه کن و با اطلاعات روشن انتخاب کن.
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/products" className="inline-flex items-center gap-3 rounded-xl bg-[#b41f2c] px-6 py-4 text-sm font-bold text-white shadow-xl shadow-red-950/30 transition hover:-translate-y-0.5 hover:bg-[#ca2c39]">
-                کشف محصولات <ArrowUpLeft size={18} />
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <Link href="/products" className="inline-flex items-center gap-2 rounded-xl bg-[#b41f2c] px-5 py-3.5 text-xs font-extrabold text-white shadow-xl shadow-red-950/30 transition hover:-translate-y-0.5 hover:bg-[#ca2c39]">
+                مشاهده همه محصولات <ArrowLeft size={15} />
               </Link>
-              <Link href="#categories" className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[0.04] px-6 py-4 text-sm font-semibold text-white/85 transition hover:bg-white/10">
-                دسته‌بندی‌ها <ArrowLeft size={16} />
+              <Link href="#categories" className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[.04] px-5 py-3.5 text-xs font-bold text-white/85 transition hover:bg-white/10">
+                انتخاب دسته‌بندی <ArrowUpLeft size={15} />
               </Link>
             </div>
-            <div className="mt-11 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-white/10 pt-7 text-xs text-white/55">
-              <span className="inline-flex items-center gap-2"><BadgeCheck size={15} className="text-red-300" /> اطلاعات شفاف محصول</span>
-              <span className="inline-flex items-center gap-2"><ShieldCheck size={15} className="text-red-300" /> مقایسه پیش از خرید</span>
-              <span className="inline-flex items-center gap-2"><Layers3 size={15} className="text-red-300" /> دسته‌بندی تخصصی</span>
+            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-5 text-[10px] text-white/55 sm:text-xs">
+              <span className="inline-flex items-center gap-1.5"><BadgeCheck size={14} className="text-[#ff9298]" /> مشخصات فنی</span>
+              <span className="inline-flex items-center gap-1.5"><ShieldCheck size={14} className="text-[#ff9298]" /> قیمت مرجع شفاف</span>
+              <span className="inline-flex items-center gap-1.5"><Cpu size={14} className="text-[#ff9298]" /> مقایسه تخصصی</span>
             </div>
           </div>
 
-          <div className="relative mx-auto flex min-h-[390px] w-full max-w-[500px] items-center justify-center sm:min-h-[470px]">
-            <div aria-hidden="true" className="absolute size-[78%] rounded-full border border-white/[0.09]" />
-            <div aria-hidden="true" className="absolute size-[60%] rounded-full border border-dashed border-red-300/25" />
-            <div aria-hidden="true" className="absolute size-[48%] rounded-full bg-[#b41f2c]/20 blur-3xl" />
-            <div className="relative z-10 w-[72%] rotate-[-5deg] rounded-[2rem] border border-white/15 bg-gradient-to-br from-white/15 to-white/[0.025] p-3 shadow-[0_35px_90px_rgba(0,0,0,.5)] backdrop-blur-xl">
-              <div className="relative overflow-hidden rounded-[1.45rem] border border-white/10 bg-[#101a25] p-6 sm:p-8">
-                <div aria-hidden="true" className="absolute -right-14 -top-16 size-48 rounded-full bg-red-500/20 blur-3xl" />
-                <div className="relative flex items-center justify-between text-[10px] font-bold tracking-[.25em] text-white/45">
-                  <span>DRAGON / LAB</span><span>01 — 03</span>
-                </div>
-                <div className="relative mx-auto my-9 grid size-40 place-items-center rounded-[2.2rem] border border-white/10 bg-gradient-to-br from-[#4d2630] via-[#171d28] to-[#0c1118] shadow-2xl sm:size-48">
-                  <div className="absolute inset-3 rounded-[1.6rem] border border-white/[.07]" />
-                  <Flame size={74} strokeWidth={1.1} className="text-[#ff6b68] drop-shadow-[0_0_24px_rgba(255,80,80,.5)] sm:size-24" />
-                  <span className="absolute bottom-5 text-[8px] font-bold tracking-[.42em] text-white/45">ENGINEERED FOR YOU</span>
-                </div>
-                <div className="relative flex items-end justify-between border-t border-white/10 pt-5">
-                  <div><p className="text-[9px] tracking-[.3em] text-white/35">SMART CHOICE</p><p className="mt-2 text-lg font-black tracking-wider">DRAGON STORE</p></div>
-                  <span className="rounded-full border border-red-300/25 bg-red-400/10 px-3 py-1.5 text-[9px] font-bold tracking-widest text-red-200">TECH / 2026</span>
+          <div className="relative mx-auto grid min-h-[245px] w-full max-w-[590px] grid-cols-[1.04fr_.96fr] gap-3 sm:min-h-[300px] md:min-h-[330px]">
+            <div className="relative flex items-center justify-center overflow-hidden rounded-[1.8rem] border border-white/10 bg-gradient-to-br from-[#28313c] via-[#17212d] to-[#0e151e] p-4 shadow-2xl">
+              <div aria-hidden="true" className="absolute -right-12 -top-10 size-44 rounded-full bg-[#e14a58]/20 blur-3xl" />
+              <div className="relative w-[68%] max-w-[190px] rounded-[2rem] border-[5px] border-[#697581] bg-[#111821] p-2 shadow-[0_25px_70px_rgba(0,0,0,.5)] rotate-[-6deg]">
+                <div className="relative grid aspect-[9/17] place-items-center overflow-hidden rounded-[1.4rem] border border-white/10 bg-gradient-to-br from-[#a7b2c2] via-[#45566b] to-[#151e29]">
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_65%_35%,rgba(255,255,255,.45),transparent_30%)]" />
+                  <div className="relative grid size-16 place-items-center rounded-[1.3rem] border border-white/25 bg-white/10 text-white shadow-xl backdrop-blur-sm sm:size-20"><Smartphone size={40} strokeWidth={1.1} /></div>
+                  <span className="absolute bottom-4 text-[8px] font-bold tracking-[.25em] text-white/75">MOBILE / PREMIUM</span>
                 </div>
               </div>
+              <div className="absolute bottom-4 right-4 rounded-xl border border-white/10 bg-black/25 px-3 py-2 backdrop-blur"><b className="block text-[10px]">موبایل‌های روز</b><span className="mt-1 block text-[8px] text-white/45">APPLE · SAMSUNG</span></div>
             </div>
-            <div className="absolute right-0 top-[15%] z-20 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#17212c]/90 p-3.5 shadow-2xl backdrop-blur-xl sm:right-2">
-              <span className="grid size-10 place-items-center rounded-xl bg-red-400/15 text-red-200"><Cpu size={21} /></span>
-              <span><b className="block text-xs">قدرت پردازش</b><small className="mt-1 block text-[10px] text-white/45">PC COMPONENTS</small></span>
+
+            <div className="grid grid-rows-2 gap-3">
+              <div className="relative flex items-center justify-center overflow-hidden rounded-[1.8rem] border border-white/10 bg-gradient-to-br from-[#343143] to-[#151725]">
+                <div aria-hidden="true" className="absolute -left-8 -top-8 size-32 rounded-full bg-violet-400/20 blur-3xl" />
+                <div className="relative grid size-20 place-items-center rounded-[1.6rem] border border-white/15 bg-white/[.07] text-[#d9c7ff] shadow-xl backdrop-blur sm:size-24"><Gamepad2 size={48} strokeWidth={1.15} /></div>
+                <span className="absolute bottom-3 text-[8px] font-bold tracking-[.22em] text-white/65">GAMING WORLD</span>
+              </div>
+              <div className="relative flex items-center justify-center overflow-hidden rounded-[1.8rem] border border-white/10 bg-gradient-to-br from-[#293d49] to-[#111d27]">
+                <div aria-hidden="true" className="absolute -right-8 -bottom-8 size-32 rounded-full bg-sky-400/20 blur-3xl" />
+                <div className="relative grid size-20 place-items-center rounded-[1.6rem] border border-white/15 bg-white/[.07] text-[#a9e3f7] shadow-xl backdrop-blur sm:size-24"><Cpu size={48} strokeWidth={1.15} /></div>
+                <span className="absolute bottom-3 text-[8px] font-bold tracking-[.22em] text-white/65">PC COMPONENTS</span>
+              </div>
             </div>
-            <div className="absolute bottom-[13%] left-0 z-20 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#17212c]/90 p-3.5 shadow-2xl backdrop-blur-xl sm:left-1">
-              <span className="grid size-10 place-items-center rounded-xl bg-sky-300/10 text-sky-200"><Gamepad2 size={21} /></span>
-              <span><b className="block text-xs">دنیای گیمینگ</b><small className="mt-1 block text-[10px] text-white/45">PLAY / COMPETE</small></span>
-            </div>
-            <div className="absolute bottom-[2%] right-[22%] z-20 grid size-12 place-items-center rounded-2xl border border-white/10 bg-white/10 text-white/80 shadow-xl backdrop-blur-xl">
-              <Smartphone size={22} />
-            </div>
+            <div className="absolute -bottom-3 left-[37%] rounded-full border border-white/15 bg-[#111b27]/95 px-4 py-2 text-[9px] font-black tracking-[.2em] text-white/75 shadow-xl backdrop-blur">DRAGON / SELECTED TECH</div>
           </div>
         </div>
       </section>
 
-      <section className="relative z-10 mx-auto -mt-7 max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div className="grid gap-px overflow-hidden rounded-2xl border border-black/[.06] bg-[#e6e3dc] shadow-[0_18px_50px_rgba(20,25,32,.08)] sm:grid-cols-3">
-          <div className="flex items-center gap-4 bg-white px-6 py-5">
-            <span className="grid size-11 place-items-center rounded-xl bg-[#fff1ef] text-[#a71925]"><ShoppingBag size={20} /></span>
-            <div><strong className="block text-xl font-black tabular-nums">{money(productsTotal)}+</strong><span className="mt-1 block text-[11px] text-[#858b92]">محصول در کاتالوگ</span></div>
-          </div>
-          <div className="flex items-center gap-4 bg-white px-6 py-5">
-            <span className="grid size-11 place-items-center rounded-xl bg-[#f0f3f6] text-[#35485d]"><Layers3 size={20} /></span>
-            <div><strong className="block text-xl font-black tabular-nums">{money(categoriesTotal)}</strong><span className="mt-1 block text-[11px] text-[#858b92]">دسته‌بندی تخصصی</span></div>
-          </div>
-          <div className="flex items-center gap-4 bg-white px-6 py-5">
-            <span className="grid size-11 place-items-center rounded-xl bg-[#f4f0e9] text-[#8b6734]"><BadgeCheck size={20} /></span>
-            <div><strong className="block text-xl font-black">شفاف</strong><span className="mt-1 block text-[11px] text-[#858b92]">قیمت مرجع با لینک منبع</span></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="categories" className="mx-auto max-w-7xl px-5 pb-16 pt-24 sm:px-8 lg:px-10">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <section id="categories" className="mx-auto max-w-[1440px] scroll-mt-32 px-4 pb-10 pt-8 sm:px-6 lg:px-10 lg:pt-10">
+        <div className="mb-5 flex items-end justify-between gap-3">
           <div>
-            <p className="text-[10px] font-black tracking-[.35em] text-[#a71925]">EXPLORE COLLECTIONS</p>
-            <h2 className="mt-3 text-2xl font-black sm:text-3xl">دنیای موردعلاقه‌ات را پیدا کن</h2>
-            <p className="mt-3 text-sm text-[#7a818a]">هر مسیر برای یک انتخاب دقیق‌تر طراحی شده است.</p>
+            <p className="text-[9px] font-black tracking-[.3em] text-[#a71925]">SHOP BY CATEGORY</p>
+            <h2 className="mt-2 text-xl font-black sm:text-2xl">از کجا شروع کنیم؟</h2>
+            <p className="mt-1.5 text-[11px] text-[#818891] sm:text-xs">دسته موردنظرت را مستقیم انتخاب کن.</p>
           </div>
-          <Link href="/products" className="inline-flex items-center gap-2 text-xs font-bold text-[#a71925] transition hover:gap-3">همه دسته‌ها <ArrowLeft size={15} /></Link>
+          <Link href="/products" className="mb-1 inline-flex shrink-0 items-center gap-1.5 text-[10px] font-extrabold text-[#a71925] sm:text-xs">همه کالاها <ArrowLeft size={14} /></Link>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
           {categories.map((category, index) => {
-            const Icon = categoryIcons[index % categoryIcons.length];
+            const visual = categoryVisuals[category.slug] ?? { icon: PackageOpen, caption: "مشاهده محصولات", tone: "slate" };
+            const Icon = visual.icon;
+            const toneClass: Record<string, string> = {
+              rose: "bg-[#fff0ef] text-[#b32635]",
+              violet: "bg-[#f1edff] text-[#7252b5]",
+              blue: "bg-[#edf3ff] text-[#446ca7]",
+              slate: "bg-[#eef0f2] text-[#4c5968]",
+              amber: "bg-[#fff5e7] text-[#aa7130]",
+              cyan: "bg-[#eaf7fa] text-[#398091]",
+              orange: "bg-[#fff0e8] text-[#b56538]",
+              emerald: "bg-[#eaf6ef] text-[#3f8761]",
+            };
             return (
-              <Link key={category.id} href={"/category/" + category.slug} className="group relative overflow-hidden rounded-2xl border border-black/[.06] bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_16px_38px_rgba(30,25,25,.08)]">
-                <div aria-hidden="true" className="absolute -left-8 -top-8 size-28 rounded-full bg-[#f8e9e7] opacity-0 blur-2xl transition group-hover:opacity-100" />
-                <div className="relative flex items-center justify-between">
-                  <span className="grid size-12 place-items-center rounded-2xl bg-[#f7f5f1] text-[#303944] transition group-hover:bg-[#a71925] group-hover:text-white"><Icon size={22} /></span>
-                  <span className="text-[10px] font-bold tracking-[.2em] text-[#b8bbc0]">0{index + 1}</span>
-                </div>
-                <h3 className="relative mt-6 text-sm font-extrabold">{category.name}</h3>
-                <p className="relative mt-2 line-clamp-2 min-h-10 text-xs leading-6 text-[#868d95]">{category.description || "مشاهده و بررسی محصولات این دسته"}</p>
-                <span className="relative mt-4 inline-flex items-center gap-2 text-[11px] font-bold text-[#a71925]">مشاهده محصولات <ArrowLeft size={13} className="transition group-hover:-translate-x-1" /></span>
+              <Link key={category.id} href={"/category/" + category.slug} className="group relative flex min-h-[122px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#e9e8e4] bg-white px-2 py-4 text-center shadow-[0_4px_16px_rgba(20,25,32,.025)] transition duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_14px_30px_rgba(20,25,32,.07)]">
+                <span className={"grid size-12 place-items-center rounded-2xl transition duration-300 group-hover:scale-105 " + toneClass[visual.tone]}><Icon size={24} strokeWidth={1.8} /></span>
+                <b className="mt-3 text-[11px] font-extrabold text-[#252c34] sm:text-xs">{category.name}</b>
+                <span className="mt-1 line-clamp-1 text-[8px] text-[#969ca3]">{visual.caption}</span>
+                <span className="absolute left-2 top-2 text-[8px] font-bold text-[#c5c8cb]">0{index + 1}</span>
               </Link>
             );
           })}
-          {!categories.length && <Link href="/products" className="rounded-2xl border border-dashed border-black/15 bg-white p-8 text-sm text-[#6e7680]">مشاهده کاتالوگ محصولات <ArrowLeft className="mr-2 inline" size={15} /></Link>}
+          {!categories.length && <Link href="/products" className="col-span-2 rounded-2xl border border-dashed border-black/15 bg-white p-8 text-sm text-[#6e7680]">مشاهده کاتالوگ محصولات <ArrowLeft className="mr-2 inline" size={15} /></Link>}
         </div>
       </section>
 
-      <section id="featured" className="bg-white py-16">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <section id="featured" className="scroll-mt-32 border-y border-[#ecebe7] bg-white py-10 sm:py-12">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] font-black tracking-[.35em] text-[#a71925]">THE SELECTION</p>
-              <h2 className="mt-3 text-2xl font-black sm:text-3xl">نگاهی به محصولات منتخب</h2>
-              <p className="mt-3 text-sm text-[#7a818a]">مدل‌ها را بررسی کن و برای قیمت و موجودی نهایی استعلام بگیر.</p>
+              <p className="text-[9px] font-black tracking-[.3em] text-[#a71925]">THE DRAGON SELECTION</p>
+              <h2 className="mt-2 text-xl font-black sm:text-2xl">محصولات برای کشف‌کردن</h2>
+              <p className="mt-1.5 text-[11px] text-[#818891] sm:text-xs">قیمت‌های مرجع و مشخصات مدل‌ها را یک‌جا ببین.</p>
             </div>
-            <Link href="/products" className="inline-flex items-center gap-2 rounded-xl border border-black/10 px-4 py-3 text-xs font-bold transition hover:border-[#a71925] hover:text-[#a71925]">مشاهده کل کاتالوگ <ArrowLeft size={15} /></Link>
+            <Link href="/products" className="inline-flex items-center gap-2 rounded-xl border border-[#e8e7e3] px-4 py-2.5 text-[10px] font-extrabold text-[#424b55] transition hover:border-red-200 hover:text-[#a71925]">ورود به کاتالوگ <ArrowLeft size={14} /></Link>
           </div>
 
           {products.length ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {products.map((product, index) => {
                 const rows = variantsByProduct.get(product.id) ?? [];
                 const variant = rows[0];
                 const image = imageByProduct.get(product.id);
                 const src = image && getImageUrl ? getImageUrl(image.storage_path) : null;
                 const available = rows.some((row) => row.stock_quantity > 0);
+                const PlaceholderIcon = index % 4 === 0 ? Smartphone : index % 4 === 1 ? Cpu : index % 4 === 2 ? Laptop : Gamepad2;
                 return (
-                  <Link key={product.id} href={"/products/" + product.slug} className="group overflow-hidden rounded-2xl border border-black/[.07] bg-[#fbfaf7] transition duration-300 hover:-translate-y-1 hover:border-red-200 hover:bg-white hover:shadow-[0_20px_45px_rgba(20,25,32,.09)]">
-                    <div className="relative grid aspect-[1.12/1] place-items-center overflow-hidden bg-[radial-gradient(circle_at_50%_42%,#f0e6e3_0,#f6f2ed_48%,#ece9e2_100%)]">
-                      <span className="absolute right-4 top-4 rounded-full border border-white/80 bg-white/75 px-3 py-1.5 text-[9px] font-bold text-[#59616b] backdrop-blur">{available ? "موجود" : "فعلاً ناموجود"}</span>
-                      {src ? (
-                        <Image src={src} alt={product.name} width={480} height={480} className="h-full w-full object-contain p-7 transition duration-500 group-hover:scale-105" />
-                      ) : (
-                        <div className="relative grid size-40 place-items-center rounded-[2.5rem] border border-white/80 bg-gradient-to-br from-white/90 to-[#e6ddd8] text-[#9c3540] shadow-[0_20px_40px_rgba(80,40,40,.12)] transition duration-500 group-hover:scale-105 sm:size-44">
-                          <div className="absolute inset-3 rounded-[2rem] border border-[#a71925]/10" />
-                          {index % 4 === 0 ? <Smartphone size={64} strokeWidth={1.1} /> : index % 4 === 1 ? <Cpu size={64} strokeWidth={1.1} /> : index % 4 === 2 ? <Laptop size={64} strokeWidth={1.1} /> : <Gamepad2 size={64} strokeWidth={1.1} />}
-                          <span className="absolute bottom-4 text-[8px] font-black tracking-[.28em] text-[#9c3540]/60">DRAGON TECH</span>
-                        </div>
-                      )}
+                  <Link key={product.id} href={"/products/" + product.slug} className="group overflow-hidden rounded-2xl border border-[#eae9e5] bg-white transition duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_18px_40px_rgba(20,25,32,.08)]">
+                    <div className="relative grid aspect-[1.2/1] place-items-center overflow-hidden bg-[radial-gradient(circle_at_50%_42%,#f3edeb_0,#f8f7f4_50%,#eeece7_100%)]">
+                      <span className={"absolute right-3 top-3 rounded-full border px-2.5 py-1 text-[9px] font-bold backdrop-blur " + (available ? "border-emerald-200 bg-emerald-50/90 text-emerald-800" : "border-white/80 bg-white/85 text-[#686f78]")}>{available ? "موجود" : "فعلاً ناموجود"}</span>
+                      {src ? <Image src={src} alt={product.name} width={480} height={480} className="h-full w-full object-contain p-7 transition duration-500 group-hover:scale-105" /> :
+                        <div className="relative grid size-36 place-items-center rounded-[2rem] border border-white/90 bg-gradient-to-br from-white to-[#e9e2dd] text-[#a53a45] shadow-[0_18px_35px_rgba(70,40,40,.1)] transition duration-500 group-hover:scale-105">
+                          <div className="absolute inset-3 rounded-[1.55rem] border border-[#a71925]/10" />
+                          <PlaceholderIcon size={58} strokeWidth={1.1} />
+                          <span className="absolute bottom-3 text-[7px] font-black tracking-[.25em] text-[#9c3540]/60">PRODUCT IMAGE</span>
+                        </div>}
                     </div>
-                    <div className="p-5">
-                      <p className="text-[9px] font-bold tracking-[.2em] text-[#a71925]">DRAGON / PRODUCT</p>
-                      <h3 className="mt-2 min-h-12 text-sm font-extrabold leading-6 text-[#202832]">{product.name}</h3>
-                      {product.summary && <p className="mt-1 line-clamp-2 min-h-10 text-[11px] leading-5 text-[#8a9098]">{product.summary}</p>}
-                      <div className="mt-4 flex items-end justify-between gap-2 border-t border-black/[.06] pt-4">
-                        <div>
-                          {variant ? (
-                            <>
-                              <span className="block text-[10px] text-[#9298a0]">{variant.price_source_url ? "قیمت مرجع بازار" : "قیمت فروش"}</span>
-                              <strong className="mt-1 block text-[15px] font-black tabular-nums text-[#141b23]">{money(Number(variant.price_toman))}<span className="mr-1 text-[10px] font-medium text-[#7b838d]">تومان</span></strong>
-                            </>
-                          ) : <span className="text-xs text-[#9298a0]">قیمت اعلام نشده</span>}
-                        </div>
-                        <span className="grid size-9 place-items-center rounded-full bg-[#f1e7e4] text-[#a71925] transition group-hover:bg-[#a71925] group-hover:text-white"><ArrowLeft size={16} /></span>
+                    <div className="p-4">
+                      <p className="text-[8px] font-bold tracking-[.2em] text-[#a71925]">DRAGON / PRODUCT</p>
+                      <h3 className="mt-2 min-h-11 text-xs font-extrabold leading-6 text-[#202832]">{product.name}</h3>
+                      {product.summary && <p className="mt-1 line-clamp-2 min-h-9 text-[10px] leading-5 text-[#8a9098]">{product.summary}</p>}
+                      <div className="mt-3 flex items-end justify-between gap-2 border-t border-[#efeee9] pt-3">
+                        <div>{variant ? <>
+                          <span className="block text-[9px] text-[#9298a0]">{variant.price_source_url ? "قیمت مرجع بازار" : "قیمت فروش"}</span>
+                          <strong className="mt-1 block text-sm font-black tabular-nums text-[#141b23]">{money(Number(variant.price_toman))}<span className="mr-1 text-[9px] font-medium text-[#7b838d]">تومان</span></strong>
+                        </> : <span className="text-[10px] text-[#9298a0]">قیمت اعلام نشده</span>}</div>
+                        <span className="grid size-8 place-items-center rounded-full bg-[#f8ecea] text-[#a71925] transition group-hover:bg-[#a71925] group-hover:text-white"><ArrowLeft size={14} /></span>
                       </div>
                     </div>
                   </Link>
@@ -281,66 +245,32 @@ export default async function HomePage() {
               })}
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-black/15 bg-[#fbfaf7] p-12 text-center">
-              <PackageOpen className="mx-auto text-[#9aa0a8]" size={38} />
+            <div className="rounded-2xl border border-dashed border-black/15 bg-[#fbfaf7] p-10 text-center">
+              <PackageOpen className="mx-auto text-[#9aa0a8]" size={34} />
               <p className="mt-4 text-sm font-bold">کاتالوگ در حال آماده‌سازی است</p>
               <p className="mt-2 text-xs text-[#858c95]">به‌زودی محصولات فروشگاه در این بخش نمایش داده می‌شوند.</p>
             </div>
           )}
-          <p className="mt-6 rounded-xl bg-[#f8f5f0] px-4 py-3 text-[11px] leading-6 text-[#777f88]">
-            قیمت‌هایی که با عنوان «قیمت مرجع بازار» نمایش داده می‌شوند برای مقایسه و اطلاع‌رسانی هستند و قیمت یا موجودی قطعی فروشگاه محسوب نمی‌شوند. وضعیت فروش هر کالا در صفحه محصول مشخص شده است.
+          <p className="mt-5 rounded-xl bg-[#f8f6f2] px-4 py-3 text-[10px] leading-6 text-[#777f88]">
+            قیمت‌های دارای منبع با عنوان «قیمت مرجع بازار» صرفاً برای مقایسه هستند و قیمت یا موجودی قطعی فروشگاه محسوب نمی‌شوند.
           </p>
         </div>
       </section>
 
-      <section id="about" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10">
-        <div className="overflow-hidden rounded-[2rem] bg-[#111821] text-white shadow-[0_25px_70px_rgba(20,25,32,.15)]">
-          <div className="grid gap-9 px-7 py-10 sm:px-10 md:grid-cols-[1.15fr_.85fr] md:items-center md:px-14 md:py-14">
-            <div>
-              <p className="text-[10px] font-black tracking-[.35em] text-[#f07b7d]">WHY DRAGON STORE</p>
-              <h2 className="mt-4 text-2xl font-black leading-relaxed sm:text-3xl">انتخاب خوب، از اطلاعات درست شروع می‌شود.</h2>
-              <p className="mt-4 max-w-xl text-sm leading-8 text-white/60">مشخصات فنی، دسته‌بندی دقیق و لینک مرجع قیمت کنار هم قرار گرفته‌اند تا پیش از تصمیم‌گیری، تصویر روشن‌تری از محصول داشته باشی.</p>
-              <Link href="/products" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3.5 text-xs font-extrabold text-[#18212b] transition hover:bg-[#f8dedb]">شروع بررسی محصولات <ArrowLeft size={15} /></Link>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-white/10 bg-white/[.04] p-5"><Cpu size={22} className="text-[#f18b8b]" /><h3 className="mt-5 text-sm font-bold">جزئیات تخصصی</h3><p className="mt-2 text-[11px] leading-6 text-white/45">ویژگی‌های قابل بررسی برای انتخاب دقیق‌تر.</p></div>
-              <div className="rounded-2xl border border-white/10 bg-white/[.04] p-5"><ShieldCheck size={22} className="text-[#f18b8b]" /><h3 className="mt-5 text-sm font-bold">شفافیت اطلاعات</h3><p className="mt-2 text-[11px] leading-6 text-white/45">تفکیک قیمت مرجع از قیمت فروش.</p></div>
-              <div className="rounded-2xl border border-white/10 bg-white/[.04] p-5"><Truck size={22} className="text-[#f18b8b]" /><h3 className="mt-5 text-sm font-bold">پیگیری سفارش</h3><p className="mt-2 text-[11px] leading-6 text-white/45">دسترسی به وضعیت سفارش از حساب کاربری.</p></div>
-              <div className="rounded-2xl border border-white/10 bg-white/[.04] p-5"><Headphones size={22} className="text-[#f18b8b]" /><h3 className="mt-5 text-sm font-bold">پشتیبانی</h3><p className="mt-2 text-[11px] leading-6 text-white/45">ثبت درخواست و پیگیری پاسخ‌ها در پنل مشتری.</p></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <footer id="contact" className="border-t border-black/[.07] bg-[#f0eee8]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-[1.2fr_.8fr_.8fr] lg:px-10">
+      <footer className="bg-[#111821] text-white">
+        <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-10 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.2fr_.8fr_.8fr] lg:px-10">
           <div>
-            <Link href="/" className="inline-flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-xl bg-[#a71925] text-white"><Flame size={21} /></span>
-              <strong className="text-lg font-black tracking-[.12em]">DRAGON STORE</strong>
-            </Link>
-            <p className="mt-4 max-w-sm text-xs leading-7 text-[#777f88]">مرجعی برای بررسی و مقایسه گوشی، کنسول، لپ‌تاپ و قطعات کامپیوتر.</p>
+            <Link href="/" className="inline-flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-[#a71925]"><Flame size={21} /></span><strong className="text-lg font-black tracking-[.12em]">DRAGON STORE</strong></Link>
+            <p className="mt-4 max-w-sm text-[11px] leading-7 text-white/55">فروشگاه تخصصی موبایل، کنسول بازی، لپ‌تاپ، قطعات کامپیوتر و لوازم جانبی.</p>
           </div>
-          <div>
-            <h3 className="text-xs font-black">دسترسی سریع</h3>
-            <div className="mt-4 grid gap-3 text-xs text-[#737b84]">
-              <Link href="/products" className="transition hover:text-[#a71925]">همه محصولات</Link>
-              <Link href="/compare" className="transition hover:text-[#a71925]">مقایسه محصولات</Link>
-              <Link href="/account" className="transition hover:text-[#a71925]">حساب کاربری</Link>
-            </div>
-          </div>
-          <div>
-            <h3 className="text-xs font-black">راهنمای خرید</h3>
-            <div className="mt-4 grid gap-3 text-xs text-[#737b84]">
-              <Link href="#categories" className="transition hover:text-[#a71925]">دسته‌بندی‌ها</Link>
-              <Link href="#featured" className="transition hover:text-[#a71925]">محصولات منتخب</Link>
-              <Link href="#about" className="transition hover:text-[#a71925]">درباره فروشگاه</Link>
-            </div>
-          </div>
+          <div><h3 className="text-xs font-black">خرید</h3><div className="mt-4 grid gap-3 text-[11px] text-white/55">
+            <Link href="/products" className="hover:text-white">همه محصولات</Link><Link href="#categories" className="hover:text-white">دسته‌بندی‌ها</Link><Link href="/compare" className="hover:text-white">مقایسه محصولات</Link>
+          </div></div>
+          <div><h3 className="text-xs font-black">حساب و مدیریت</h3><div className="mt-4 grid gap-3 text-[11px] text-white/55">
+            <Link href="/account" className="hover:text-white">حساب کاربری</Link><Link href="/cart" className="hover:text-white">سبد خرید</Link><Link href="/owner" className="hover:text-white">ورود به پنل مدیریت</Link>
+          </div></div>
         </div>
-        <div className="border-t border-black/[.07] px-5 py-4 text-center text-[10px] text-[#8a9098]">
-          © {new Date().getFullYear()} DRAGON STORE — تمامی حقوق محفوظ است.
-        </div>
+        <div className="border-t border-white/10 px-5 py-4 text-center text-[9px] text-white/40">© {new Date().getFullYear()} DRAGON STORE — تمامی حقوق محفوظ است.</div>
       </footer>
     </main>
   );
