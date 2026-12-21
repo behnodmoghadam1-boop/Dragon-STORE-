@@ -35,13 +35,13 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
  const hasFilters=Object.values(filters).some(Boolean);
  const productIds=(products??[]).map(p=>p.id);
  const [{data:variants},{data:images}]=productIds.length?await Promise.all([
-  supabase.from("product_variants").select("product_id,price_toman,stock_quantity").in("product_id",productIds).eq("is_active",true),
+  supabase.from("product_variants").select("product_id,price_toman,stock_quantity,price_source_url,price_checked_at").in("product_id",productIds).eq("is_active",true),
   supabase.from("product_images").select("product_id,storage_path,is_primary,sort_order").in("product_id",productIds).order("is_primary",{ascending:false}).order("sort_order")
  ]):[{data:[]},{data:[]}];
  return <main dir="rtl" className="min-h-screen bg-[#f7f7f5] text-neutral-900">
   <header className="border-b border-neutral-200 bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5"><Link href="/" className="font-black tracking-wide">DRAGON STORE</Link><Link href="/" className="flex items-center gap-2 text-sm text-neutral-500 hover:text-red-700"><ArrowRight size={16}/> صفحه اصلی</Link></div></header>
   <div className="mx-auto max-w-7xl px-5 py-10"><nav className="text-xs text-neutral-400"><Link href="/">خانه</Link> / <span className="text-neutral-700">{category.name}</span></nav>
-   <div className="mt-5"><p className="text-xs font-bold tracking-widest text-red-700">STORE / CATEGORY</p><h1 className="mt-2 text-3xl font-black">{category.name}</h1>{category.description&&<p className="mt-3 text-sm text-neutral-500">{category.description}</p>}</div>
+   <div className="mt-5"><p className="text-xs font-bold tracking-widest text-red-700">STORE / CATEGORY</p><h1 className="mt-2 text-3xl font-black">{category.name}</h1>{category.description&&<p className="mt-3 text-sm text-neutral-500">{category.description} قیمت‌هایی که منبع دارند، قیمت مرجع بازار هستند و موجودی فروشگاه را تضمین نمی‌کنند.</p>}</div>
    {!!children?.length&&<div className="mt-7 flex flex-wrap gap-2">{children.map(c=><Link key={c.id} href={`/category/${c.slug}`} className="rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm transition hover:border-red-300 hover:text-red-700">{c.name}</Link>)}</div>}
    <form method="get" className="mt-8 rounded-2xl border border-neutral-200 bg-white p-5">
     <h2 className="mb-4 flex items-center gap-2 font-bold"><SlidersHorizontal size={18}/> فیلتر محصولات</h2>
@@ -58,12 +58,12 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
    {error?<p className="mt-10 rounded-xl bg-red-50 p-5 text-sm text-red-800">دریافت محصولات با خطا مواجه شد.</p>:!products?.length?<div className="mt-10 rounded-2xl border border-dashed border-neutral-300 bg-white p-12 text-center"><PackageOpen className="mx-auto text-neutral-400" size={32}/><h2 className="mt-4 font-bold">{hasFilters?"محصولی با این فیلترها پیدا نشد":"هنوز محصولی در این دسته ثبت نشده است"}</h2><p className="mt-2 text-sm text-neutral-500">{hasFilters?"فیلترها را تغییر بده یا پاک کن.":"محصولات این بخش پس از ثبت و انتشار در اینجا نمایش داده می‌شوند."}</p></div>:<div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{products.map(p=>{
     const v=(variants??[]).filter(x=>x.product_id===p.id);
     const available=v.filter(x=>x.stock_quantity>0);
-    const price=v.length?Math.min(...v.map(x=>Number(x.price_toman))):null;
+    const lowest=v.length?[...v].sort((a,b)=>Number(a.price_toman)-Number(b.price_toman))[0]:null;const price=lowest?Number(lowest.price_toman):null;
     const img=(images??[]).find(x=>x.product_id===p.id);
     const src=img?supabase.storage.from("product-images").getPublicUrl(img.storage_path).data.publicUrl:null;
-    return <Link key={p.id} href={`/products/${p.slug}`} className="block overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
-     <div className="grid aspect-square place-items-center bg-neutral-50">{src?<Image src={src} alt={p.name} width={480} height={480} className="h-full w-full object-contain p-5"/>:<PackageOpen className="text-neutral-300" size={44}/>}</div>
-     <div className="p-4"><h2 className="font-bold leading-7">{p.name}</h2>{p.summary&&<p className="mt-2 line-clamp-2 text-xs leading-6 text-neutral-500">{p.summary}</p>}<div className="mt-4 flex items-end justify-between gap-2"><div>{price!==null?<><p className="text-xs text-neutral-400">شروع قیمت</p><p className="mt-1 font-black tabular-nums">{price.toLocaleString("fa-IR")} <span className="text-xs font-normal">تومان</span></p></>:<p className="text-xs text-neutral-400">قیمت اعلام نشده</p>}<p className="mt-1 text-[11px] text-neutral-400">{available.length?"موجود":"ناموجود"}</p></div><span className="inline-flex items-center gap-1 text-xs font-bold text-red-700">جزئیات <ArrowLeft size={14}/></span></div></div>
+    return <Link key={p.id} href={`/products/${p.slug}`} className="group block overflow-hidden rounded-2xl border border-neutral-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_18px_42px_rgba(20,25,32,.08)]">
+     <div className="grid aspect-square place-items-center bg-[radial-gradient(circle_at_50%_42%,#f0e6e3_0,#f6f2ed_48%,#ece9e2_100%)]">{src?<Image src={src} alt={p.name} width={480} height={480} className="h-full w-full object-contain p-5"/>:<PackageOpen className="text-neutral-300" size={44}/>}</div>
+     <div className="p-4"><h2 className="font-bold leading-7">{p.name}</h2>{p.summary&&<p className="mt-2 line-clamp-2 text-xs leading-6 text-neutral-500">{p.summary}</p>}<div className="mt-4 flex items-end justify-between gap-2"><div>{price!==null?<><p className="text-xs text-neutral-400">{lowest?.price_source_url?"قیمت مرجع بازار":"قیمت فروش"}</p><p className="mt-1 font-black tabular-nums">{price.toLocaleString("fa-IR")} <span className="text-xs font-normal">تومان</span></p></>:<p className="text-xs text-neutral-400">قیمت اعلام نشده</p>}<p className="mt-1 text-[11px] text-neutral-400">{available.length?"موجود":"ناموجود"}</p></div><span className="inline-flex items-center gap-1 text-xs font-bold text-red-700">جزئیات <ArrowLeft size={14}/></span></div></div>
     </Link>
    })}</div>}
   </div>
