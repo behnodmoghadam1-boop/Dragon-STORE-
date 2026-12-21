@@ -8,6 +8,35 @@ import { uploadProductImage } from "./image-actions";
 import { addProductVideoUrl, saveSpecifications } from "./media-actions";
 import ProductVideoUploader from "./video-uploader";
 
+type SpecRow = { group: string; label: string; value: string };
+function isRecord(value: unknown): value is Record<string, unknown> {
+ return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function specRows(input: unknown): SpecRow[] {
+ const rows: SpecRow[] = [];
+ if (Array.isArray(input)) {
+  for (const item of input) if (isRecord(item)) {
+   const group=String(item.group??"مشخصات");
+   const label=String(item.label??item.name??"");
+   const value=item.value;
+   if(label&&value!==undefined&&value!==null) rows.push({group,label,value:String(value)});
+  }
+ } else if (isRecord(input)) {
+  for (const [group,items] of Object.entries(input)) {
+   if (Array.isArray(items)) {
+    for (const item of items) if (isRecord(item)) {
+     const label=String(item.label??item.name??"");
+     const value=item.value;
+     if(label&&value!==undefined&&value!==null) rows.push({group,label,value:String(value)});
+    }
+   } else if (isRecord(items)) {
+    for (const [label,value] of Object.entries(items)) if(value!==undefined&&value!==null) rows.push({group,label,value:String(value)});
+   }
+  }
+ }
+ return rows;
+}
+
 export const dynamic = "force-dynamic";
 export const metadata = { title: "مدیریت محصول | DRAGO STORE" };
 
@@ -52,12 +81,7 @@ export default async function ProductDetail({params,searchParams}:{params:Promis
   supabase.from("product_images").select("id,storage_path,alt_text,sort_order,is_primary").eq("product_id",id).order("sort_order"),
   supabase.from("product_videos").select("id,title,storage_path,video_url,created_at").eq("product_id",id).order("created_at"),
  ]);
- const rawSpecs=product.specifications;
- const specLines=Array.isArray(rawSpecs)
-  ? rawSpecs.map((s:any)=>[s.group??"عمومی",s.label??"",s.value??""].join(" | ")).join("\n")
-  : rawSpecs && typeof rawSpecs==="object"
-   ? Object.entries(rawSpecs).flatMap(([group,items]:[string,any])=>Array.isArray(items)?items.map((s:any)=>[group,s.label??s.name??"",s.value??""].join(" | ")):Object.entries(items??{}).map(([label,value])=>[group,label,String(value)].join(" | "))).join("\n")
-   : "";
+ const specLines=specRows(product.specifications).map(s=>[s.group,s.label,s.value].join(" | ")).join("\n");
  return <main dir="rtl" className="min-h-screen bg-[#f5f6f8] p-5 text-neutral-900 md:p-10">
   <div className="mx-auto max-w-5xl">
    <Link href="/owner/products" className="inline-flex items-center gap-2 text-sm text-neutral-500"><ArrowRight size={16}/> بازگشت به محصولات</Link>
@@ -81,7 +105,7 @@ export default async function ProductDetail({params,searchParams}:{params:Promis
    </section>
    <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7">
     <div className="flex items-center gap-2"><Layers3 className="text-red-700"/><h2 className="text-lg font-black">تنوع‌ها و قیمت‌ها</h2></div>
-    {!variants?.length ? <p className="mt-4 text-sm text-neutral-500">هنوز تنوعی برای این محصول ثبت نشده است.</p> : <div className="mt-4 divide-y divide-neutral-100">{variants.map(v=><div key={v.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-bold">{v.title}</p><p dir="ltr" className="mt-1 text-xs text-neutral-500">{v.sku}</p><p className="mt-1 text-xs text-neutral-400">{Object.entries(v.attributes??{}).map(([k,val])=>String(val)).join(" · ")}</p></div><div className="text-left"><p className="font-black tabular-nums">{Number(v.price_toman).toLocaleString("fa-IR")} تومان</p><p className="mt-1 text-xs text-neutral-500">موجودی: {v.stock_quantity.toLocaleString("fa-IR")}</p></div></div>)}</div>}
+    {!variants?.length ? <p className="mt-4 text-sm text-neutral-500">هنوز تنوعی برای این محصول ثبت نشده است.</p> : <div className="mt-4 divide-y divide-neutral-100">{variants.map(v=><div key={v.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-bold">{v.title}</p><p dir="ltr" className="mt-1 text-xs text-neutral-500">{v.sku}</p><p className="mt-1 text-xs text-neutral-400">{Object.values(v.attributes??{}).map(String).join(" · ")}</p></div><div className="text-left"><p className="font-black tabular-nums">{Number(v.price_toman).toLocaleString("fa-IR")} تومان</p><p className="mt-1 text-xs text-neutral-500">موجودی: {v.stock_quantity.toLocaleString("fa-IR")}</p></div></div>)}</div>}
    </section>
    <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7">
     <div className="flex items-center gap-2"><PackagePlus className="text-red-700"/><h2 className="text-lg font-black">افزودن چند تنوع</h2></div>

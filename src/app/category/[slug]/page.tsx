@@ -7,7 +7,6 @@ import { createClient } from "@/lib/supabase/server";
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}) {
  const {slug}=await params;
- const filters=await searchParams;
  const supabase=await createClient();
  const {data}=await supabase.from("categories").select("name,description").eq("slug",slug).eq("is_active",true).maybeSingle();
  return {title:data?data.name+" | DRAGON STORE":"دسته‌بندی فروشگاه",description:data?.description??undefined};
@@ -64,7 +63,7 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
     return <Link key={p.id} href={`/products/${p.slug}`} className="block overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
      <div className="grid aspect-square place-items-center bg-neutral-50">{src?<Image src={src} alt={p.name} width={480} height={480} className="h-full w-full object-contain p-5"/>:<PackageOpen className="text-neutral-300" size={44}/>}</div>
      <div className="p-4"><h2 className="font-bold leading-7">{p.name}</h2>{p.summary&&<p className="mt-2 line-clamp-2 text-xs leading-6 text-neutral-500">{p.summary}</p>}<div className="mt-4 flex items-end justify-between gap-2"><div>{price!==null?<><p className="text-xs text-neutral-400">شروع قیمت</p><p className="mt-1 font-black tabular-nums">{price.toLocaleString("fa-IR")} <span className="text-xs font-normal">تومان</span></p></>:<p className="text-xs text-neutral-400">قیمت اعلام نشده</p>}<p className="mt-1 text-[11px] text-neutral-400">{available.length?"موجود":"ناموجود"}</p></div><span className="inline-flex items-center gap-1 text-xs font-bold text-red-700">جزئیات <ArrowLeft size={14}/></span></div></div>
-    </article>
+    </Link>
    })}</div>}
   </div>
  </main>;

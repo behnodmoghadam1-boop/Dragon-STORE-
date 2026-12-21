@@ -1,8 +1,37 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowRight, CheckCircle2, PackageOpen } from "lucide-react";
+import { ArrowRight, PackageOpen } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+
+type SpecRow = { group: string; label: string; value: string };
+function isRecord(value: unknown): value is Record<string, unknown> {
+ return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function specRows(input: unknown): SpecRow[] {
+ const rows: SpecRow[] = [];
+ if (Array.isArray(input)) {
+  for (const item of input) if (isRecord(item)) {
+   const group=String(item.group??"مشخصات");
+   const label=String(item.label??item.name??"");
+   const value=item.value;
+   if(label&&value!==undefined&&value!==null) rows.push({group,label,value:String(value)});
+  }
+ } else if (isRecord(input)) {
+  for (const [group,items] of Object.entries(input)) {
+   if (Array.isArray(items)) {
+    for (const item of items) if (isRecord(item)) {
+     const label=String(item.label??item.name??"");
+     const value=item.value;
+     if(label&&value!==undefined&&value!==null) rows.push({group,label,value:String(value)});
+    }
+   } else if (isRecord(items)) {
+    for (const [label,value] of Object.entries(items)) if(value!==undefined&&value!==null) rows.push({group,label,value:String(value)});
+   }
+  }
+ }
+ return rows;
+}
 
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
@@ -28,8 +57,8 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
   supabase.from("product_videos").select("id,title,storage_path,video_url").eq("product_id",p.id).order("created_at"),
   p.category_id?supabase.from("categories").select("name,slug").eq("id",p.category_id).maybeSingle():Promise.resolve({data:null})
  ]);
- const specs=Array.isArray(p.specifications)?p.specifications: p.specifications&&typeof p.specifications==="object"?Object.entries(p.specifications).flatMap(([group,items]:[string,any])=>Array.isArray(items)?items.map((s:any)=>({group,label:s.label??s.name,value:s.value})):Object.entries(items??{}).map(([label,value])=>({group,label,value:String(value)}))):[];
- const grouped=specs.reduce((acc:any,s:any)=>{const group=String(s.group??"مشخصات");(acc[group]??=[]).push(s);return acc;},{});
+ const specs=specRows(p.specifications);
+ const grouped=specs.reduce<Record<string,SpecRow[]>>((acc,s)=>{(acc[s.group]??=[]).push(s);return acc;},{});
  const photos=images??[];
  return <main dir="rtl" className="min-h-screen bg-[#f7f7f5] text-neutral-900">
   <header className="border-b border-neutral-200 bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5"><Link href="/" className="font-black tracking-wide">DRAGON STORE</Link><Link href={category?"/category/"+category.slug:"/products"} className="flex items-center gap-2 text-sm text-neutral-500"><ArrowRight size={16}/> بازگشت به دسته</Link></div></header>
@@ -42,7 +71,7 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
      {p.description&&<section className="mt-6"><h2 className="font-black">معرفی محصول</h2><p className="mt-3 whitespace-pre-line text-sm leading-8 text-neutral-600">{p.description}</p></section>}
     </div>
    </div>
-   {!!Object.keys(grouped).length&&<section className="mt-12"><h2 className="text-xl font-black">مشخصات فنی</h2><div className="mt-5 grid gap-4 md:grid-cols-2">{Object.entries(grouped).map(([group,rows]:[string,any])=><div key={group} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><h3 className="bg-neutral-50 px-5 py-3 font-bold">{group}</h3>{rows.map((s:any,i:number)=><div key={i} className="grid grid-cols-2 gap-3 border-t border-neutral-100 px-5 py-3 text-sm"><span className="text-neutral-500">{s.label}</span><span className="font-medium">{String(s.value)}</span></div>)}</div>)}</div></section>}
+   {!!Object.keys(grouped).length&&<section className="mt-12"><h2 className="text-xl font-black">مشخصات فنی</h2><div className="mt-5 grid gap-4 md:grid-cols-2">{Object.entries(grouped).map(([group,rows])=><div key={group} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><h3 className="bg-neutral-50 px-5 py-3 font-bold">{group}</h3>{rows.map((s,i)=><div key={i} className="grid grid-cols-2 gap-3 border-t border-neutral-100 px-5 py-3 text-sm"><span className="text-neutral-500">{s.label}</span><span className="font-medium">{String(s.value)}</span></div>)}</div>)}</div></section>}
    {!!videos?.length&&<section className="mt-12"><h2 className="text-xl font-black">ویدیوی تست و بررسی</h2><div className="mt-5 grid gap-5 md:grid-cols-2">{videos.map(v=>{const src=v.storage_path?supabase.storage.from("product-videos").getPublicUrl(v.storage_path).data.publicUrl:embed(v.video_url??"");return <article key={v.id} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><div className="aspect-video bg-neutral-950">{v.storage_path?<video src={src} controls preload="metadata" className="h-full w-full"/>:src?<iframe src={src} title={v.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="h-full w-full"/>:<p className="p-4 text-sm text-white">ویدیو قابل نمایش نیست.</p>}</div><h3 className="p-4 font-bold">{v.title}</h3></article>})}</div></section>}
   </div>
  </main>;
