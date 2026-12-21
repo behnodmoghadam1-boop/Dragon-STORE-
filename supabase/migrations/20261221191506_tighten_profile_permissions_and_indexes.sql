@@ -1,0 +1,13 @@
+create index if not exists categories_parent_id_idx on public.categories(parent_id);
+create index if not exists products_brand_id_idx on public.products(brand_id);
+create index if not exists product_variants_product_id_idx on public.product_variants(product_id);
+create index if not exists product_images_product_id_idx on public.product_images(product_id);
+create index if not exists addresses_user_id_idx on public.addresses(user_id);
+create index if not exists orders_user_id_created_at_idx on public.orders(user_id,created_at desc);
+create index if not exists order_items_order_id_idx on public.order_items(order_id);
+create index if not exists order_items_variant_id_idx on public.order_items(variant_id);
+create index if not exists support_tickets_user_id_idx on public.support_tickets(user_id);
+create index if not exists support_tickets_assigned_to_idx on public.support_tickets(assigned_to);
+create index if not exists support_messages_ticket_id_idx on public.support_messages(ticket_id);
+create index if not exists support_messages_sender_id_idx on public.support_messages(sender_id);
+revoke update(role) on public.profiles from anon,authenticated;
