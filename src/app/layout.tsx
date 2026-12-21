@@ -3,11 +3,15 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "DRAGON STORE | فروشگاه تخصصی موبایل",
+    default: "DRAGON STORE | فروشگاه تخصصی تکنولوژی",
     template: "%s | DRAGON STORE",
   },
-  description: "خرید و بررسی گوشی موبایل و لوازم جانبی از دراگون استور",
+  description: "بررسی و مقایسه گوشی موبایل، کنسول بازی، لپ‌تاپ و قطعات کامپیوتر در DRAGON STORE؛ همراه با مشخصات فنی و قیمت‌های مرجع بازار.",
   applicationName: "DRAGON STORE",
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
