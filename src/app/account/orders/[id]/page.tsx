@@ -2,7 +2,7 @@ import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {ArrowRight,PackageCheck,Printer} from "lucide-react";
 import {createClient} from "@/lib/supabase/server";
-import {cancelMyOrder} from "./actions";
+import {cancelMyOrder} from "../actions";
 export const dynamic="force-dynamic";
 const statusLabels:Record<string,string>={pending_payment:"در انتظار پرداخت",paid:"پرداخت‌شده",processing:"در حال آماده‌سازی",shipped:"ارسال‌شده",delivered:"تحویل‌شده",cancelled:"لغوشده",refunded:"مرجوع‌شده"};
 const paymentLabels:Record<string,string>={unpaid:"پرداخت‌نشده",pending:"در حال پرداخت",paid:"پرداخت‌شده",failed:"ناموفق",refunded:"بازپرداخت‌شده"};

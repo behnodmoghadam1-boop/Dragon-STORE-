@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
-import {ArrowRight,ClipboardList,PackageCheck} from "lucide-react";
+import {ArrowRight,PackageCheck} from "lucide-react";
 import {createClient} from "@/lib/supabase/server";
 import {advanceOrder,cancelOrder} from "../actions";
 export const dynamic="force-dynamic";

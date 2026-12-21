@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import Image from "next/image";
-import {ArrowRight,Minus,PackageOpen,Plus,Trash2} from "lucide-react";
+import {ArrowRight,PackageOpen,Trash2} from "lucide-react";
 import {createClient} from "@/lib/supabase/server";
 import {removeCartItem,updateCartItem} from "./actions";
 export const dynamic="force-dynamic";
