@@ -11,7 +11,7 @@ export async function sendOrderConfirmationEmail({ to, orderId }: OrderEmailInpu
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
   const testRecipient = process.env.RESEND_TEST_RECIPIENT?.trim();
-  const sandboxSender = Boolean(from && /onboarding@resend\\.dev/i.test(from));
+  const sandboxSender = Boolean(from && from.toLowerCase().includes("onboarding@resend.dev"));
 
   // Never send sandbox-domain mail to arbitrary customers.
   if (sandboxSender && !testRecipient) {
