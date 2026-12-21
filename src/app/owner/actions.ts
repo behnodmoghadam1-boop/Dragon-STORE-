@@ -12,8 +12,8 @@ const productSchema = z.object({
   status: z.enum(["draft", "active", "archived"]),
   sku: z.string().trim().min(2).max(80),
   variantTitle: z.string().trim().min(2).max(180),
-  price: z.string().regex(/^\\d+$/),
-  stock: z.string().regex(/^\\d+$/),
+  price: z.string().regex(/^\d+$/),
+  stock: z.string().regex(/^\d+$/),
   color: z.string().trim().max(80).optional(),
   storage: z.string().trim().max(80).optional(),
 });
