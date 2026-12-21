@@ -5,11 +5,11 @@ import {createClient} from "@/lib/supabase/server";
 export async function addToCart(formData:FormData){
  const variantId=String(formData.get("variantId")??"");
  const quantity=Number(formData.get("quantity")??1);
- if(!/^[0-9a-f-]{36}$/i.test(variantId)||!Number.isInteger(quantity)||quantity<1||quantity>50)redirect("/products?cartError=invalid");
+ if(!/^[0-9a-f-]{36}$/i.test(variantId)||!Number.isInteger(quantity)||quantity<1||quantity>50)redirect("/cart?error=invalid");
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect("/login?next=/cart");
  const {error}=await supabase.rpc("add_cart_item",{p_variant_id:variantId,p_quantity:quantity});
- if(error)redirect("/products?cartError=stock");
+ if(error)redirect("/cart?error=stock");
  redirect("/cart?added=1");
 }
 export async function updateCartItem(formData:FormData){
