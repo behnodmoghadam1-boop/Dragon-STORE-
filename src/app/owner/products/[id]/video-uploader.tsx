@@ -17,12 +17,26 @@ export default function ProductVideoUploader({ productId }: { productId: string 
   const [message, setMessage] = useState("");
   async function videoDuration(file: File): Promise<number> {
     return await new Promise((resolve, reject) => {
-      const url = URL.createObjectURL(file);
+      const objectUrl = URL.createObjectURL(file);
       const video = document.createElement("video");
       video.preload = "metadata";
-      video.onloadedmetadata = () => { const duration = video.duration; URL.revokeObjectURL(url); resolve(duration); };
-      video.onerror = () => { URL.revokeObjectURL(url); reject(new Error("video_metadata")); };
-      video.src = url;
+      const cleanup = () => {
+        video.onloadedmetadata = null;
+        video.onerror = null;
+        video.removeAttribute("src");
+        video.load();
+        URL.revokeObjectURL(objectUrl);
+      };
+      video.onloadedmetadata = () => {
+        const duration = video.duration;
+        cleanup();
+        resolve(duration);
+      };
+      video.onerror = () => {
+        cleanup();
+        reject(new Error("video_metadata"));
+      };
+      video.src = objectUrl;
     });
   }
 
@@ -35,8 +49,8 @@ export default function ProductVideoUploader({ productId }: { productId: string 
     }
     try {
       const duration = await videoDuration(file);
-      if (!Number.isFinite(duration) || duration <= 0 || duration > 60.5) {
-        setMessage("مدت ویدیوی معرفی باید حداکثر ۱ دقیقه باشد.");
+      if (!Number.isFinite(duration) || duration <= 0 || duration > 60) {
+        setMessage("مدت ویدیوی معرفی باید حداکثر ۶۰ ثانیه باشد.");
         return;
       }
     } catch {
@@ -68,7 +82,7 @@ export default function ProductVideoUploader({ productId }: { productId: string 
     <label className="grid gap-2 text-sm font-medium">عنوان ویدیو
       <input name="title" required maxLength={180} placeholder="تست دوربین و عملکرد دستگاه" className="rounded-xl border border-neutral-300 p-3"/>
     </label>
-    <label className="grid gap-2 text-sm font-medium">فایل ویدیو (حداکثر ۱ دقیقه / ۱۰۰ مگابایت)
+    <label className="grid gap-2 text-sm font-medium">فایل ویدیو (حداکثر ۶۰ ثانیه / ۱۰۰ مگابایت)
       <input name="video" type="file" required accept="video/mp4,video/webm,video/quicktime" className="rounded-xl border border-neutral-300 p-3 text-sm"/>
     </label>
     <div><button disabled={busy} className="rounded-xl bg-[#079b9a] px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "در حال بارگذاری..." : "بارگذاری ویدیو"}</button></div>
