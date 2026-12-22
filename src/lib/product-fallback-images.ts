@@ -66,7 +66,7 @@ export const PRODUCT_FALLBACK_IMAGES: Record<string,ProductFallbackImage> = {
   "apple-ipad-air-11-m3": product("https://images.priceoye.pk/apple-ipad-air-11-m3-chip-pakistan-priceoye-4g2yn.jpeg","Apple iPad Air 11-inch M3","PriceOye"),
   "xiaomi-pad-7-128": product("https://www.price.com.hk/space/product/643000/643403_a46h3i_0.png","Xiaomi Pad 7","Price.com.hk"),
   "spigen-liquid-air-iphone-16-pro": product("https://assets.gadgetandgear.com/upload/media/natural_titanium_liquid-air-case-for-iphone-16_pro.jpeg","Spigen Liquid Air Case for iPhone 16 Pro","Gadget & Gear"),
-  "spigen-rugged-armor-galaxy-s25-ultra": product("https://www.spigen.com/cdn/shop/files/detail_web_sp691_rugged_armor_magfit_blk_01.jpg?v=1744844656&width=1946","Spigen Rugged Armor for Galaxy S25 Ultra","Spigen"),
+  "spigen-rugged-armor-galaxy-s25-ultra": product("https://www.spigen.com/cdn/shop/files/detail_web_sp691_tougharmorai_abyssgreen_01.jpg?v=1744831404&width=1946","Spigen Tough Armor AI MagFit for Galaxy S25 Ultra","Spigen"),
   "dyson-supersonic-nural": product("https://tangs-prd-cdn.ascentismedia.com/ProductImages/1c973f4a-214f-42f2-b453-84ac34e00451/1/std/dyson-supersonic-nural-hair-dryer-ceramic-pinkrose-gold-250831075032.jpg","Dyson Supersonic Nural","TANGS"),
   "bosch-mfq4030-hand-mixer": product("https://media3.bsh-group.com/Product_Shots/MCSA02082458_H4945_MFQ4030_1471874_def.webp","Bosch MFQ4030 Hand Mixer","Bosch"),
   "samsung-qled-q70d-55": product("https://images.samsung.com/is/image/samsung/p6pim/eg/qa55q70dauxeg/gallery/eg-qled-q70d-qa55q70dauxeg-541004508","Samsung QLED Q70D 55-inch","Samsung"),

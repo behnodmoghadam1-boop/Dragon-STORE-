@@ -20,7 +20,9 @@ export default function LoginPage() {
   const [message,setMessage]=useState("");
 
   useEffect(()=>{
-    setNext(safeNext(new URLSearchParams(window.location.search).get("next")));
+    const requestedNext=safeNext(new URLSearchParams(window.location.search).get("next"));
+    setNext(requestedNext);
+    if(requestedNext.startsWith("/owner")) setMethod("email");
     const code=new URLSearchParams(window.location.search).get("error");
     if(code==="invalid-link")setError("لینک ورود ناقص یا منقضی شده است. دوباره درخواست لینک بده.");
     if(code==="verification-failed")setError("تأیید ایمیل انجام نشد یا لینک قبلاً استفاده شده است. یک لینک تازه بگیر.");
