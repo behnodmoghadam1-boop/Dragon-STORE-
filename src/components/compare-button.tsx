@@ -54,7 +54,7 @@ export default function CompareButton({
   }
 
   const buttonClass = isHero
-    ? "inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/60 bg-white px-4 py-2.5 text-xs font-black text-[#12383c] shadow-md transition hover:-translate-y-0.5 hover:bg-[#e9fbf9] " + (selected ? "ring-2 ring-[#6df1e7] ring-offset-2 ring-offset-[#10282c]" : "")
+    ? "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#a5fff6] bg-[#e8fffc] px-4 py-2.5 text-xs font-black text-[#073b40] shadow-[0_8px_22px_-12px_rgba(87,255,239,.8)] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-lg " + (selected ? "ring-2 ring-[#6df1e7] ring-offset-2 ring-offset-[#10282c]" : "")
     : "inline-flex min-h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:border-[#9ce5df] hover:bg-[#effbfa] hover:text-[#078a8b]";
 
   return (
