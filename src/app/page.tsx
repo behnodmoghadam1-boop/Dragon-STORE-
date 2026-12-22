@@ -120,7 +120,7 @@ export default async function HomePage() {
       <div className="flex items-center gap-2 rounded-lg bg-white p-3"><PackageOpen className="text-[#078a8b]" size={20}/><span className="text-[9px] font-bold sm:text-[10px]">پیگیری سفارش</span></div>
     </div>
     <footer className="bg-[#242424] px-4 py-7 text-white sm:px-7">
-      <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-4 sm:flex-row sm:items-center"><div><b className="text-sm font-black tracking-widest">DRAGON STORE</b><p className="mt-2 text-[10px] text-white/55">فروشگاه تخصصی کالای دیجیتال</p></div><div className="flex flex-wrap gap-4 text-[10px] text-white/65"><Link href="/products">فروشگاه</Link><Link href="/compare">مقایسه</Link><Link href="/account">حساب کاربری</Link><Link href="/owner">پنل مدیریت</Link></div></div>
+      <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-4 sm:flex-row sm:items-center"><div><b className="text-sm font-black tracking-widest">DRAGON STORE</b><p className="mt-2 text-[10px] text-white/55">فروشگاه تخصصی کالای دیجیتال</p></div><div className="flex flex-wrap gap-4 text-[10px] text-white/65"><Link href="/products">فروشگاه</Link><Link href="/compare">مقایسه</Link><Link href="/account">حساب کاربری</Link><Link href="/account/orders">پیگیری سفارش</Link><Link href="/account/support">پشتیبانی</Link></div></div>
       <div className="mx-auto mt-5 max-w-[1440px] border-t border-white/10 pt-3 text-center text-[9px] text-white/35">© {new Date().getFullYear()} DRAGON STORE</div>
     </footer>
     <MobileDock/>
