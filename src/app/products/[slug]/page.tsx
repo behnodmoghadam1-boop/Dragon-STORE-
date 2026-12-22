@@ -2,6 +2,8 @@ import Link from "next/link";
 import CatalogImage from "@/components/catalog-image";
 import StoreHeader from "@/components/store-header";
 import MobileDock from "@/components/mobile-dock";
+import HorizontalRail from "@/components/horizontal-rail";
+import ProductCard from "@/components/product-card";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { addToCart } from "@/app/cart/actions";
@@ -54,16 +56,52 @@ function embed(url:string){
 }
 export default async function ProductPublicPage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;const supabase=await createClient();
- const {data:p}=await supabase.from("products").select("id,name,slug,summary,description,specifications,category_id").eq("slug",slug).eq("status","active").maybeSingle();
+ const {data:p}=await supabase.from("products").select("id,name,slug,summary,description,specifications,category_id,brand_id").eq("slug",slug).eq("status","active").maybeSingle();
  if(!p)notFound();
- const [{data:variants},{data:images},{data:videos},{data:category}]=await Promise.all([
+ const [{data:variants},{data:images},{data:videos},{data:category},{data:attributes},{data:relatedRaw}]=await Promise.all([
   supabase.from("product_variants").select("id,title,sku,attributes,price_toman,stock_quantity,price_source_url,price_checked_at").eq("product_id",p.id).eq("is_active",true).order("price_toman"),
   supabase.from("product_images").select("id,storage_path,alt_text,is_primary,sort_order").eq("product_id",p.id).order("is_primary",{ascending:false}).order("sort_order"),
   supabase.from("product_videos").select("id,title,storage_path,video_url").eq("product_id",p.id).order("created_at"),
-  p.category_id?supabase.from("categories").select("name,slug").eq("id",p.category_id).maybeSingle():Promise.resolve({data:null})
+  p.category_id?supabase.from("categories").select("name,slug").eq("id",p.category_id).maybeSingle():Promise.resolve({data:null}),
+  supabase.from("product_attributes").select("attribute_group,attribute_label,attribute_value").eq("product_id",p.id).order("attribute_group"),
+  p.category_id?supabase.from("products").select("id,name,slug,summary,brand_id,category_id").eq("category_id",p.category_id).eq("status","active").neq("id",p.id).limit(12):Promise.resolve({data:[]})
  ]);
- const specs=specRows(p.specifications);
+ const variantLabels:Record<string,string>={
+  model:"مدل دقیق",color:"رنگ",ram_gb:"رم",storage_gb:"حافظه داخلی",capacity_mah:"ظرفیت باتری",
+  power_w:"توان",connector:"نوع اتصال",length_m:"طول کابل",connectivity:"نوع اتصال شبکه",
+  panel:"نوع پنل",size_in:"اندازه نمایشگر",resolution:"وضوح تصویر",cooler_type:"نوع خنک‌کننده",
+  case_mm:"اندازه بدنه",band:"نوع بند",includes_cable:"کابل همراه",platform:"سازگاری",edition:"نسخه"
+ };
+ const attributeSpecs:SpecRow[]=(attributes??[]).map(a=>({group:a.attribute_group,label:a.attribute_label,value:a.attribute_value}));
+ const variantSpecs:SpecRow[]=(variants??[]).flatMap(v=>{
+  const rows:SpecRow[]=[];
+  if(isRecord(v.attributes)){
+   for(const [key,value] of Object.entries(v.attributes)){
+    if(value===null||value===undefined||value==="")continue;
+    const label=variantLabels[key]??key.replace(/_/g," ");
+    rows.push({group:"مشخصات تنوع",label,value:typeof value==="boolean"?(value?"دارد":"ندارد"):String(value)});
+   }
+  }
+  if(v.title) rows.push({group:"پیکربندی فروش",label:"تنوع ثبت‌شده",value:v.title});
+  return rows;
+ });
+ const rawSpecs=[...specRows(p.specifications),...attributeSpecs,...variantSpecs];
+ const specs=rawSpecs.filter((row,index)=>rawSpecs.findIndex(other=>other.group===row.group&&other.label===row.label&&other.value===row.value)===index);
  const grouped=specs.reduce<Record<string,SpecRow[]>>((acc,s)=>{(acc[s.group]??=[]).push(s);return acc;},{});
+ const related=(relatedRaw??[]).sort((a,b)=>Number(b.brand_id===p.brand_id)-Number(a.brand_id===p.brand_id)).slice(0,8);
+ const relatedIds=related.map(item=>item.id);
+ const [{data:relatedVariants},{data:relatedImages}]=relatedIds.length?await Promise.all([
+  supabase.from("product_variants").select("product_id,price_toman,stock_quantity,price_source_url,is_active").in("product_id",relatedIds).eq("is_active",true),
+  supabase.from("product_images").select("product_id,storage_path,is_primary,sort_order").in("product_id",relatedIds).order("is_primary",{ascending:false}).order("sort_order")
+ ]):[{data:[]},{data:[]}];
+ const relatedCards=related.map(item=>{
+  const rows=(relatedVariants??[]).filter(v=>v.product_id===item.id);
+  const priced=rows.filter(v=>Number(v.price_toman)>0).sort((a,b)=>Number(a.price_toman)-Number(b.price_toman))[0]??null;
+  const image=(relatedImages??[]).find(im=>im.product_id===item.id);
+  const databaseImage=image?supabase.storage.from("product-images").getPublicUrl(image.storage_path).data.publicUrl:null;
+  const fallback=getProductFallbackImage(item.slug);
+  return {item,src:databaseImage??fallback?.src??null,fallbackSrc:fallback?.src??null,price:priced?Number(priced.price_toman):null,priceLabel:priced?.price_source_url?"قیمت مرجع بازار":"قیمت فروش",stock:rows.reduce((total,row)=>total+Number(row.stock_quantity||0),0)};
+ });
  const photos=images??[];
  const fallbackImage=getProductFallbackImage(p.slug);
  const hasStock=(variants??[]).some(v=>v.stock_quantity>0);
@@ -82,8 +120,16 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
      {p.description&&<section className="mt-6"><h2 className="font-black">معرفی محصول</h2><p className="mt-3 whitespace-pre-line text-sm leading-8 text-neutral-600">{p.description}</p></section>}
     </div>
    </div>
-   {!!Object.keys(grouped).length&&<section className="mt-12"><h2 className="text-xl font-black">مشخصات فنی</h2><div className="mt-5 grid gap-4 md:grid-cols-2">{Object.entries(grouped).map(([group,rows])=><div key={group} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><h3 className="bg-neutral-50 px-5 py-3 font-bold">{group}</h3>{rows.map((s,i)=><div key={i} className="grid grid-cols-2 gap-3 border-t border-neutral-100 px-5 py-3 text-sm"><span className="text-neutral-500">{s.label}</span><span className="font-medium">{String(s.value)}</span></div>)}</div>)}</div></section>}
-   {!!videos?.length&&<section className="mt-12"><h2 className="text-xl font-black">ویدیوی تست و بررسی</h2><div className="mt-5 grid gap-5 md:grid-cols-2">{videos.map(v=>{const src=v.storage_path?supabase.storage.from("product-videos").getPublicUrl(v.storage_path).data.publicUrl:embed(v.video_url??"");return <article key={v.id} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><div className="aspect-video bg-neutral-950">{v.storage_path?<video src={src ?? undefined} controls preload="metadata" className="h-full w-full"/>:src?<iframe src={src} title={v.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="h-full w-full"/>:<p className="p-4 text-sm text-white">ویدیو قابل نمایش نیست.</p>}</div><h3 className="p-4 font-bold">{v.title}</h3></article>})}</div></section>}
+   <section className="mt-12"><h2 className="text-xl font-black">مشخصات فنی</h2>{!!Object.keys(grouped).length?<div className="mt-5 grid gap-4 md:grid-cols-2">{Object.entries(grouped).map(([group,rows])=><div key={group} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><h3 className="bg-neutral-50 px-5 py-3 font-bold">{group}</h3>{rows.map((s,i)=><div key={i} className="grid grid-cols-2 gap-3 border-t border-neutral-100 px-5 py-3 text-sm"><span className="text-neutral-500">{s.label}</span><span className="font-medium">{String(s.value)}</span></div>)}</div>)}</div>:<p className="mt-4 rounded-2xl border border-dashed border-neutral-300 bg-white p-5 text-sm leading-7 text-neutral-500">جزئیات فنی این مدل هنوز از سوی فروشگاه تأیید و ثبت نشده است.</p>}</section>
+   <section className="mt-12"><h2 className="text-xl font-black">ویدیوی معرفی و بررسی</h2><div className="mt-5 grid gap-5 md:grid-cols-2">{videos.map(v=>{const src=v.storage_path?supabase.storage.from("product-videos").getPublicUrl(v.storage_path).data.publicUrl:embed(v.video_url??"");return <article key={v.id} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><div className="aspect-video bg-neutral-950">{v.storage_path?<video src={src ?? undefined} controls preload="metadata" className="h-full w-full"/>:src?<iframe src={src} title={v.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="h-full w-full"/>:<p className="p-4 text-sm text-white">ویدیو قابل نمایش نیست.</p>}</div><h3 className="p-4 font-bold">{v.title}</h3></article>})}</div></section>
+   {!videos?.length&&<div className="mt-4 rounded-2xl border border-dashed border-neutral-300 bg-white p-5"><p className="text-sm font-bold">ویدیوی تأییدشده‌ای برای این مدل ثبت نشده است.</p><p className="mt-2 text-xs leading-6 text-neutral-500">برای جلوگیری از نمایش ویدیوی اشتباه، فقط ویدیویی که دقیقاً مربوط به همین مدل باشد در این قسمت قرار می‌گیرد.</p><a href={"https://www.youtube.com/results?search_query="+encodeURIComponent(p.name+" review test")} target="_blank" rel="noreferrer" className="mt-3 inline-flex rounded-lg bg-[#079b9a] px-4 py-2.5 text-xs font-bold text-white">جست‌وجوی ویدیوی معرفی این مدل</a></div>}
+   </section>
+   {!!relatedCards.length&&<section className="mt-12">
+    <div className="mb-3 flex items-end justify-between"><div><p className="text-[9px] font-black tracking-[.18em] text-[#078a8b]">YOU MAY ALSO LIKE</p><h2 className="mt-1 text-xl font-black">محصولات مشابه</h2><p className="mt-1 text-xs text-neutral-500">مدل‌های هم‌گروه و گزینه‌های نزدیک به این کالا</p></div>{category?.slug&&<Link href={"/category/"+category.slug} className="text-xs font-bold text-[#078a8b]">مشاهده همه</Link>}</div>
+    <HorizontalRail label="محصولات مشابه">
+     {relatedCards.map(({item,src,fallbackSrc,price,priceLabel,stock})=><div key={item.id} className="w-[190px] shrink-0 snap-start sm:w-[225px]"><ProductCard product={item} src={src} fallbackSrc={fallbackSrc} price={price} priceLabel={priceLabel} stock={stock}/></div>)}
+    </HorizontalRail>
+   </section>}
   </div>
   <MobileDock/>
  </main>;

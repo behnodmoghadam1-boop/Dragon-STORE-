@@ -42,7 +42,7 @@ export const metadata = { title: "مدیریت محصول | DRAGO STORE" };
 
 const errors: Record<string,string> = {
  invalid:"فرمت اطلاعات تنوع‌ها صحیح نیست؛ هر تنوع باید در یک خط و با جداکننده | وارد شود.",
- connection:"اتصال پایگاه داده برقرار نشد.",
+ connection:"امکان دریافت اطلاعات فروشگاه وجود ندارد.",
  forbidden:"مجوز مدیریت این محصول را ندارید.",
  duplicate:"SKU یکی از تنوع‌ها تکراری است.",
  save:"ثبت تنوع‌ها انجام نشد؛ اطلاعات و دسترسی را بررسی کنید.",
@@ -69,7 +69,7 @@ export default async function ProductDetail({params,searchParams}:{params:Promis
  const {id}=await params;
  const query=await searchParams;
  let supabase;
- try { supabase=await createClient(); } catch { return <main dir="rtl" className="p-8">اتصال Supabase تنظیم نشده است.</main>; }
+ try { supabase=await createClient(); } catch { return <main dir="rtl" className="p-8">امکان دریافت اطلاعات فروشگاه وجود ندارد. دوباره تلاش کنید.</main>; }
  const {data:{user}}=await supabase.auth.getUser();
  if(!user) redirect("/login?next=/owner/products");
  const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).maybeSingle();
@@ -90,7 +90,7 @@ export default async function ProductDetail({params,searchParams}:{params:Promis
    {query.added && <p role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{query.added} تنوع جدید ثبت شد.</p>}
    {query.error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{errors[query.error]??errors.save}</p>}
    {query.imageUploaded && <p role="status" className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">تصویر محصول بارگذاری شد.</p>}
-   {query.imageError && <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{({invalid:"فایل باید تصویر JPEG، PNG، WebP یا AVIF و حداکثر ۵ مگابایت باشد.",connection:"اتصال پایگاه داده برقرار نشد.",forbidden:"مجوز بارگذاری تصویر ندارید.",notfound:"محصول پیدا نشد.",upload:"بارگذاری فایل انجام نشد.",save:"ثبت اطلاعات تصویر انجام نشد."} as Record<string,string>)[query.imageError]??"بارگذاری تصویر ناموفق بود."}</p>}
+   {query.imageError && <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{({invalid:"فایل باید تصویر JPEG، PNG، WebP یا AVIF و حداکثر ۵ مگابایت باشد.",connection:"امکان دریافت اطلاعات فروشگاه وجود ندارد.",forbidden:"مجوز بارگذاری تصویر ندارید.",notfound:"محصول پیدا نشد.",upload:"بارگذاری فایل انجام نشد.",save:"ثبت اطلاعات تصویر انجام نشد."} as Record<string,string>)[query.imageError]??"بارگذاری تصویر ناموفق بود."}</p>}
    {query.specSaved && <p role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">مشخصات فنی ذخیره شد.</p>}
    {query.specError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">اطلاعات ویژگی‌ها معتبر نیست یا ذخیره نشد.</p>}
    {query.videoSaved && <p role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">ویدیو ثبت شد.</p>}

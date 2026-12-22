@@ -16,7 +16,7 @@ function Metric({ label, value, icon: Icon }: { label: string; value: number | s
 export default async function OwnerPage() {
   let supabase;
   try { supabase = await createClient(); } catch {
-    return <main dir="rtl" className="mx-auto max-w-xl p-8"><h1 className="text-2xl font-black">اتصال دیتابیس تنظیم نشده</h1><p className="mt-3 text-neutral-600">متغیرهای محیطی Supabase را تنظیم کنید تا پنل مالک فعال شود.</p></main>;
+    return <main dir="rtl" className="mx-auto max-w-xl p-8"><h1 className="text-2xl font-black">دسترسی به اطلاعات فروشگاه در حال حاضر برقرار نیست</h1><p className="mt-3 text-neutral-600">ارتباط با سامانه فروش برقرار نشد. چند لحظه بعد دوباره تلاش کنید.</p></main>;
   }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/owner");

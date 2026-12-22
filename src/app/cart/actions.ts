@@ -2,6 +2,7 @@
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {sendOrderConfirmationEmail} from "@/lib/email";
+import {isValidIranNationalCode,normalizeIranPhone,toAsciiDigits} from "@/lib/customer-validation";
 
 export async function addToCart(formData:FormData){
  const variantId=String(formData.get("variantId")??"");
@@ -27,11 +28,44 @@ export async function removeCartItem(formData:FormData){
  if(error)redirect("/cart?error=remove");redirect("/cart?removed=1");
 }
 export async function checkoutFromCart(formData:FormData){
- const addressId=String(formData.get("addressId")??"");const note=String(formData.get("customerNote")??"").trim();
+ const addressId=String(formData.get("addressId")??"");
+ const note=String(formData.get("customerNote")??"").trim();
+ const nationalCode=toAsciiDigits(String(formData.get("nationalCode")??"")).replace(/\D/g,"");
  if(!/^[0-9a-f-]{36}$/i.test(addressId)||note.length>1000)redirect("/checkout?error=invalid");
- const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login?next=/checkout");
- const {data:orderId,error}=await supabase.rpc("create_order_from_cart",{p_address_id:addressId,p_customer_note:note||null});
- if(error)redirect("/checkout?error="+(error.message.includes("shipping is not configured")?"shipping":"create"));
- if (orderId && user.email) await sendOrderConfirmationEmail({to:user.email,orderId:String(orderId)});
+ if(!isValidIranNationalCode(nationalCode))redirect("/checkout?error=national");
+
+ const supabase=await createClient();
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)redirect("/login?next=/checkout");
+ if(!user.phone_confirmed_at||!user.phone||!normalizeIranPhone(user.phone))
+   redirect("/checkout?error=phone");
+
+ const {error:profileError}=await supabase.from("profiles").update({
+   national_code:nationalCode,
+   phone:user.phone
+ }).eq("id",user.id);
+ if(profileError)redirect("/checkout?error=national");
+
+ const {data:address,error:addressError}=await supabase.from("addresses")
+  .select("id,phone,postal_code,province,city,address_line")
+  .eq("id",addressId).eq("user_id",user.id).maybeSingle();
+ if(addressError||!address
+   ||normalizeIranPhone(address.phone)!==normalizeIranPhone(user.phone)
+   ||!/^\d{10}$/.test(address.postal_code??"")
+   ||!address.province||!address.city||(address.address_line??"").trim().length<8)
+   redirect("/checkout?error=address");
+
+ const {data:orderId,error}=await supabase.rpc("create_order_from_cart",{
+   p_address_id:addressId,
+   p_customer_note:note||null
+ });
+ if(error){
+  if(error.message.includes("shipping is not configured"))redirect("/checkout?error=shipping");
+  if(error.message.includes("verified phone"))redirect("/checkout?error=phone");
+  if(error.message.includes("national code"))redirect("/checkout?error=national");
+  if(error.message.includes("delivery phone")||error.message.includes("delivery address"))redirect("/checkout?error=address");
+  redirect("/checkout?error=create");
+ }
+ if(orderId&&user.email) await sendOrderConfirmationEmail({to:user.email,orderId:String(orderId)});
  redirect("/account/orders/"+orderId+"?created=1");
 }

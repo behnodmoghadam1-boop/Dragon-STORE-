@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {LogOut,ShieldCheck,UserRound,MapPin,MessageSquare,Package,Heart,CheckCircle2,AlertCircle} from "lucide-react";
+import PhoneOtpPanel from "@/components/phone-otp-panel";
 import {createClient} from "@/lib/supabase/server";
 import {saveAccountProfile} from "./actions";
 
@@ -14,7 +15,7 @@ export default async function AccountPage({searchParams}:{searchParams:Promise<{
  if(authError||!user) redirect("/login?next=/account");
 
  const [{data:profile},{count:orderCount},{count:addressCount},{count:ticketCount},{count:wishlistCount}]=await Promise.all([
-  supabase.from("profiles").select("full_name,phone,role").eq("id",user.id).maybeSingle(),
+  supabase.from("profiles").select("full_name,phone,role,national_code").eq("id",user.id).maybeSingle(),
   supabase.from("orders").select("id",{count:"exact",head:true}).eq("user_id",user.id),
   supabase.from("addresses").select("id",{count:"exact",head:true}).eq("user_id",user.id),
   supabase.from("support_tickets").select("id",{count:"exact",head:true}).eq("user_id",user.id),
@@ -34,22 +35,28 @@ export default async function AccountPage({searchParams}:{searchParams:Promise<{
    <section className="mt-6 rounded-3xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-8">
     <div className="flex flex-wrap items-center justify-between gap-4">
      <div className="flex items-center gap-3">
-      <span className="grid size-12 place-items-center rounded-2xl bg-[#fff0f3] text-[#bd1749]"><UserRound size={23}/></span>
+      <span className="grid size-12 place-items-center rounded-2xl bg-[#e6fbf9] text-[#078a8b]"><UserRound size={23}/></span>
       <div><h1 className="text-xl font-black">حساب کاربری من</h1><p className="mt-1 text-xs text-neutral-500">اطلاعات تماس، نشانی‌ها و سفارش‌ها</p></div>
      </div>
-     <span className={"rounded-full px-3 py-1.5 text-[10px] font-bold "+(user.email_confirmed_at?"bg-emerald-50 text-emerald-700":"bg-amber-50 text-amber-800")}>{user.email_confirmed_at?"ایمیل تأیید شده":"ایمیل در انتظار تأیید"}</span>
+     <span className={"rounded-full px-3 py-1.5 text-[10px] font-bold "+(user.email_confirmed_at?"bg-emerald-50 text-emerald-700":"bg-amber-50 text-amber-800")}>{user.phone_confirmed_at?"شماره همراه تأیید شده":user.email_confirmed_at?"ایمیل تأیید شده":"حساب کاربری"}</span>
     </div>
 
     {params.profileSaved==="1"&&<p role="status" className="mt-5 flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800"><CheckCircle2 size={17}/> اطلاعات حساب ذخیره شد.</p>}
-    {params.profileError&&<p role="alert" className="mt-5 flex items-center gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-800"><AlertCircle size={17}/>{params.profileError==="invalid"?"نام یا شماره همراه معتبر نیست.":"ذخیره اطلاعات انجام نشد؛ دوباره تلاش کن."}</p>}
+    {params.profileError&&<p role="alert" className="mt-5 flex items-center gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-800"><AlertCircle size={17}/>{params.profileError==="invalid"?"اطلاعات واردشده معتبر نیست.":params.profileError==="national"?"کد ملی معتبر نیست.":"ذخیره اطلاعات انجام نشد؛ دوباره تلاش کن."}</p>}
 
     <form action={saveAccountProfile} className="mt-6 grid gap-4 rounded-2xl border border-neutral-200 bg-[#fcfcfc] p-4 sm:grid-cols-2 sm:p-5">
      <div className="sm:col-span-2"><h2 className="font-bold">مشخصات شخصی</h2><p className="mt-1 text-xs leading-6 text-neutral-500">این اطلاعات برای تحویل سفارش و ارتباط با شما استفاده می‌شود.</p></div>
-     <label className="grid gap-1.5 text-xs font-semibold text-neutral-600">نام و نام خانوادگی<input name="fullName" required minLength={2} maxLength={120} defaultValue={profile?.full_name??""} placeholder="نام کامل" className="rounded-xl border border-neutral-300 bg-white px-3 py-3 text-sm font-normal text-neutral-900 outline-none focus:border-[#c5164c]"/></label>
-     <label className="grid gap-1.5 text-xs font-semibold text-neutral-600">شماره همراه<input name="phone" inputMode="tel" dir="ltr" defaultValue={profile?.phone??""} placeholder="09123456789" className="rounded-xl border border-neutral-300 bg-white px-3 py-3 text-left text-sm font-normal text-neutral-900 outline-none focus:border-[#c5164c]"/></label>
+     <label className="grid gap-1.5 text-xs font-semibold text-neutral-600">نام و نام خانوادگی<input name="fullName" required minLength={2} maxLength={120} defaultValue={profile?.full_name??""} placeholder="نام کامل" className="rounded-xl border border-neutral-300 bg-white px-3 py-3 text-sm font-normal text-neutral-900 outline-none focus:border-[#079b9a]"/></label>
+     <label className="grid gap-1.5 text-xs font-semibold text-neutral-600">کد ملی (برای ثبت سفارش)<input name="nationalCode" minLength={10} maxLength={10} inputMode="numeric" dir="ltr" defaultValue={profile?.national_code??""} placeholder="۰۰۱۲۳۴۵۶۷۸" className="rounded-xl border border-neutral-300 bg-white px-3 py-3 text-left text-sm font-normal text-neutral-900 outline-none focus:border-[#079b9a]"/><span className="text-[10px] font-normal text-neutral-400">برای تکمیل خرید، کد ملی معتبر لازم است.</span></label>
+     <div className="grid gap-1.5 text-xs font-semibold text-neutral-600">
+      شماره همراه تأییدشده
+      {user.phone_confirmed_at&&user.phone?<div dir="ltr" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-left text-sm text-emerald-800">{user.phone} · تأیید شده</div>:<div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs leading-6 text-amber-900">برای ثبت سفارش، شماره موبایل باید با کد پیامکی تأیید شود.</div>}
+     </div>
      <div className="grid gap-1.5 text-xs font-semibold text-neutral-600 sm:col-span-2">ایمیل حساب<div dir="ltr" className="rounded-xl border border-neutral-200 bg-neutral-100 px-3 py-3 text-left text-sm font-normal text-neutral-600">{user.email}</div></div>
      <div className="sm:col-span-2"><button className="rounded-xl bg-[#242424] px-5 py-3 text-xs font-bold text-white transition hover:bg-black">ذخیره اطلاعات</button></div>
     </form>
+
+    {!user.phone_confirmed_at&&<div className="mt-5"><PhoneOtpPanel mode="link" initialPhone={profile?.phone??""}/></div>}
 
     <div className="mt-6 grid gap-3 sm:grid-cols-2">
      <Link href="/account/orders" className="rounded-xl border border-neutral-200 p-4 transition hover:border-[#9ce5df]"><Package className="text-[#078a8b]"/><b className="mt-3 block text-sm">سفارش‌های من</b><span className="mt-1 block text-xs text-neutral-500">{(orderCount??0).toLocaleString("fa-IR")} سفارش</span></Link>

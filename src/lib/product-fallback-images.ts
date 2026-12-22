@@ -41,6 +41,7 @@ export const PRODUCT_FALLBACK_IMAGES: Record<string,ProductFallbackImage> = {
   "green-gp800a-ged-800w": product("https://en.green.net.tr/assets/filemanager/userfiles/green/PSU/GED-Series/GP800A-GED/GREEN-GP800A-GED-PSU-G-10.jpg","Green GP800A-GED 800W Power Supply","Green"),
   "philips-series-5000-hair-dryer": product("https://philips-eshop.hr/cdn/shop/files/4527a3dbf81f4d3aa55fae77013b0c51.png?v=1749475665","Philips Series 5000 Hair Dryer BHD510/00","Philips"),
   "anker-usb-c-cable-100w": product("https://cdn.mwave.com.au/images/400/anker_powerline_iii_100w_usbc_to_usbc_charging_cable_black_18m_ac93469_33598.jpg","Anker PowerLine III USB-C 100W Cable","Mwave"),
+  "redmi-note-14-4g-8-256": product("https://files.tecnoblog.net/wp-content/uploads/2025/01/Redmi-Note-14-4G-Roxo-nevoa.png","Xiaomi Redmi Note 14 4G 8GB / 256GB","Tecnoblog"),
   "samsung-galaxy-a17-4g-128-4": product("https://images.samsung.com/is/image/samsung/p6pim/ie/sm-a175flbbeub/gallery/ie-galaxy-a17-sm-a175-sm-a175flbbeub-549272485?$1164_776_PNG$=","Samsung Galaxy A17 4G","Samsung"),
   "samsung-galaxy-a07-4g-64-4": product("https://www.samsungstoretunisie.tn/4443-large_default/samsung-galaxy-a07-4g-4go-64go-prix-tunisie.jpg","Samsung Galaxy A07 4G","Samsung Store"),
   "apple-iphone-17-256": product("https://img-prd-pim.poorvika.com/cdn-cgi/image/width%3D500%2Cheight%3D500%2Cquality%3D75/product/Apple-iphone-17-lavender-256gb-Front-Back-View.png","Apple iPhone 17","Poorvika"),

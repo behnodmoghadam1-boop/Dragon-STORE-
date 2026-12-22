@@ -15,11 +15,32 @@ export default function ProductVideoUploader({ productId }: { productId: string 
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  async function videoDuration(file: File): Promise<number> {
+    return await new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const video = document.createElement("video");
+      video.preload = "metadata";
+      video.onloadedmetadata = () => { const duration = video.duration; URL.revokeObjectURL(url); resolve(duration); };
+      video.onerror = () => { URL.revokeObjectURL(url); reject(new Error("video_metadata")); };
+      video.src = url;
+    });
+  }
+
   async function submit(formData: FormData) {
     const title = String(formData.get("title") ?? "").trim();
     const file = formData.get("video");
     if (!(file instanceof File) || !accepted[file.type] || file.size < 1 || file.size > 100 * 1024 * 1024 || !title) {
       setMessage("عنوان و فایل MP4، WebM یا MOV تا سقف ۱۰۰ مگابایت انتخاب کن.");
+      return;
+    }
+    try {
+      const duration = await videoDuration(file);
+      if (!Number.isFinite(duration) || duration <= 0 || duration > 60.5) {
+        setMessage("مدت ویدیوی معرفی باید حداکثر ۱ دقیقه باشد.");
+        return;
+      }
+    } catch {
+      setMessage("مدت ویدیو قابل تشخیص نیست. یک فایل ویدیویی استاندارد انتخاب کن.");
       return;
     }
     setBusy(true); setMessage("");
@@ -47,7 +68,7 @@ export default function ProductVideoUploader({ productId }: { productId: string 
     <label className="grid gap-2 text-sm font-medium">عنوان ویدیو
       <input name="title" required maxLength={180} placeholder="تست دوربین و عملکرد دستگاه" className="rounded-xl border border-neutral-300 p-3"/>
     </label>
-    <label className="grid gap-2 text-sm font-medium">فایل ویدیو (حداکثر ۱۰۰ مگابایت)
+    <label className="grid gap-2 text-sm font-medium">فایل ویدیو (حداکثر ۱ دقیقه / ۱۰۰ مگابایت)
       <input name="video" type="file" required accept="video/mp4,video/webm,video/quicktime" className="rounded-xl border border-neutral-300 p-3 text-sm"/>
     </label>
     <div><button disabled={busy} className="rounded-xl bg-[#079b9a] px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "در حال بارگذاری..." : "بارگذاری ویدیو"}</button></div>

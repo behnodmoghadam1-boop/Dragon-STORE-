@@ -32,7 +32,7 @@ export default async function OwnerInventoryPage({
   try {
     supabase = await createClient();
   } catch {
-    return <main dir="rtl" className="p-8">اتصال Supabase تنظیم نشده است.</main>;
+    return <main dir="rtl" className="p-8">امکان دریافت اطلاعات فروشگاه وجود ندارد. دوباره تلاش کنید.</main>;
   }
 
   const { data: { user } } = await supabase.auth.getUser();
