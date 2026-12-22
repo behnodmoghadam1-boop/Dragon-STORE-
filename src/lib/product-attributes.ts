@@ -115,7 +115,7 @@ export const PRODUCT_ATTRIBUTE_FIELDS: Record<string, ProductAttributeField[]> =
  "xbox-series-xs":[
   {key:"console_edition",label:"مدل",group:"کنسول",placeholder:"Series X / Series S"},
   {key:"console_storage",label:"حافظه",group:"کنسول",placeholder:"1TB"}
- ]
+ ],
 
  "mobile-phones":[
   {key:"phone_model_code",label:"کد مدل دقیق",group:"مدل و شبکه",placeholder:"مثلاً 23129RA5FL"},
