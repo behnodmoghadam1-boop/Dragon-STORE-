@@ -147,7 +147,7 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
       {p.summary&&<p className="relative mt-2 max-w-2xl text-sm leading-8 text-white/75">{p.summary}</p>}
       <div className="relative mt-5 flex flex-wrap items-center gap-2">
        <CompareButton slug={p.slug} appearance="hero"/>
-       {user?<form action={toggleWishlist}><input type="hidden" name="productId" value={p.id}/><input type="hidden" name="slug" value={p.slug}/><button className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#6be6de]/70 bg-[#12b8b2] px-4 py-2.5 text-xs font-black text-[#082c30] shadow-md transition hover:-translate-y-0.5 hover:bg-[#77eee6]">{wishlistEntry?"حذف از علاقه‌مندی‌ها":"افزودن به علاقه‌مندی‌ها"}</button></form>:<Link href={"/login?next="+encodeURIComponent("/products/"+p.slug)} className="rounded-xl border border-white/15 bg-white/10 px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-white/15">ورود برای ذخیره علاقه‌مندی</Link>}
+       {user?<form action={toggleWishlist}><input type="hidden" name="productId" value={p.id}/><input type="hidden" name="slug" value={p.slug}/><button className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/35 bg-white/10 px-4 py-2.5 text-xs font-black text-white shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-[#8df6ec] hover:bg-white/20">{wishlistEntry?"حذف از علاقه‌مندی‌ها":"افزودن به علاقه‌مندی‌ها"}</button></form>:<Link href={"/login?next="+encodeURIComponent("/products/"+p.slug)} className="rounded-xl border border-white/15 bg-white/10 px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-white/15">ورود برای ذخیره علاقه‌مندی</Link>}
       </div>
      </div>
 
@@ -165,34 +165,41 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
        <p className="mt-3 font-bold text-neutral-800">اطلاعات فروش این کالا هنوز تکمیل نشده</p>
        <p className="mt-2 text-xs leading-6 text-neutral-500">پس از ثبت تنوع، قیمت فروش و موجودی واقعی، امکان سفارش این محصول فعال می‌شود.</p>
       </div>: <div className="mt-3 space-y-2.5">
-       {variants.map(v=><article key={v.id} className="rounded-2xl border border-[#e0ebea] bg-white p-3.5 shadow-[0_4px_18px_-18px_rgba(8,74,75,.3)] transition hover:border-[#a9d8d5] sm:p-4">
-        <div className="flex items-start justify-between gap-3">
-         <div className="min-w-0">
-          <p className="text-sm font-black text-[#172d31]">{v.title||"مدل اصلی"}</p>
-          <p className="mt-1 text-[11px] leading-5 text-neutral-500">{Object.values(v.attributes??{}).map(String).join(" · ")||"تنوع استاندارد کالا"}</p>
-         </div>
-         <span className={v.stock_quantity>0?"shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700":"shrink-0 rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-700"}>{v.stock_quantity>0?"موجود":"ناموجود"}</span>
-        </div>
-        <div className="mt-3 grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-         <div className="rounded-xl border border-[#dcefed] bg-gradient-to-l from-[#f0faf9] to-[#f8fcfc] px-3.5 py-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-           <span className="text-[11px] font-semibold text-[#547175]">{v.price_source_url?"قیمت مرجع بازار":"قیمت فروش ثبت‌شده"}</span>
-           {v.price_source_url&&<span className="rounded-full bg-white px-2 py-1 text-[9px] font-bold text-[#087f82]">صرفاً جهت مقایسه</span>}
+       {variants.map(v=>(
+        <article key={v.id} className="rounded-2xl border border-[#dfeae9] bg-white p-3.5 shadow-[0_4px_18px_-18px_rgba(8,74,75,.3)] transition hover:border-[#a9d8d5] sm:p-4">
+         <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+           <p className="text-sm font-black text-[#172d31]">{v.title||"مدل اصلی"}</p>
+           <p className="mt-1 text-[11px] leading-5 text-neutral-500">{Object.values(v.attributes??{}).map(String).join(" · ")||"تنوع استاندارد کالا"}</p>
           </div>
-          <p className="mt-1.5 flex flex-wrap items-baseline gap-1.5 text-[#102f34]"><b className="text-[21px] font-black tabular-nums sm:text-2xl">{Number(v.price_toman).toLocaleString("fa-IR")}</b><span className="text-[11px] font-semibold text-neutral-500">تومان</span></p>
-          {v.price_source_url&&<a href={v.price_source_url} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold text-[#078a8b] underline underline-offset-4"><ExternalLink size={12}/> مشاهده منبع قیمت</a>}
-          {v.price_checked_at&&<p className="mt-1 text-[9px] text-neutral-400">آخرین بررسی: {new Intl.DateTimeFormat("fa-IR",{dateStyle:"medium",timeZone:"Asia/Tehran"}).format(new Date(v.price_checked_at))}</p>}
+          <span className={v.stock_quantity>0?"shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700":"shrink-0 rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-700"}>{v.stock_quantity>0?"موجود":"ناموجود"}</span>
          </div>
-         {v.stock_quantity>0?<form action={addToCart} className="flex w-full flex-col gap-2 sm:w-[210px]">
-          <input type="hidden" name="variantId" value={v.id}/>
-          <label className="flex items-center justify-between gap-3 text-xs font-semibold text-neutral-600">تعداد خرید<input aria-label="تعداد" name="quantity" type="number" min="1" max={Math.min(50,v.stock_quantity)} defaultValue="1" className="h-10 w-20 rounded-xl border border-[#dce8e7] bg-[#f9fcfc] px-2 text-center text-sm font-bold text-neutral-900 outline-none focus:border-[#079b9a]"/></label>
-          <button className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-[#078a8b] to-[#12b8b2] px-4 py-3 text-xs font-black text-white shadow-[0_8px_18px_-12px_rgba(7,138,139,.8)] transition hover:-translate-y-0.5 hover:shadow-lg"><ShoppingCart size={16}/> افزودن به سبد خرید</button>
-         </form>:<div className="flex items-center gap-2 rounded-xl border border-[#f1e5c7] bg-[#fffaf0] px-3 py-3 text-[11px] leading-6 text-[#76551f] sm:max-w-[225px]">
-          <PackageCheck size={17} className="shrink-0 text-[#9b742d]"/>
-          <span>برای سفارش این مدل، ابتدا موجودی واقعی باید ثبت شود.</span>
-         </div>}
-        </div>
-       </article>)}
+         <div className="mt-3 flex flex-col gap-3 border-t border-dashed border-[#e6eeee] pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 flex-1 rounded-xl border border-[#dcefed] bg-gradient-to-l from-[#f0faf9] to-[#f8fcfc] px-3.5 py-3">
+           <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-[#547175]">{v.price_source_url?"قیمت مرجع بازار":"قیمت فروش ثبت‌شده"}</span>
+            {v.price_source_url&&<span className="rounded-full bg-white px-2 py-1 text-[9px] font-bold text-[#087f82]">صرفاً جهت مقایسه</span>}
+           </div>
+           <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <b className="text-[21px] font-black tabular-nums text-[#102f34] sm:text-2xl">{Number(v.price_toman).toLocaleString("fa-IR")}</b>
+            <span className="text-[11px] font-semibold text-neutral-500">تومان</span>
+           </div>
+           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            {v.price_source_url&&<a href={v.price_source_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[10px] font-bold text-[#078a8b] underline underline-offset-4"><ExternalLink size={12}/> مشاهده منبع قیمت</a>}
+            {v.price_checked_at&&<span className="text-[9px] text-neutral-400">آخرین بررسی: {new Intl.DateTimeFormat("fa-IR",{dateStyle:"medium",timeZone:"Asia/Tehran"}).format(new Date(v.price_checked_at))}</span>}
+           </div>
+          </div>
+          {v.stock_quantity>0?<form action={addToCart} className="grid w-full grid-cols-[76px_minmax(0,1fr)] items-end gap-2 sm:w-[220px] sm:grid-cols-1">
+           <input type="hidden" name="variantId" value={v.id}/>
+           <label className="grid gap-1 text-[10px] font-semibold text-neutral-600">تعداد<input aria-label="تعداد" name="quantity" type="number" min="1" max={Math.min(50,v.stock_quantity)} defaultValue="1" className="h-11 w-full rounded-xl border border-[#dce8e7] bg-[#f9fcfc] px-2 text-center text-sm font-bold text-neutral-900 outline-none focus:border-[#079b9a]"/></label>
+           <button className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-[#078a8b] to-[#12b8b2] px-3 py-3 text-[11px] font-black text-white shadow-[0_8px_18px_-12px_rgba(7,138,139,.8)] transition hover:-translate-y-0.5 hover:shadow-lg"><ShoppingCart size={16}/> افزودن به سبد خرید</button>
+          </form>:<div className="flex w-full items-center gap-2 rounded-xl border border-[#f1e5c7] bg-[#fffaf0] px-3 py-3 text-[11px] leading-6 text-[#76551f] sm:max-w-[235px]">
+           <PackageCheck size={18} className="shrink-0 text-[#9b742d]"/>
+           <span><b className="block font-black">فعلاً قابل سفارش نیست</b><span className="text-[10px]">بعد از ثبت موجودی واقعی، سفارش این مدل فعال می‌شود.</span></span>
+          </div>}
+         </div>
+        </article>
+       ))}
       </div>}
      </section>
      {p.description&&<section className="mx-4 mb-5 rounded-2xl border border-[#e3eceb] bg-[#fbfdfd] p-4 sm:mx-6 sm:mb-6 sm:p-5"><p className="text-[10px] font-black tracking-[.16em] text-[#078a8b]">ABOUT THIS PRODUCT</p><h2 className="mt-1 font-black">معرفی محصول</h2><p className="mt-3 whitespace-pre-line text-sm leading-8 text-neutral-600">{p.description}</p></section>}
