@@ -24,7 +24,7 @@ export default async function CheckoutPage({searchParams}:{searchParams:Promise<
  const {data:{user},error:authError}=await supabase.auth.getUser();
  if(authError||!user)redirect("/login?next=/checkout");
 
- const [{data:addresses,addressError},{data:settings},{data:cart},{data:profile}] = await Promise.all([
+ const [{data:addresses,error:addressError},{data:settings},{data:cart},{data:profile}] = await Promise.all([
   supabase.from("addresses").select("id,recipient_name,phone,province,city,postal_code,address_line,unit,is_default").eq("user_id",user.id).order("is_default",{ascending:false}).order("created_at",{ascending:false}),
   supabase.from("store_settings").select("shipping_fee_toman,shipping_configured").eq("id",true).maybeSingle(),
   supabase.from("carts").select("id").eq("user_id",user.id).maybeSingle(),
