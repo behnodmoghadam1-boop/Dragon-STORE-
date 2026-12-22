@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Boxes, ClipboardList, LayoutDashboard, ShieldCheck, Users, Warehouse, FolderTree, Tags, MessageSquare, Truck } from "lucide-react";
+import { ArrowRight, Boxes, ClipboardList, LayoutDashboard, ShieldCheck, Users, Warehouse, FolderTree, Tags, MessageSquare, Truck, CreditCard } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -53,6 +53,7 @@ export default async function OwnerPage() {
         <Link href="/owner/support" className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-red-300"><MessageSquare className="text-red-700"/><h2 className="mt-4 font-bold">پشتیبانی مشتریان</h2><p className="mt-2 text-sm text-neutral-500">مشاهده درخواست‌ها و پاسخ به مشتریان</p></Link>
         <Link href="/owner/orders" className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-red-300"><ClipboardList className="text-red-700"/><h2 className="mt-4 font-bold">مدیریت سفارش‌ها</h2><p className="mt-2 text-sm text-neutral-500">مشاهده سفارش‌ها و پیگیری آماده‌سازی و ارسال</p></Link>
         <Link href="/owner/settings/shipping" className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-red-300"><Truck className="text-red-700"/><h2 className="mt-4 font-bold">تنظیم هزینه ارسال</h2><p className="mt-2 text-sm text-neutral-500">تعیین هزینه ارسال پیش از فعال شدن ثبت سفارش</p></Link>
+        <Link href="/owner/settings/payment" className="rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-red-300"><CreditCard className="text-red-700"/><h2 className="mt-4 font-bold">آماده‌سازی درگاه پرداخت</h2><p className="mt-2 text-sm text-neutral-500">مشاهده مراحل اتصال و تست درگاه آنلاین</p></Link>
       </section>
     </div>
   </main>;
