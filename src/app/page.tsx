@@ -87,9 +87,9 @@ export default async function HomePage() {
         <HorizontalRail label="دسته‌بندی‌های محبوب" className="mt-1" autoPlay intervalMs={3400}>
           {popularCategories.map(c => {
             const visual = getCategoryFallbackImage(c.slug);
-            return <Link key={c.id} href={"/category/"+c.slug} className="group w-[158px] shrink-0 snap-start rounded-[22px] border border-[#e1ebea] bg-white p-2.5 shadow-[0_5px_18px_-15px_rgba(14,65,66,.35)] transition duration-300 hover:-translate-y-1 hover:border-[#8bded8] hover:shadow-[0_16px_30px_-20px_rgba(7,138,139,.35)] sm:w-[184px] sm:p-3">
+            return <Link key={c.id} href={"/category/"+c.slug} className="group w-[166px] shrink-0 snap-start rounded-[22px] border border-[#e1ebea] bg-white p-2.5 shadow-[0_5px_18px_-15px_rgba(14,65,66,.35)] transition duration-300 hover:-translate-y-1 hover:border-[#8bded8] hover:shadow-[0_16px_30px_-20px_rgba(7,138,139,.35)] sm:w-[194px] sm:p-3">
               <div className="overflow-hidden rounded-[17px] border border-[#edf3f2] bg-gradient-to-br from-[#eef8f7] via-[#f8fbfb] to-[#e6f4f2]">
-                <CatalogImage src={visual?.src} alt={visual?.alt ?? c.name} className="aspect-[5/4] w-full" imageClassName="p-1 transition duration-500 group-hover:scale-110"/>
+                <CatalogImage src={visual?.src} alt={visual?.alt ?? c.name} className="aspect-[4/5] w-full" imageClassName="p-1 transition duration-500 group-hover:scale-110"/>
               </div>
               <div className="mt-3 flex items-center justify-between gap-2 px-1 pb-1">
                 <span className="min-w-0 text-[11px] font-black leading-5 text-[#26383b] group-hover:text-[#078a8b] sm:text-xs">{labels[c.slug] ?? c.name}</span>
