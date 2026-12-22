@@ -65,7 +65,7 @@ export default async function OwnerProductsPage({
   const [attributeResult, videoResult, imageResult, variantResult] = productIds.length
     ? await Promise.all([
         supabase.from("product_attributes").select("product_id").in("product_id", productIds),
-        supabase.from("product_videos").select("product_id").in("product_id", productIds),
+        supabase.from("product_videos").select("product_id,storage_path,video_url").in("product_id", productIds),
         supabase.from("product_images").select("product_id").in("product_id", productIds),
         supabase.from("product_variants").select("product_id,stock_quantity,is_active").in("product_id", productIds),
       ])
@@ -79,6 +79,8 @@ export default async function OwnerProductsPage({
   const auditError = attributeResult.error || videoResult.error || imageResult.error || variantResult.error;
   const attributeCounts = countByProduct(attributeResult.data);
   const videoCounts = countByProduct(videoResult.data);
+  const uploadedVideoProducts = new Set((videoResult.data ?? []).filter((video) => Boolean(video.storage_path)).map((video) => video.product_id));
+  const externalVideoProducts = new Set((videoResult.data ?? []).filter((video) => Boolean(video.video_url) && !video.storage_path).map((video) => video.product_id));
   const imageCounts = countByProduct(imageResult.data);
   const activeStock = new Set(
     (variantResult.data ?? [])
@@ -109,7 +111,7 @@ export default async function OwnerProductsPage({
       {!error && <section aria-label="خلاصه کامل بودن کاتالوگ" className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-5">
         <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">کل کالاها</p><b className="mt-2 block text-2xl tabular-nums">{products.length.toLocaleString("fa-IR")}</b></div>
         <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">بدون مشخصات</p><b className="mt-2 block text-2xl tabular-nums">{missingSpecs.toLocaleString("fa-IR")}</b></div>
-        <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">بدون ویدیو</p><b className="mt-2 block text-2xl tabular-nums">{missingVideos.toLocaleString("fa-IR")}</b></div>
+        <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">فاقد رکورد ویدیو</p><b className="mt-2 block text-2xl tabular-nums">{missingVideos.toLocaleString("fa-IR")}</b></div>
         <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">بدون تصویر ثبت‌شده</p><b className="mt-2 block text-2xl tabular-nums">{missingImages.toLocaleString("fa-IR")}</b></div>
         <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">بدون موجودی فروش</p><b className="mt-2 block text-2xl tabular-nums">{missingStock.toLocaleString("fa-IR")}</b></div>
       </section>}
@@ -131,7 +133,7 @@ export default async function OwnerProductsPage({
               <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-semibold">
                 <span className={`rounded-full border px-2.5 py-1 ${statusClass(specReady)}`}>{specReady ? "مشخصات ثبت شده" : "نیازمند مشخصات"}</span>
                 <span className={`rounded-full border px-2.5 py-1 ${statusClass(imageReady)}`}>{imageReady ? `تصویر: ${imageCounts.get(product.id) ?? 0}` : "نیازمند تصویر"}</span>
-                <span className={`rounded-full border px-2.5 py-1 ${statusClass(videoReady)}`}>{videoReady ? `ویدیو: ${videoCounts.get(product.id) ?? 0}` : "نیازمند ویدیوی معرفی"}</span>
+                <span className={`rounded-full border px-2.5 py-1 ${statusClass(videoReady)}`}>{uploadedVideoProducts.has(product.id) ? `فایل ویدیو ثبت شده · ${videoCounts.get(product.id) ?? 0} (بازبینی مدت لازم)` : externalVideoProducts.has(product.id) ? "لینک بیرونی · مدت تأییدنشده" : videoReady ? `ویدیو: ${videoCounts.get(product.id) ?? 0} · بررسی لازم` : "نیازمند ویدیوی معرفی"}</span>
                 <span className={`rounded-full border px-2.5 py-1 ${statusClass(stockReadyForSale)}`}>{stockReadyForSale ? "موجودی قابل فروش" : "بدون موجودی قابل فروش"}</span>
               </div>
             </Link>;
