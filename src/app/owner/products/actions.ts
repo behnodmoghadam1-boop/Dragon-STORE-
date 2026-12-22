@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { ALL_PRODUCT_ATTRIBUTE_FIELDS } from "@/lib/product-attributes";
+import { ALL_PRODUCT_ATTRIBUTE_FIELDS, PRODUCT_ATTRIBUTE_FIELDS } from "@/lib/product-attributes";
 
 const productSchema = z.object({
  name:z.string().trim().min(2).max(180),
@@ -49,6 +49,13 @@ export async function createProduct(formData:FormData) {
  if(!user)redirect("/login?next=/owner/products/new");
  const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).maybeSingle();
  if(!profile||!["owner","admin","product_manager"].includes(profile.role))redirect("/owner/products/new?error=forbidden");
+ if(values.categoryId){
+  const {data:category,error:categoryError}=await supabase.from("categories").select("slug").eq("id",values.categoryId).maybeSingle();
+  if(categoryError||!category)redirect("/owner/products/new?error=connection");
+  const requiredKeys=(PRODUCT_ATTRIBUTE_FIELDS[category.slug]??[]).filter(field=>field.required).map(field=>field.key);
+  const providedKeys=new Set(attributes.map(item=>item.attribute_key));
+  if(requiredKeys.some(key=>!providedKeys.has(key)))redirect("/owner/products/new?error=specsRequired");
+ }
  const {error}=await supabase.rpc("create_product_with_variants",{
   p_product:{name:values.name,slug:values.slug,summary:values.summary,description:values.description,status:values.status,
    category_id:values.categoryId||null,brand_id:values.brandId||null,specifications,attributes},
