@@ -72,7 +72,20 @@ with matched_videos(product_slug, title, video_url) as (
     ('xbox-one-x-used-1tb','بررسی کنسول Xbox One X','https://www.youtube.com/watch?v=KA-Tu4FB740'),
     ('xbox-360-slim-used','جعبه‌گشایی Xbox 360 Slim','https://www.youtube.com/watch?v=wBnDo9CA0CI'),
     ('xbox-series-x-1tb','راهنمای راه‌اندازی و استفاده Xbox Series X','https://www.youtube.com/watch?v=3ijWmmiOnUo'),
-    ('logitech-g29-driving-force','بررسی فرمان Logitech G29 Driving Force','https://www.youtube.com/watch?v=DxT2UOmHN-I')
+    ('logitech-g29-driving-force','بررسی فرمان Logitech G29 Driving Force','https://www.youtube.com/watch?v=DxT2UOmHN-I'),
+    ('asus-vivobook-15-x1504va-i3','بررسی ASUS Vivobook 15 X1504VA i3','https://www.youtube.com/watch?v=aOCx6jaeKgM'),
+    ('asus-vivobook-16-m1605ya-ryzen-7','بررسی ASUS Vivobook 16 M1605YA Ryzen 7','https://www.youtube.com/watch?v=isbZojtx8Ro'),
+    ('asus-vivobook-e410ka','جعبه‌گشایی ASUS Vivobook E410KA','https://www.youtube.com/watch?v=ErqtdTN8cvk'),
+    ('hp-victus-15-fa2013dx-rtx3050','بررسی لپ‌تاپ HP Victus 15 FA2013DX','https://www.youtube.com/watch?v=ZTh4qsC1F1M'),
+    ('hp-victus-15-fa2082wm-rtx4050','بررسی لپ‌تاپ HP Victus 15 FA2082WM','https://www.youtube.com/watch?v=bJ-_v0cOvQY'),
+    ('asus-prime-h610m-k-d4','معرفی مادربرد ASUS PRIME H610M-K D4','https://www.youtube.com/watch?v=ArSrTfXC35I'),
+    ('cooler-master-hyper-212-halo','بررسی خنک‌کننده Cooler Master Hyper 212 Halo','https://www.youtube.com/watch?v=ZYPKSwOUDm4'),
+    ('logitech-mx-master-3s','بررسی ماوس Logitech MX Master 3S','https://www.youtube.com/watch?v=_C-4quBbII8'),
+    ('lenovo-ideapad-slim-3-16irh10-i5','بررسی Lenovo IdeaPad Slim 3 16IRH10 i5','https://www.youtube.com/watch?v=Du3i5xjfxrE'),
+    ('steelseries-rival-5','بررسی ماوس گیمینگ SteelSeries Rival 5','https://www.youtube.com/watch?v=wMCQ2QjwdJU'),
+    ('jbl-tune-770nc','بررسی هدفون JBL Tune 770NC','https://www.youtube.com/watch?v=hjqPKe3TLm8'),
+    ('sony-dualsense-wireless-controller','بررسی دسته Sony DualSense Wireless Controller','https://www.youtube.com/watch?v=OR56lxHfp78'),
+    ('razer-blackwidow-v4-pro','بررسی کیبورد Razer BlackWidow V4 Pro','https://www.youtube.com/watch?v=zkJITdU3Ce8')
 )
 insert into public.product_videos (product_id, title, video_url)
 select p.id, v.title, v.video_url
