@@ -12,24 +12,29 @@ export default function ProductCard({product,src,fallbackSrc,price,priceLabel,st
   brandName?:string|null;
 }) {
   const status=stock>0?"موجود":price!==null&&price!==undefined?"ناموجود":"در حال تکمیل";
+  const statusClass=stock>0?"bg-emerald-50 text-emerald-700":price!==null&&price!==undefined?"bg-rose-50 text-rose-700":"bg-amber-50 text-amber-800";
   return (
-    <article className="group min-w-0 overflow-hidden rounded-2xl border border-[#e9e9e9] bg-white transition duration-200 hover:-translate-y-0.5 hover:border-[#9ce5df] hover:shadow-[0_12px_30px_rgba(0,0,0,.07)]">
-      <Link href={"/products/"+product.slug} className="block">
-        <div className="relative">
-          <CatalogImage src={src} fallbackSrc={fallbackSrc} alt={product.name} className="aspect-[4/3] sm:aspect-square" imageClassName="p-3 sm:p-4 transition-transform duration-300 group-hover:scale-[1.035]"/>
-          <span className={"absolute right-2 top-2 rounded-full px-2 py-1 text-[9px] font-bold "+(stock>0?"bg-emerald-50 text-emerald-700":price!==null&&price!==undefined?"bg-neutral-100 text-neutral-600":"bg-amber-50 text-amber-800")}>{status}</span>
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#e3eceb] bg-white shadow-[0_5px_20px_-17px_rgba(15,66,68,.4)] transition duration-300 hover:-translate-y-1 hover:border-[#9ce5df] hover:shadow-[0_18px_36px_-23px_rgba(7,138,139,.32)]">
+      <Link href={"/products/"+product.slug} className="flex h-full flex-col">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#eef7f6] via-[#f9fbfb] to-[#edf5f4]">
+          <CatalogImage src={src} fallbackSrc={fallbackSrc} alt={product.name} className="aspect-[4/3] w-full sm:aspect-[5/4]" imageClassName="p-3 sm:p-4 transition-transform duration-500 group-hover:scale-[1.06]"/>
+          <span className={"absolute right-2.5 top-2.5 rounded-full px-2.5 py-1 text-[9px] font-black shadow-sm "+statusClass}>{status}</span>
         </div>
-        <div className="px-3 pb-3 pt-2.5 sm:px-4 sm:pb-4">
-          {brandName && <p className="mb-1 text-[9px] font-semibold text-[#078a8b] sm:text-[10px]">{brandName}</p>}
-          <h3 className="line-clamp-2 min-h-[40px] text-[11px] font-extrabold leading-5 text-[#252a31] sm:text-xs">{product.name}</h3>
-          {product.summary && <p className="mt-1 hidden line-clamp-2 text-[10px] leading-5 text-[#858c96] sm:block">{product.summary}</p>}
-          <div className="mt-3 border-t border-[#f0f0f0] pt-2.5">
-            {price!==null&&price!==undefined ? <>
-              <span className="block text-[9px] text-[#9a9fa6]">{priceLabel || "قیمت فروش"}</span>
-              <b className="mt-1 block text-[12px] font-black tabular-nums text-[#262a30] sm:text-sm">{price.toLocaleString("fa-IR")} <small className="text-[9px] font-normal text-[#777]">تومان</small></b>
-            </> : <span className="text-[10px] font-semibold text-[#987049]">قیمت پس از تأیید فروشگاه</span>}
+        <div className="flex flex-1 flex-col px-3 pb-3.5 pt-3 sm:px-4 sm:pb-4">
+          {brandName && <p className="mb-1 text-[9px] font-bold text-[#078a8b] sm:text-[10px]">{brandName}</p>}
+          <h3 className="line-clamp-2 min-h-[42px] text-[11px] font-black leading-5 text-[#24363a] sm:text-sm">{product.name}</h3>
+          {product.summary && <p className="mt-1 hidden min-h-[36px] line-clamp-2 text-[10px] leading-[18px] text-[#879397] sm:block">{product.summary}</p>}
+          <div className="mt-auto pt-3">
+            <div className="rounded-xl border border-[#e3eeee] bg-gradient-to-l from-[#f2faf9] to-[#fbfdfd] px-3 py-2.5">
+              <span className="block text-[9px] font-semibold text-[#829295]">{price!==null&&price!==undefined?priceLabel||"قیمت فروش":"قیمت"}</span>
+              {price!==null&&price!==undefined
+                ? <b className="mt-1 block text-[13px] font-black tabular-nums text-[#17383c] sm:text-[15px]">{price.toLocaleString("fa-IR")} <small className="text-[9px] font-semibold text-[#718286]">تومان</small></b>
+                : <span className="mt-1 block text-[10px] font-bold text-[#987049]">قیمت پس از تأیید فروشگاه</span>}
+            </div>
+            <span className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#e9f8f6] px-3 py-2.5 text-[10px] font-black text-[#087f82] transition group-hover:bg-[#d8f4f1]">
+              مشاهده مشخصات <span className="grid size-6 place-items-center rounded-full bg-white"><ArrowLeft size={13}/></span>
+            </span>
           </div>
-          <span className="mt-3 inline-flex items-center gap-1 text-[10px] font-bold text-[#078a8b]">مشاهده مشخصات <ArrowLeft size={13}/></span>
         </div>
       </Link>
     </article>
