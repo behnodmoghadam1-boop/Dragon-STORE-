@@ -108,7 +108,7 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
  const specs=rawSpecs.filter((row,index)=>rawSpecs.findIndex(other=>other.group===row.group&&other.label===row.label&&other.value===row.value)===index);
  const grouped=specs.reduce<Record<string,SpecRow[]>>((acc,s)=>{(acc[s.group]??=[]).push(s);return acc;},{});
  // Prefer products from the same brand across categories, then fill with same-category alternatives.
- const related=Array.from(new Map([...(sameBrandRaw??[]),...(sameCategoryRaw??[])].map(item=>[item.id,item])).values()).slice(0,8);
+ const related=Array.from(new Map([...(sameBrandRaw??[]),...(sameCategoryRaw??[])].map(item=>[item.id,item] as const)).values()).slice(0,8);
  const relatedIds=related.map(item=>item.id);
  const [{data:relatedVariants},{data:relatedImages}]=relatedIds.length?await Promise.all([
   supabase.from("product_variants").select("product_id,price_toman,stock_quantity,price_source_url,is_active").in("product_id",relatedIds).eq("is_active",true),
