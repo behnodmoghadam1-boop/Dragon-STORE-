@@ -58,7 +58,7 @@ function videoEmbed(raw: string) {
    if (host === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] ?? "";
    else if (url.pathname === "/watch") id = url.searchParams.get("v") ?? "";
    else id = url.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})\/?$/)?.[1] ?? "";
-   return /^[A-Za-z0-9_-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+   return /^[A-Za-z0-9_-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}?start=0&end=60&rel=0` : null;
   }
   if (["vimeo.com","www.vimeo.com","player.vimeo.com"].includes(host)) {
    const id = url.pathname.match(/^(?:\/video)?\/(\d+)\/?$/)?.[1] ?? "";
@@ -136,7 +136,7 @@ export default async function ProductDetail({params,searchParams}:{params:Promis
    </section>
    <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7">
     <div className="flex items-center gap-2"><Video className="text-[#078a8b]"/><h2 className="text-lg font-black">ویدیوی تست دستگاه</h2></div>
-    <p className="mt-2 text-sm leading-6 text-neutral-500">فایل MP4، WebM یا MOV تا سقف ۱۰۰ مگابایت بارگذاری می‌شود و مدت آن هنگام انتخاب فایل حداکثر ۶۰ ثانیه کنترل می‌شود. در لینک یوتیوب/ویمئو مدت‌زمان از سمت فروشگاه قابل تأیید نیست؛ فقط لینکی را ثبت کن که خودت بررسی کرده‌ای و حداکثر یک دقیقه است.</p>
+    <p className="mt-2 text-sm leading-6 text-neutral-500">فایل MP4، WebM یا MOV تا سقف ۱۰۰ مگابایت بارگذاری می‌شود و مدت آن هنگام انتخاب فایل حداکثر ۶۰ ثانیه کنترل می‌شود. در لینک یوتیوب، صفحه محصول فقط ۶۰ ثانیهٔ اول را پخش می‌کند؛ با این حال مرتبط بودن لینک با مدل دقیق کالا باید بازبینی شود.</p>
     <ProductVideoUploader productId={product.id}/>
     <div className="my-5 border-t border-neutral-100"/>
     <form action={addProductVideoUrl} className="grid gap-3 md:grid-cols-2">
