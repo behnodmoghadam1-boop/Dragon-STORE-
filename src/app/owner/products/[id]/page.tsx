@@ -51,16 +51,19 @@ const errors: Record<string,string> = {
 function videoEmbed(raw: string) {
  try {
   const url = new URL(raw);
-  if (["youtu.be"].includes(url.hostname)) return `https://www.youtube-nocookie.com/embed/${url.pathname.slice(1)}`;
-  if (["youtube.com","www.youtube.com","www.youtube-nocookie.com"].includes(url.hostname)) {
-   const id = url.searchParams.get("v") || url.pathname.split("/").filter(Boolean).at(-1);
-   return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+  if (url.protocol !== "https:" || url.username || url.password) return null;
+  const host = url.hostname.toLowerCase();
+  if (host === "youtu.be" || ["youtube.com","www.youtube.com","m.youtube.com","www.youtube-nocookie.com"].includes(host)) {
+   let id = "";
+   if (host === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] ?? "";
+   else if (url.pathname === "/watch") id = url.searchParams.get("v") ?? "";
+   else id = url.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})\/?$/)?.[1] ?? "";
+   return /^[A-Za-z0-9_-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
   }
-  if (["vimeo.com","www.vimeo.com"].includes(url.hostname)) {
-   const id = url.pathname.split("/").filter(Boolean).at(-1);
-   return id && /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : null;
+  if (["vimeo.com","www.vimeo.com","player.vimeo.com"].includes(host)) {
+   const id = url.pathname.match(/^(?:\/video)?\/(\d+)\/?$/)?.[1] ?? "";
+   return /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : null;
   }
-  if (url.hostname === "player.vimeo.com" && url.pathname.startsWith("/video/")) return raw;
  } catch {}
  return null;
 }
@@ -133,7 +136,7 @@ export default async function ProductDetail({params,searchParams}:{params:Promis
    </section>
    <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7">
     <div className="flex items-center gap-2"><Video className="text-[#078a8b]"/><h2 className="text-lg font-black">ویدیوی تست دستگاه</h2></div>
-    <p className="mt-2 text-sm leading-6 text-neutral-500">فایل MP4، WebM یا MOV تا سقف ۱۰۰ مگابایت مستقیماً در فضای ذخیره‌سازی بارگذاری می‌شود؛ یا لینک یوتیوب/ویمئو را ثبت کن.</p>
+    <p className="mt-2 text-sm leading-6 text-neutral-500">فایل MP4، WebM یا MOV تا سقف ۱۰۰ مگابایت بارگذاری می‌شود و مدت آن هنگام انتخاب فایل حداکثر ۶۰ ثانیه کنترل می‌شود. در لینک یوتیوب/ویمئو مدت‌زمان از سمت فروشگاه قابل تأیید نیست؛ فقط لینکی را ثبت کن که خودت بررسی کرده‌ای و حداکثر یک دقیقه است.</p>
     <ProductVideoUploader productId={product.id}/>
     <div className="my-5 border-t border-neutral-100"/>
     <form action={addProductVideoUrl} className="grid gap-3 md:grid-cols-2">
