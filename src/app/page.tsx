@@ -69,7 +69,7 @@ export default async function HomePage() {
   return <main dir="rtl" className="min-h-screen bg-[#f7f7f7] pb-24 text-[#202124] md:pb-0">
     <StoreHeader/>
     <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-7">
-      <section className="relative isolate min-h-[245px] overflow-hidden rounded-[18px] bg-gradient-to-l from-[#ff6a30] via-[#f51d4d] to-[#b50049] text-white shadow-sm sm:min-h-[330px]">
+      <section className="relative isolate min-h-[245px] overflow-hidden rounded-[18px] bg-gradient-to-l from-[#0b343a] via-[#087f82] to-[#06191f] text-white shadow-sm sm:min-h-[330px]">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_35%,rgba(255,255,255,.25),transparent_35%)]"/>
         <div className="relative z-10 flex min-h-[245px] max-w-[58%] flex-col justify-center px-5 py-7 sm:min-h-[330px] sm:px-10 lg:px-14">
           <span className="text-[9px] font-black tracking-[.22em] text-white/75 sm:text-[11px]">DRAGON STORE · پیشنهاد ویژه</span>
@@ -82,13 +82,13 @@ export default async function HomePage() {
       </section>
 
       <section className="mt-6">
-        <div className="mb-3 flex items-center justify-between"><div><p className="text-[9px] font-black tracking-[.18em] text-[#bd1749]">POPULAR CATEGORIES</p><h2 className="mt-1 text-base font-extrabold sm:text-lg">دسته‌بندی‌های محبوب</h2></div><Link href="/products" className="text-[10px] font-bold text-[#bd1749]">همه دسته‌ها</Link></div>
+        <div className="mb-3 flex items-center justify-between"><div><p className="text-[9px] font-black tracking-[.18em] text-[#078a8b]">POPULAR CATEGORIES</p><h2 className="mt-1 text-base font-extrabold sm:text-lg">دسته‌بندی‌های محبوب</h2></div><Link href="/products" className="text-[10px] font-bold text-[#078a8b]">همه دسته‌ها</Link></div>
         <HorizontalRail label="دسته‌بندی‌های محبوب" className="mt-1">
           {popularCategories.map(c => {
             const visual = getCategoryFallbackImage(c.slug);
-            return <Link key={c.id} href={"/category/"+c.slug} className="group w-[124px] shrink-0 snap-start rounded-xl border border-[#ededed] bg-white p-2.5 shadow-[0_2px_8px_rgba(0,0,0,.025)] transition hover:-translate-y-0.5 hover:border-[#e9b5c5] hover:shadow-md sm:w-[150px]">
+            return <Link key={c.id} href={"/category/"+c.slug} className="group w-[124px] shrink-0 snap-start rounded-xl border border-[#ededed] bg-white p-2.5 shadow-[0_2px_8px_rgba(0,0,0,.025)] transition hover:-translate-y-0.5 hover:border-[#a9e5e0] hover:shadow-md sm:w-[150px]">
               <CatalogImage src={visual?.src} alt={visual?.alt ?? c.name} className="aspect-[5/4] rounded-lg" imageClassName="p-2 transition duration-300 group-hover:scale-105"/>
-              <span className="mt-2 block min-h-8 text-center text-[10px] font-semibold leading-5 text-[#373c44] group-hover:text-[#bd1749]">{labels[c.slug] ?? c.name}</span>
+              <span className="mt-2 block min-h-8 text-center text-[10px] font-semibold leading-5 text-[#373c44] group-hover:text-[#078a8b]">{labels[c.slug] ?? c.name}</span>
             </Link>;
           })}
         </HorizontalRail>
@@ -97,7 +97,7 @@ export default async function HomePage() {
 
     <section className="mt-7 border-y border-[#ececec] bg-white py-6 sm:py-8">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-7">
-        <div className="mb-4 flex items-end justify-between"><div><h2 className="text-lg font-extrabold sm:text-xl">پرفروش‌ترین‌ها</h2><p className="mt-1 text-[10px] text-[#888]">انتخاب‌هایی برای شروع یک خرید خوب</p></div><Link href="/products" className="text-[10px] font-bold text-[#bd1749]">مشاهده همه ←</Link></div>
+        <div className="mb-4 flex items-end justify-between"><div><h2 className="text-lg font-extrabold sm:text-xl">پرفروش‌ترین‌ها</h2><p className="mt-1 text-[10px] text-[#888]">انتخاب‌هایی برای شروع یک خرید خوب</p></div><Link href="/products" className="text-[10px] font-bold text-[#078a8b]">مشاهده همه ←</Link></div>
         {products.length ? <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
           {products.map(product => {
             const rows = variantMap.get(product.id) ?? [];
@@ -114,10 +114,10 @@ export default async function HomePage() {
     </section>
 
     <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-3 px-4 py-6 sm:grid-cols-4 sm:px-7">
-      <div className="flex items-center gap-2 rounded-lg bg-white p-3"><Truck className="text-[#bd1749]" size={20}/><span className="text-[9px] font-bold sm:text-[10px]">اطلاعات ارسال شفاف</span></div>
-      <div className="flex items-center gap-2 rounded-lg bg-white p-3"><ShieldCheck className="text-[#bd1749]" size={20}/><span className="text-[9px] font-bold sm:text-[10px]">خرید مطمئن</span></div>
-      <div className="flex items-center gap-2 rounded-lg bg-white p-3"><Headset className="text-[#bd1749]" size={20}/><span className="text-[9px] font-bold sm:text-[10px]">پشتیبانی مشتریان</span></div>
-      <div className="flex items-center gap-2 rounded-lg bg-white p-3"><PackageOpen className="text-[#bd1749]" size={20}/><span className="text-[9px] font-bold sm:text-[10px]">پیگیری سفارش</span></div>
+      <div className="flex items-center gap-2 rounded-lg bg-white p-3"><Truck className="text-[#078a8b]" size={20}/><span className="text-[9px] font-bold sm:text-[10px]">اطلاعات ارسال شفاف</span></div>
+      <div className="flex items-center gap-2 rounded-lg bg-white p-3"><ShieldCheck className="text-[#078a8b]" size={20}/><span className="text-[9px] font-bold sm:text-[10px]">خرید مطمئن</span></div>
+      <div className="flex items-center gap-2 rounded-lg bg-white p-3"><Headset className="text-[#078a8b]" size={20}/><span className="text-[9px] font-bold sm:text-[10px]">پشتیبانی مشتریان</span></div>
+      <div className="flex items-center gap-2 rounded-lg bg-white p-3"><PackageOpen className="text-[#078a8b]" size={20}/><span className="text-[9px] font-bold sm:text-[10px]">پیگیری سفارش</span></div>
     </div>
     <footer className="bg-[#242424] px-4 py-7 text-white sm:px-7">
       <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-4 sm:flex-row sm:items-center"><div><b className="text-sm font-black tracking-widest">DRAGON STORE</b><p className="mt-2 text-[10px] text-white/55">فروشگاه تخصصی کالای دیجیتال</p></div><div className="flex flex-wrap gap-4 text-[10px] text-white/65"><Link href="/products">فروشگاه</Link><Link href="/compare">مقایسه</Link><Link href="/account">حساب کاربری</Link><Link href="/owner">پنل مدیریت</Link></div></div>

@@ -12,12 +12,12 @@ export default async function PaymentSettingsPage() {
  if(!user) redirect("/login?next=/owner/settings/payment");
  const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).maybeSingle();
  if(!profile||!["owner","admin"].includes(profile.role)) {
-  return <main dir="rtl" className="mx-auto max-w-xl p-8"><div className="rounded-2xl border border-red-200 bg-white p-7"><ShieldCheck size={28} className="text-red-700"/><h1 className="mt-4 text-xl font-black">دسترسی مجاز نیست</h1><p className="mt-2 text-sm leading-7 text-neutral-600">این تنظیم فقط برای مالک و مدیر کل فروشگاه است.</p><Link className="mt-5 inline-block text-sm text-red-700" href="/">بازگشت به فروشگاه</Link></div></main>;
+  return <main dir="rtl" className="mx-auto max-w-xl p-8"><div className="rounded-2xl border border-red-200 bg-white p-7"><ShieldCheck size={28} className="text-[#078a8b]"/><h1 className="mt-4 text-xl font-black">دسترسی مجاز نیست</h1><p className="mt-2 text-sm leading-7 text-neutral-600">این تنظیم فقط برای مالک و مدیر کل فروشگاه است.</p><Link className="mt-5 inline-block text-sm text-[#078a8b]" href="/">بازگشت به فروشگاه</Link></div></main>;
  }
- return <main dir="rtl" className="min-h-screen bg-[#f5f6f8] px-4 py-7 text-[#202124] sm:px-7">
+ return <main dir="rtl" className="min-h-screen bg-[#f3f8f8] px-4 py-7 text-[#202124] sm:px-7">
   <div className="mx-auto max-w-4xl">
-   <Link href="/owner" className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-red-700"><ArrowRight size={16}/> بازگشت به داشبورد</Link>
-   <header className="mt-7 flex items-center gap-3"><span className="grid size-12 place-items-center rounded-2xl bg-white text-red-700 shadow-sm"><CreditCard size={24}/></span><div><p className="text-[10px] font-bold tracking-widest text-red-700">DRAGO STORE / PAYMENTS</p><h1 className="mt-1 text-2xl font-black">آماده‌سازی درگاه پرداخت</h1></div></header>
+   <Link href="/owner" className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-[#078a8b]"><ArrowRight size={16}/> بازگشت به داشبورد</Link>
+   <header className="mt-7 flex items-center gap-3"><span className="grid size-12 place-items-center rounded-2xl bg-white text-[#078a8b] shadow-sm"><CreditCard size={24}/></span><div><p className="text-[10px] font-bold tracking-widest text-[#078a8b]">DRAGO STORE / PAYMENTS</p><h1 className="mt-1 text-2xl font-black">آماده‌سازی درگاه پرداخت</h1></div></header>
    <section className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5">
     <div className="flex items-center gap-2 font-bold text-amber-900"><CircleAlert size={18}/> درگاه هنوز متصل نشده است</div>
     <p className="mt-2 text-sm leading-7 text-amber-900">هیچ درخواست پرداخت آنلاین از مشتری دریافت نمی‌شود. این بخش برای ثبت مراحل اتصال آماده شده؛ تا زمان انتخاب ارائه‌دهنده، دریافت شناسه پذیرنده و راه‌اندازی بازگشت امن، پرداخت را فعال نمی‌کنیم.</p>

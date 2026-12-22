@@ -30,7 +30,7 @@ export default async function AccountPage({searchParams}:{searchParams:Promise<{
 
  return <main dir="rtl" className="min-h-screen bg-[#f7f7f7] px-4 py-6 text-[#202124] sm:px-6 sm:py-10">
   <div className="mx-auto max-w-4xl">
-   <Link href="/" className="text-sm text-neutral-500 hover:text-red-700">DRAGON STORE ← بازگشت به فروشگاه</Link>
+   <Link href="/" className="text-sm text-neutral-500 hover:text-[#078a8b]">DRAGON STORE ← بازگشت به فروشگاه</Link>
    <section className="mt-6 rounded-3xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-8">
     <div className="flex flex-wrap items-center justify-between gap-4">
      <div className="flex items-center gap-3">
@@ -52,14 +52,14 @@ export default async function AccountPage({searchParams}:{searchParams:Promise<{
     </form>
 
     <div className="mt-6 grid gap-3 sm:grid-cols-2">
-     <Link href="/account/orders" className="rounded-xl border border-neutral-200 p-4 transition hover:border-red-300"><Package className="text-red-700"/><b className="mt-3 block text-sm">سفارش‌های من</b><span className="mt-1 block text-xs text-neutral-500">{(orderCount??0).toLocaleString("fa-IR")} سفارش</span></Link>
-     <Link href="/account/addresses" className="rounded-xl border border-neutral-200 p-4 transition hover:border-red-300"><MapPin className="text-red-700"/><b className="mt-3 block text-sm">نشانی‌های تحویل</b><span className="mt-1 block text-xs text-neutral-500">{(addressCount??0).toLocaleString("fa-IR")} نشانی ذخیره‌شده</span></Link>
-     <Link href="/account/support" className="rounded-xl border border-neutral-200 p-4 transition hover:border-red-300"><MessageSquare className="text-red-700"/><b className="mt-3 block text-sm">درخواست‌های پشتیبانی</b><span className="mt-1 block text-xs text-neutral-500">{(ticketCount??0).toLocaleString("fa-IR")} درخواست</span></Link>
-     <Link href="/account/wishlist" className="rounded-xl border border-neutral-200 p-4 transition hover:border-red-300"><Heart className="text-red-700"/><b className="mt-3 block text-sm">علاقه‌مندی‌ها</b><span className="mt-1 block text-xs text-neutral-500">{(wishlistCount??0).toLocaleString("fa-IR")} کالا</span></Link>
+     <Link href="/account/orders" className="rounded-xl border border-neutral-200 p-4 transition hover:border-[#9ce5df]"><Package className="text-[#078a8b]"/><b className="mt-3 block text-sm">سفارش‌های من</b><span className="mt-1 block text-xs text-neutral-500">{(orderCount??0).toLocaleString("fa-IR")} سفارش</span></Link>
+     <Link href="/account/addresses" className="rounded-xl border border-neutral-200 p-4 transition hover:border-[#9ce5df]"><MapPin className="text-[#078a8b]"/><b className="mt-3 block text-sm">نشانی‌های تحویل</b><span className="mt-1 block text-xs text-neutral-500">{(addressCount??0).toLocaleString("fa-IR")} نشانی ذخیره‌شده</span></Link>
+     <Link href="/account/support" className="rounded-xl border border-neutral-200 p-4 transition hover:border-[#9ce5df]"><MessageSquare className="text-[#078a8b]"/><b className="mt-3 block text-sm">درخواست‌های پشتیبانی</b><span className="mt-1 block text-xs text-neutral-500">{(ticketCount??0).toLocaleString("fa-IR")} درخواست</span></Link>
+     <Link href="/account/wishlist" className="rounded-xl border border-neutral-200 p-4 transition hover:border-[#9ce5df]"><Heart className="text-[#078a8b]"/><b className="mt-3 block text-sm">علاقه‌مندی‌ها</b><span className="mt-1 block text-xs text-neutral-500">{(wishlistCount??0).toLocaleString("fa-IR")} کالا</span></Link>
     </div>
 
     <p className="mt-6 flex items-start gap-2 rounded-xl bg-neutral-50 p-4 text-xs leading-6 text-neutral-500"><ShieldCheck size={17} className="mt-0.5 shrink-0"/> اطلاعات حساب و نشانی فقط برای کاربر واردشده قابل ویرایش است؛ سطح دسترسی مدیریتی از این فرم قابل تغییر نیست.</p>
-    <form action={signOut}><button className="mt-6 inline-flex items-center gap-2 rounded-xl border border-neutral-200 px-4 py-3 text-sm transition hover:border-red-300 hover:text-red-700"><LogOut size={16}/> خروج از حساب</button></form>
+    <form action={signOut}><button className="mt-6 inline-flex items-center gap-2 rounded-xl border border-neutral-200 px-4 py-3 text-sm transition hover:border-[#9ce5df] hover:text-[#078a8b]"><LogOut size={16}/> خروج از حساب</button></form>
    </section>
   </div>
  </main>;

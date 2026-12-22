@@ -80,11 +80,11 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
   return <main dir="rtl" className="min-h-screen bg-[#f7f7f7] pb-24 text-[#202124] md:pb-0">
     <StoreHeader/>
     <div className="mx-auto max-w-[1440px] px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
-      <nav className="mb-3 text-[10px] text-[#9299a1]"><Link href="/" className="hover:text-[#bd1749]">خانه</Link> / <span className="text-[#343a42]">{category.name}</span></nav>
+      <nav className="mb-3 text-[10px] text-[#9299a1]"><Link href="/" className="hover:text-[#078a8b]">خانه</Link> / <span className="text-[#343a42]">{category.name}</span></nav>
 
       <section className="relative flex min-h-[150px] items-center overflow-hidden rounded-[22px] border border-[#ececec] bg-white p-5 shadow-[0_6px_25px_rgba(20,25,32,.035)] sm:min-h-[185px] sm:px-9">
         <div className="relative z-10 max-w-[68%] sm:max-w-[70%]">
-          <p className="text-[9px] font-black tracking-[.2em] text-[#bd1749]">DRAGON STORE / CATEGORY</p>
+          <p className="text-[9px] font-black tracking-[.2em] text-[#078a8b]">DRAGON STORE / CATEGORY</p>
           <h1 className="mt-2 text-2xl font-black leading-[1.5] sm:text-3xl">{category.name}</h1>
           <p className="mt-2 max-w-2xl text-[10px] leading-6 text-[#858b94] sm:text-sm sm:leading-7">{category.description||"مدل‌های این گروه را ببین، مشخصات را مقایسه کن و گزینه مناسب را پیدا کن."}</p>
         </div>
@@ -92,11 +92,11 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
       </section>
 
       {!!railCategories.length&&<section className="mt-6">
-        <div className="mb-2 flex items-center justify-between"><div><p className="text-[9px] font-black tracking-[.15em] text-[#bd1749]">EXPLORE</p><h2 className="mt-1 text-sm font-extrabold">دسته‌های مرتبط</h2></div><Link href="/products" className="text-[10px] font-bold text-[#bd1749]">همه گروه‌ها</Link></div>
+        <div className="mb-2 flex items-center justify-between"><div><p className="text-[9px] font-black tracking-[.15em] text-[#078a8b]">EXPLORE</p><h2 className="mt-1 text-sm font-extrabold">دسته‌های مرتبط</h2></div><Link href="/products" className="text-[10px] font-bold text-[#078a8b]">همه گروه‌ها</Link></div>
         <HorizontalRail label="دسته‌های مرتبط">
-          {railCategories.map(c=>{const image=getCategoryFallbackImage(c.slug);return <Link key={c.id} href={"/category/"+c.slug} className="group w-[126px] shrink-0 snap-start overflow-hidden rounded-xl border border-[#e9e9e9] bg-white p-2.5 transition hover:-translate-y-0.5 hover:border-[#dca4b4] hover:shadow-md sm:w-[150px]">
+          {railCategories.map(c=>{const image=getCategoryFallbackImage(c.slug);return <Link key={c.id} href={"/category/"+c.slug} className="group w-[126px] shrink-0 snap-start overflow-hidden rounded-xl border border-[#e9e9e9] bg-white p-2.5 transition hover:-translate-y-0.5 hover:border-[#8de1da] hover:shadow-md sm:w-[150px]">
             <CatalogImage src={image?.src} alt={image?.alt??c.name} className="aspect-[5/4] rounded-lg" imageClassName="p-2"/>
-            <span className="mt-2 block min-h-8 text-center text-[10px] font-bold leading-5 text-[#3d424a] group-hover:text-[#bd1749]">{c.name}</span>
+            <span className="mt-2 block min-h-8 text-center text-[10px] font-bold leading-5 text-[#3d424a] group-hover:text-[#078a8b]">{c.name}</span>
           </Link>;})}
         </HorizontalRail>
       </section>}
@@ -105,7 +105,7 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3 border-b border-[#e7e7e7] pb-3">
           <div><h2 className="text-base font-black sm:text-lg">{category.name}؛ محصولات</h2><p className="mt-1 text-[10px] text-[#9298a0]">{count.toLocaleString("fa-IR")} محصول در این دسته</p></div>
           <details className="relative z-20">
-            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl border border-[#e4e4e4] bg-white px-3.5 py-2.5 text-[10px] font-bold text-[#454b55] transition hover:border-[#c5164c]"><SlidersHorizontal size={15}/> فیلتر و مرتب‌سازی</summary>
+            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl border border-[#e4e4e4] bg-white px-3.5 py-2.5 text-[10px] font-bold text-[#454b55] transition hover:border-[#079b9a]"><SlidersHorizontal size={15}/> فیلتر و مرتب‌سازی</summary>
             <form method="get" className="absolute left-0 top-full mt-2 w-[min(90vw,360px)] rounded-2xl border border-[#e7e7e7] bg-white p-4 shadow-xl">
               <div className="mb-3 flex items-center justify-between"><b className="text-sm">فیلتر محصولات</b><Link href={"/category/"+category.slug} className="inline-flex items-center gap-1 text-[10px] text-[#8b929b]"><X size={12}/> پاک کردن</Link></div>
               <div className="grid gap-3">

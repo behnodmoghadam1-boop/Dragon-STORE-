@@ -50,7 +50,7 @@ export default function ProductVideoUploader({ productId }: { productId: string 
     <label className="grid gap-2 text-sm font-medium">فایل ویدیو (حداکثر ۱۰۰ مگابایت)
       <input name="video" type="file" required accept="video/mp4,video/webm,video/quicktime" className="rounded-xl border border-neutral-300 p-3 text-sm"/>
     </label>
-    <div><button disabled={busy} className="rounded-xl bg-red-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "در حال بارگذاری..." : "بارگذاری ویدیو"}</button></div>
+    <div><button disabled={busy} className="rounded-xl bg-[#079b9a] px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "در حال بارگذاری..." : "بارگذاری ویدیو"}</button></div>
     {message && <p role="status" className="text-sm text-neutral-600 md:col-span-2">{message}</p>}
   </form>;
 }

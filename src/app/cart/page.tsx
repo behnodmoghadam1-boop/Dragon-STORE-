@@ -59,7 +59,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
         {params.removed === "1" && <p role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">کالا از سبد حذف شد.</p>}
         {params.error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{params.error === "stock" ? "موجودی کافی نیست؛ تعداد را کم کن." : "عملیات سبد خرید انجام نشد."}</p>}
 
-        {error ? <p className="mt-7 rounded-xl bg-red-50 p-5 text-sm text-red-700">دریافت سبد خرید ناموفق بود.</p> : !rows.length ? (
+        {error ? <p className="mt-7 rounded-xl bg-red-50 p-5 text-sm text-[#078a8b]">دریافت سبد خرید ناموفق بود.</p> : !rows.length ? (
           <div className="mt-6 rounded-[24px] border border-dashed border-[#d9d6cf] bg-white px-6 py-14 text-center">
             <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#f7f4ef] text-[#a71925]"><PackageOpen size={30} /></span>
             <h2 className="mt-5 text-lg font-black">سبد خریدت هنوز خالی است</h2>
@@ -83,7 +83,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
                         <p className="mt-1 text-xs text-[#7b838d]">{row.variant?.title ?? "تنوع حذف شده"}</p>
                         <p dir="ltr" className="mt-1 text-[10px] text-[#a0a5ac]">{row.variant?.sku}</p>
                         <p className="mt-3 text-sm font-black tabular-nums">{Number(row.variant?.price_toman ?? 0).toLocaleString("fa-IR")} <span className="text-[10px] font-medium text-[#7b838d]">تومان</span></p>
-                        {row.variant && row.variant.stock_quantity < row.quantity && <p className="mt-2 text-xs text-red-700">موجودی فعلی: {row.variant.stock_quantity.toLocaleString("fa-IR")}</p>}
+                        {row.variant && row.variant.stock_quantity < row.quantity && <p className="mt-2 text-xs text-[#078a8b]">موجودی فعلی: {row.variant.stock_quantity.toLocaleString("fa-IR")}</p>}
                       </div>
                     </div>
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#f0eee9] pt-3">

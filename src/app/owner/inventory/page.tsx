@@ -45,7 +45,7 @@ export default async function OwnerInventoryPage({
     .maybeSingle();
 
   if (!profile || !["owner", "admin", "product_manager"].includes(profile.role)) {
-    return <main dir="rtl" className="mx-auto max-w-xl p-8"><h1 className="text-xl font-black">دسترسی مجاز نیست</h1><Link className="mt-4 inline-block text-red-700" href="/owner">بازگشت</Link></main>;
+    return <main dir="rtl" className="mx-auto max-w-xl p-8"><h1 className="text-xl font-black">دسترسی مجاز نیست</h1><Link className="mt-4 inline-block text-[#078a8b]" href="/owner">بازگشت</Link></main>;
   }
 
   const { data: variants, error } = await supabase
@@ -61,12 +61,12 @@ export default async function OwnerInventoryPage({
     .limit(50);
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f5f6f8] p-5 text-neutral-900 md:p-10">
+    <main dir="rtl" className="min-h-screen bg-[#f3f8f8] p-5 text-neutral-900 md:p-10">
       <div className="mx-auto max-w-6xl">
         <Link href="/owner" className="inline-flex items-center gap-2 text-sm text-neutral-500"><ArrowRight size={16}/> بازگشت به داشبورد</Link>
         <header className="mt-7 flex items-center gap-3">
-          <span className="grid size-12 place-items-center rounded-xl bg-white text-red-700"><Boxes size={22}/></span>
-          <div><p className="text-xs font-semibold text-red-700">DRAGO STORE / STOCK</p><h1 className="mt-1 text-2xl font-black">مدیریت موجودی</h1><p className="mt-1 text-sm text-neutral-500">هر تغییر به‌صورت گردش مستقل ثبت می‌شود و موجودی در همان تراکنش به‌روزرسانی می‌شود.</p></div>
+          <span className="grid size-12 place-items-center rounded-xl bg-white text-[#078a8b]"><Boxes size={22}/></span>
+          <div><p className="text-xs font-semibold text-[#078a8b]">DRAGO STORE / STOCK</p><h1 className="mt-1 text-2xl font-black">مدیریت موجودی</h1><p className="mt-1 text-sm text-neutral-500">هر تغییر به‌صورت گردش مستقل ثبت می‌شود و موجودی در همان تراکنش به‌روزرسانی می‌شود.</p></div>
         </header>
 
         {params.updated === "1" && <p role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">گردش موجودی ثبت شد و موجودی به‌روزرسانی شد.</p>}
@@ -75,7 +75,7 @@ export default async function OwnerInventoryPage({
 
         <section className="mt-7 space-y-4">
           {!variants?.length && !error ? (
-            <div className="rounded-2xl border border-neutral-200 bg-white p-8 text-center"><History className="mx-auto text-neutral-400" size={30}/><h2 className="mt-3 font-bold">تنوعی برای مدیریت موجودی وجود ندارد</h2><p className="mt-2 text-sm text-neutral-500">ابتدا یک محصول و تنوع آن را ثبت کنید.</p><Link href="/owner/products/new" className="mt-4 inline-block text-sm font-bold text-red-700">ثبت محصول جدید</Link></div>
+            <div className="rounded-2xl border border-neutral-200 bg-white p-8 text-center"><History className="mx-auto text-neutral-400" size={30}/><h2 className="mt-3 font-bold">تنوعی برای مدیریت موجودی وجود ندارد</h2><p className="mt-2 text-sm text-neutral-500">ابتدا یک محصول و تنوع آن را ثبت کنید.</p><Link href="/owner/products/new" className="mt-4 inline-block text-sm font-bold text-[#078a8b]">ثبت محصول جدید</Link></div>
           ) : variants?.map((variant) => {
             const product = Array.isArray(variant.products) ? variant.products[0] : variant.products;
             return (
@@ -95,14 +95,14 @@ export default async function OwnerInventoryPage({
                   <label className="grid gap-1 text-xs font-medium text-neutral-600">شماره رسید / توضیح
                     <input name="reference" maxLength={120} placeholder="اختیاری" className="rounded-lg border border-neutral-300 px-3 py-2.5 text-sm"/>
                   </label>
-                  <div className="flex items-end"><button type="submit" className="w-full rounded-lg bg-red-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-800">ثبت گردش موجودی</button></div>
+                  <div className="flex items-end"><button type="submit" className="w-full rounded-lg bg-[#079b9a] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#076f73]">ثبت گردش موجودی</button></div>
                 </form>
               </article>
             );
           })}
         </section>
         <section className="mt-10">
-          <div className="flex items-center gap-2"><History size={18} className="text-red-700"/><h2 className="text-lg font-black">تاریخچه گردش موجودی</h2></div>
+          <div className="flex items-center gap-2"><History size={18} className="text-[#078a8b]"/><h2 className="text-lg font-black">تاریخچه گردش موجودی</h2></div>
           <div className="mt-4 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
             {!movements?.length ? <p className="p-6 text-sm text-neutral-500">هنوز گردش موجودی ثبت نشده است.</p> : <div className="divide-y divide-neutral-100">
               {movements.map((movement) => {
@@ -111,7 +111,7 @@ export default async function OwnerInventoryPage({
                 const reason = movement.reason === "initial_stock" ? "موجودی اولیه" : reasonLabels[movement.reason] ?? movement.reason;
                 return <div key={movement.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                   <div><p className="text-sm font-bold">{product?.name ?? "محصول"} · {variant?.title ?? "تنوع"}</p><p dir="ltr" className="mt-1 text-xs text-neutral-400">{variant?.sku ?? ""}</p><p className="mt-1 text-xs text-neutral-500">{reason}{movement.reference ? " · " + movement.reference : ""}</p></div>
-                  <div className="text-left"><p dir="ltr" className={`text-lg font-black tabular-nums ${movement.delta > 0 ? "text-emerald-700" : "text-red-700"}`}>{movement.delta > 0 ? "+" : ""}{movement.delta.toLocaleString("fa-IR")}</p><time className="text-xs text-neutral-400">{new Intl.DateTimeFormat("fa-IR", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Tehran" }).format(new Date(movement.created_at))}</time></div>
+                  <div className="text-left"><p dir="ltr" className={`text-lg font-black tabular-nums ${movement.delta > 0 ? "text-emerald-700" : "text-[#078a8b]"}`}>{movement.delta > 0 ? "+" : ""}{movement.delta.toLocaleString("fa-IR")}</p><time className="text-xs text-neutral-400">{new Intl.DateTimeFormat("fa-IR", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Tehran" }).format(new Date(movement.created_at))}</time></div>
                 </div>;
               })}
             </div>}

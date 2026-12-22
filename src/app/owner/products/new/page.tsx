@@ -14,9 +14,9 @@ export default async function NewProductPage({searchParams}:{searchParams:Promis
   supabase.from("categories").select("id,name,slug,parent_id").eq("is_active",true).order("sort_order").order("name"),
   supabase.from("brands").select("id,name").eq("is_active",true).order("name")
  ]);categories=c??[];brands=b??[];}catch{}
- return <main dir="rtl" className="min-h-screen bg-[#f5f6f8] px-4 py-8 text-neutral-900"><div className="mx-auto max-w-4xl">
+ return <main dir="rtl" className="min-h-screen bg-[#f3f8f8] px-4 py-8 text-neutral-900"><div className="mx-auto max-w-4xl">
   <Link href="/owner/products" className="inline-flex items-center gap-2 text-sm text-neutral-500"><ArrowRight size={16}/> بازگشت به محصولات</Link>
-  <header className="mt-7"><p className="text-xs font-semibold text-red-700">DRAGO STORE / INVENTORY</p><h1 className="mt-2 text-2xl font-black">ثبت محصول جدید</h1><p className="mt-2 text-sm text-neutral-500">مشخصات متناسب با دسته انتخابی نمایش داده می‌شود. ثبت محصول، تنوع اولیه و ویژگی‌های فنی در یک تراکنش انجام می‌شود.</p></header>
+  <header className="mt-7"><p className="text-xs font-semibold text-[#078a8b]">DRAGO STORE / INVENTORY</p><h1 className="mt-2 text-2xl font-black">ثبت محصول جدید</h1><p className="mt-2 text-sm text-neutral-500">مشخصات متناسب با دسته انتخابی نمایش داده می‌شود. ثبت محصول، تنوع اولیه و ویژگی‌های فنی در یک تراکنش انجام می‌شود.</p></header>
   {error&&<div role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
   <form action={createProduct} className="mt-6 space-y-6 rounded-2xl border border-neutral-200 bg-white p-5 md:p-7">
    <section><h2 className="font-bold">اطلاعات محصول</h2><div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -35,7 +35,7 @@ export default async function NewProductPage({searchParams}:{searchParams:Promis
     <label className="grid gap-2 text-sm font-medium">رنگ (در صورت وجود)<input name="color" maxLength={80} className="rounded-xl border border-neutral-300 px-3 py-3"/></label>
     <label className="grid gap-2 text-sm font-medium">حافظه/نسخه<input name="storage" maxLength={80} className="rounded-xl border border-neutral-300 px-3 py-3"/></label>
    </div></section>
-   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-5"><p className="max-w-xl text-xs leading-6 text-neutral-500">موجودی اولیه به‌صورت گردش انبار ثبت می‌شود. اگر هر بخش شکست بخورد، تراکنش کامل برمی‌گردد.</p><button type="submit" className="inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-3 text-sm font-bold text-white"><Save size={17}/> ثبت محصول</button></div>
+   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-5"><p className="max-w-xl text-xs leading-6 text-neutral-500">موجودی اولیه به‌صورت گردش انبار ثبت می‌شود. اگر هر بخش شکست بخورد، تراکنش کامل برمی‌گردد.</p><button type="submit" className="inline-flex items-center gap-2 rounded-xl bg-[#079b9a] px-5 py-3 text-sm font-bold text-white"><Save size={17}/> ثبت محصول</button></div>
   </form>
  </div></main>;
 }

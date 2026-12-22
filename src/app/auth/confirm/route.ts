@@ -4,20 +4,43 @@ import { createClient } from "@/lib/supabase/server";
 
 const allowedTypes: EmailOtpType[] = ["email", "signup", "magiclink", "recovery", "invite", "email_change"];
 
-export async function GET(request: NextRequest) {
-  const url = request.nextUrl.clone();
-  const tokenHash = url.searchParams.get("token_hash");
-  const type = url.searchParams.get("type") as EmailOtpType | null;
-  const next = url.searchParams.get("next");
-  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/account";
+function getSafeDestination(request: NextRequest) {
+  const raw = request.nextUrl.searchParams.get("next");
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return "/account";
 
-  if (!tokenHash || !type || !allowedTypes.includes(type)) {
-    url.pathname = "/login"; url.search = ""; url.searchParams.set("error", "invalid-link");
-    return NextResponse.redirect(url);
+  try {
+    const destination = new URL(raw, request.nextUrl.origin);
+    if (destination.origin !== request.nextUrl.origin) return "/account";
+    return destination.pathname + destination.search + destination.hash;
+  } catch {
+    return "/account";
   }
+}
+
+export async function GET(request: NextRequest) {
+  const destination = getSafeDestination(request);
+  const code = request.nextUrl.searchParams.get("code");
+  const tokenHash = request.nextUrl.searchParams.get("token_hash");
+  const type = request.nextUrl.searchParams.get("type") as EmailOtpType | null;
   const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
-  url.pathname = error ? "/login" : safeNext; url.search = "";
-  if (error) url.searchParams.set("error", "verification-failed");
-  return NextResponse.redirect(url);
+
+  let verificationError: { message: string } | null = null;
+
+  // Standard Supabase confirmation links return an authorization code.
+  // Custom token-hash templates return token_hash plus type.
+  if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    verificationError = error;
+  } else if (tokenHash && type && allowedTypes.includes(type)) {
+    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+    verificationError = error;
+  } else {
+    verificationError = { message: "Missing or invalid confirmation credentials." };
+  }
+
+  const target = new URL(verificationError ? "/login" : destination, request.nextUrl.origin);
+  if (verificationError) {
+    target.searchParams.set("error", code || tokenHash ? "verification-failed" : "invalid-link");
+  }
+  return NextResponse.redirect(target);
 }

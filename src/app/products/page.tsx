@@ -52,16 +52,16 @@ export default async function ProductsPage({searchParams}:{searchParams:Promise<
     <StoreHeader/>
     <div className="mx-auto max-w-[1440px] px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
       <section className="flex flex-wrap items-end justify-between gap-3">
-        <div><p className="text-[9px] font-black tracking-[.2em] text-[#bd1749]">DRAGON STORE / CATALOG</p><h1 className="mt-2 text-2xl font-black sm:text-3xl">همه محصولات</h1><p className="mt-2 text-[11px] leading-6 text-[#828993] sm:text-sm">مدل‌ها را بر اساس دسته، برند و قیمت پیدا کن و مشخصاتشان را کنار هم ببین.</p></div>
+        <div><p className="text-[9px] font-black tracking-[.2em] text-[#078a8b]">DRAGON STORE / CATALOG</p><h1 className="mt-2 text-2xl font-black sm:text-3xl">همه محصولات</h1><p className="mt-2 text-[11px] leading-6 text-[#828993] sm:text-sm">مدل‌ها را بر اساس دسته، برند و قیمت پیدا کن و مشخصاتشان را کنار هم ببین.</p></div>
         <div className="rounded-xl border border-[#e9e9e9] bg-white px-3 py-2 text-[10px] font-bold text-[#626973]">{products.length.toLocaleString("fa-IR")} محصول</div>
       </section>
 
       <section className="mt-5">
         <div className="mb-2 flex items-center justify-between"><h2 className="text-sm font-extrabold">دسته‌بندی‌ها</h2><span className="text-[10px] text-[#969ba3]">انتخاب سریع</span></div>
         <HorizontalRail label="دسته‌بندی‌ها">
-          {roots.map(c=>{const image=getCategoryFallbackImage(c.slug);return <Link key={c.id} href={"/category/"+c.slug} className="group w-[124px] shrink-0 snap-start overflow-hidden rounded-xl border border-[#e9e9e9] bg-white p-2.5 transition hover:-translate-y-0.5 hover:border-[#dca4b4] sm:w-[150px]">
+          {roots.map(c=>{const image=getCategoryFallbackImage(c.slug);return <Link key={c.id} href={"/category/"+c.slug} className="group w-[124px] shrink-0 snap-start overflow-hidden rounded-xl border border-[#e9e9e9] bg-white p-2.5 transition hover:-translate-y-0.5 hover:border-[#8de1da] sm:w-[150px]">
             <CatalogImage src={image?.src} alt={image?.alt??c.name} className="aspect-[5/4] rounded-lg" imageClassName="p-2"/>
-            <span className="mt-2 block min-h-8 text-center text-[10px] font-bold leading-5 text-[#3d424a] group-hover:text-[#bd1749]">{c.name}</span>
+            <span className="mt-2 block min-h-8 text-center text-[10px] font-bold leading-5 text-[#3d424a] group-hover:text-[#078a8b]">{c.name}</span>
           </Link>;})}
         </HorizontalRail>
       </section>
@@ -84,7 +84,7 @@ export default async function ProductsPage({searchParams}:{searchParams:Promise<
 
       <section className="mt-6">
         <div className="mb-3 flex items-end justify-between"><div><h2 className="text-base font-black">کاتالوگ محصولات</h2><p className="mt-1 text-[10px] text-[#9298a0]">برای دیدن قیمت، وضعیت موجودی و جزئیات هر مدل وارد صفحه محصول شو.</p></div><span className="text-[10px] font-bold text-[#777]">{products.length.toLocaleString("fa-IR")} نتیجه</span></div>
-        {error?<p className="rounded-xl bg-red-50 p-5 text-sm text-red-700">دریافت کاتالوگ ناموفق بود.</p>:!products.length?<div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-10 text-center"><PackageSearch className="mx-auto text-neutral-300" size={38}/><h3 className="mt-4 font-bold">{hasFilters?"محصولی با این فیلترها پیدا نشد":"هنوز محصولی برای نمایش وجود ندارد"}</h3><Link href="/products" className="mt-4 inline-block text-xs font-bold text-[#bd1749]">پاک کردن فیلترها</Link></div>:<div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">{products.map(p=>{const rows=byProduct.get(p.id)??[];const best=bestPrice(p.id);const stock=rows.reduce((n,v)=>n+Number(v.stock_quantity||0),0);const fallback=getProductFallbackImage(p.slug);const src=imageFor(p.id)??fallback?.src;return <ProductCard key={p.id} product={p} src={src} fallbackSrc={fallback?.src} price={best?Number(best.price_toman):null} priceLabel={best?.price_source_url?"قیمت مرجع بازار":"قیمت فروش"} stock={stock} brandName={brandFor(p.brand_id)}/>;})}</div>}
+        {error?<p className="rounded-xl bg-red-50 p-5 text-sm text-red-700">دریافت کاتالوگ ناموفق بود.</p>:!products.length?<div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-10 text-center"><PackageSearch className="mx-auto text-neutral-300" size={38}/><h3 className="mt-4 font-bold">{hasFilters?"محصولی با این فیلترها پیدا نشد":"هنوز محصولی برای نمایش وجود ندارد"}</h3><Link href="/products" className="mt-4 inline-block text-xs font-bold text-[#078a8b]">پاک کردن فیلترها</Link></div>:<div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">{products.map(p=>{const rows=byProduct.get(p.id)??[];const best=bestPrice(p.id);const stock=rows.reduce((n,v)=>n+Number(v.stock_quantity||0),0);const fallback=getProductFallbackImage(p.slug);const src=imageFor(p.id)??fallback?.src;return <ProductCard key={p.id} product={p} src={src} fallbackSrc={fallback?.src} price={best?Number(best.price_toman):null} priceLabel={best?.price_source_url?"قیمت مرجع بازار":"قیمت فروش"} stock={stock} brandName={brandFor(p.brand_id)}/>;})}</div>}
       </section>
     </div>
     <MobileDock/>
