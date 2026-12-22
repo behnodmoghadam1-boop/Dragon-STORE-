@@ -59,8 +59,8 @@ export default async function ProductsPage({searchParams}:{searchParams:Promise<
       <section className="mt-5">
         <div className="mb-2 flex items-center justify-between"><h2 className="text-sm font-extrabold">دسته‌بندی‌ها</h2><span className="text-[10px] text-[#969ba3]">انتخاب سریع</span></div>
         <HorizontalRail label="دسته‌بندی‌ها">
-          {roots.map(c=>{const image=getCategoryFallbackImage(c.slug);return <Link key={c.id} href={"/category/"+c.slug} className="group w-[124px] shrink-0 snap-start overflow-hidden rounded-xl border border-[#e9e9e9] bg-white p-2.5 transition hover:-translate-y-0.5 hover:border-[#8de1da] sm:w-[150px]">
-            <CatalogImage src={image?.src} alt={image?.alt??c.name} className="aspect-[5/4] rounded-lg" imageClassName="p-2"/>
+          {roots.map(c=>{const image=getCategoryFallbackImage(c.slug);return <Link key={c.id} href={"/category/"+c.slug} className="group w-[158px] shrink-0 snap-start overflow-hidden rounded-2xl border border-[#e9e9e9] bg-white p-2.5 transition hover:-translate-y-0.5 hover:border-[#8de1da] sm:w-[184px]">
+            <CatalogImage src={image?.src} alt={image?.alt??c.name} className="aspect-[4/5] rounded-lg" imageClassName="p-2"/>
             <span className="mt-2 block min-h-8 text-center text-[10px] font-bold leading-5 text-[#3d424a] group-hover:text-[#078a8b]">{c.name}</span>
           </Link>;})}
         </HorizontalRail>

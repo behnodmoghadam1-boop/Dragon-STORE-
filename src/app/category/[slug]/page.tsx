@@ -94,8 +94,8 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
       {!!railCategories.length&&<section className="mt-6">
         <div className="mb-2 flex items-center justify-between"><div><p className="text-[9px] font-black tracking-[.15em] text-[#078a8b]">EXPLORE</p><h2 className="mt-1 text-sm font-extrabold">دسته‌های مرتبط</h2></div><Link href="/products" className="text-[10px] font-bold text-[#078a8b]">همه گروه‌ها</Link></div>
         <HorizontalRail label="دسته‌های مرتبط">
-          {railCategories.map(c=>{const image=getCategoryFallbackImage(c.slug);return <Link key={c.id} href={"/category/"+c.slug} className="group w-[126px] shrink-0 snap-start overflow-hidden rounded-xl border border-[#e9e9e9] bg-white p-2.5 transition hover:-translate-y-0.5 hover:border-[#8de1da] hover:shadow-md sm:w-[150px]">
-            <CatalogImage src={image?.src} alt={image?.alt??c.name} className="aspect-[5/4] rounded-lg" imageClassName="p-2"/>
+          {railCategories.map(c=>{const image=getCategoryFallbackImage(c.slug);return <Link key={c.id} href={"/category/"+c.slug} className="group w-[126px] shrink-0 snap-start overflow-hidden rounded-xl border border-[#e9e9e9] bg-white p-2.5 transition hover:-translate-y-0.5 hover:border-[#8de1da] hover:shadow-md sm:w-[184px]">
+            <CatalogImage src={image?.src} alt={image?.alt??c.name} className="aspect-[4/5] rounded-lg" imageClassName="p-2"/>
             <span className="mt-2 block min-h-8 text-center text-[10px] font-bold leading-5 text-[#3d424a] group-hover:text-[#078a8b]">{c.name}</span>
           </Link>;})}
         </HorizontalRail>

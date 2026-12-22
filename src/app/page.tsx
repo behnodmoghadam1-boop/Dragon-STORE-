@@ -1,6 +1,7 @@
 import CatalogImage from "@/components/catalog-image";
 import HorizontalRail from "@/components/horizontal-rail";
 import ProductCard from "@/components/product-card";
+import HeroCarousel from "@/components/hero-carousel";
 import MobileDock from "@/components/mobile-dock";
 import StoreHeader from "@/components/store-header";
 import Link from "next/link";
@@ -9,7 +10,6 @@ import { createClient } from "@/lib/supabase/server";
 import { getProductFallbackImage, getCategoryFallbackImage } from "@/lib/product-fallback-images";
 
 type Category = { id: string; name: string; slug: string; parent_id: string | null };
-type Brand = { id: string; name: string; slug: string };
 type Product = { id: string; name: string; slug: string; summary: string | null; category_id: string | null };
 type Variant = { product_id: string; price_toman: number | string; stock_quantity: number; price_source_url: string | null };
 type ProductImage = { product_id: string; storage_path: string; is_primary: boolean; sort_order: number };
@@ -33,17 +33,16 @@ const featuredOrder = [
 ];
 
 export default async function HomePage() {
-  let categories: Category[] = [], brands: Brand[] = [], products: Product[] = [];
+  let categories: Category[] = [], products: Product[] = [];
   let variants: Variant[] = [], images: ProductImage[] = [];
   let getImageUrl: ((path: string) => string) | null = null;
   try {
     const supabase = await createClient();
-    const [c, b, p] = await Promise.all([
+    const [c, p] = await Promise.all([
       supabase.from("categories").select("id,name,slug,parent_id").eq("is_active", true).order("sort_order").limit(100),
-      supabase.from("brands").select("id,name,slug").eq("is_active", true).in("slug", ["apple","samsung","xiaomi","asus","playstation"]),
       supabase.from("products").select("id,name,slug,summary,category_id").eq("status","active").order("created_at",{ascending:false}).limit(250),
     ]);
-    categories = c.data ?? []; brands = b.data ?? []; products = p.data ?? [];
+    categories = c.data ?? []; products = p.data ?? [];
     const rank = new Map(featuredOrder.map((slug, i) => [slug, i] as const));
     products.sort((a,b) => (rank.get(a.slug) ?? 100) - (rank.get(b.slug) ?? 100));
     products = products.slice(0, 12);
@@ -61,34 +60,42 @@ export default async function HomePage() {
   variants.forEach(v => variantMap.set(v.product_id, [...(variantMap.get(v.product_id) ?? []), v]));
   const imageMap = new Map<string, ProductImage>();
   images.forEach(im => { if (!imageMap.has(im.product_id)) imageMap.set(im.product_id, im); });
-  const brandMap = new Map(brands.map(b => [b.slug,b]));
   const categoryBySlug = new Map(categories.map(c => [c.slug,c]));
   const popularCategories = popularCategorySlugs.map(slug => categoryBySlug.get(slug)).filter((c): c is Category => Boolean(c));
-  const hero = getProductFallbackImage("apple-iphone-17-256");
+  const heroSlides = products.slice(0, 5).map((product, index) => {
+    const databaseImage = imageMap.get(product.id);
+    const databaseSrc = databaseImage && getImageUrl ? getImageUrl(databaseImage.storage_path) : null;
+    const fallback = getProductFallbackImage(product.slug);
+    return {
+      id: product.id,
+      eyebrow: index === 0 ? "پیشنهاد ویژه" : index === 1 ? "منتخب این هفته" : "انتخاب محبوب فروشگاه",
+      title: product.name,
+      description: product.summary || "مشخصات محصول را ببین، گزینه‌ها را مقایسه کن و انتخاب آگاهانه‌تری داشته باش.",
+      href: "/products/" + product.slug,
+      imageSrc: databaseSrc || fallback?.src || null,
+      imageAlt: product.name,
+    };
+  });
 
-  return <main dir="rtl" className="min-h-screen bg-[#f7f7f7] pb-24 text-[#202124] md:pb-0">
+  return <main dir="rtl" className="min-h-screen bg-[#f3f8f8] pb-24 text-[#172326] md:pb-0">
     <StoreHeader/>
     <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-7">
-      <section className="relative isolate min-h-[245px] overflow-hidden rounded-[18px] bg-gradient-to-l from-[#0b343a] via-[#087f82] to-[#06191f] text-white shadow-sm sm:min-h-[330px]">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_35%,rgba(255,255,255,.25),transparent_35%)]"/>
-        <div className="relative z-10 flex min-h-[245px] max-w-[58%] flex-col justify-center px-5 py-7 sm:min-h-[330px] sm:px-10 lg:px-14">
-          <span className="text-[9px] font-black tracking-[.22em] text-white/75 sm:text-[11px]">DRAGON STORE · پیشنهاد ویژه</span>
-          <h1 className="mt-3 text-[23px] font-black leading-[1.65] sm:text-4xl">جدیدترین‌های اپل<br/>اینجا منتظر تو هستند</h1>
-          <p className="mt-2 max-w-sm text-[10px] leading-6 text-white/85 sm:text-sm sm:leading-7">مدل‌های محبوب را ببین، مقایسه کن و انتخابت را با اطمینان انجام بده.</p>
-          <Link href={brandMap.get("apple") ? "/products?brand="+brandMap.get("apple")!.id : "/products"} className="mt-4 inline-flex w-fit items-center gap-2 rounded-md bg-[#252525] px-4 py-2.5 text-[10px] font-bold shadow-lg transition hover:bg-black sm:text-xs">مشاهده محصولات اپل <ArrowLeft size={14}/></Link>
-        </div>
-        {hero && <div className="absolute left-[-3%] top-1/2 h-[112%] w-[49%] -translate-y-1/2 sm:left-[2%] sm:w-[43%]"><CatalogImage src={hero.src} alt={hero.alt} priority className="h-full w-full bg-transparent" imageClassName="p-0 drop-shadow-[0_20px_28px_rgba(70,0,20,.3)]"/></div>}
-        <div className="absolute bottom-3 right-5 flex gap-1.5"><i className="h-1.5 w-6 rounded-full bg-white"/><i className="size-1.5 rounded-full bg-white/50"/><i className="size-1.5 rounded-full bg-white/50"/><i className="size-1.5 rounded-full bg-white/50"/></div>
-      </section>
+      <HeroCarousel slides={heroSlides}/>
 
       <section className="mt-6">
         <div className="mb-3 flex items-center justify-between"><div><p className="text-[9px] font-black tracking-[.18em] text-[#078a8b]">POPULAR CATEGORIES</p><h2 className="mt-1 text-base font-extrabold sm:text-lg">دسته‌بندی‌های محبوب</h2></div><Link href="/products" className="text-[10px] font-bold text-[#078a8b]">همه دسته‌ها</Link></div>
-        <HorizontalRail label="دسته‌بندی‌های محبوب" className="mt-1">
+        <HorizontalRail label="دسته‌بندی‌های محبوب" className="mt-1" autoPlay intervalMs={3400}>
           {popularCategories.map(c => {
             const visual = getCategoryFallbackImage(c.slug);
-            return <Link key={c.id} href={"/category/"+c.slug} className="group w-[124px] shrink-0 snap-start rounded-xl border border-[#ededed] bg-white p-2.5 shadow-[0_2px_8px_rgba(0,0,0,.025)] transition hover:-translate-y-0.5 hover:border-[#a9e5e0] hover:shadow-md sm:w-[150px]">
-              <CatalogImage src={visual?.src} alt={visual?.alt ?? c.name} className="aspect-[5/4] rounded-lg" imageClassName="p-2 transition duration-300 group-hover:scale-105"/>
-              <span className="mt-2 block min-h-8 text-center text-[10px] font-semibold leading-5 text-[#373c44] group-hover:text-[#078a8b]">{labels[c.slug] ?? c.name}</span>
+            return <Link key={c.id} href={"/category/"+c.slug} className="group w-[166px] shrink-0 snap-start rounded-[22px] border border-[#e1ebea] bg-white p-2.5 shadow-[0_5px_18px_-15px_rgba(14,65,66,.35)] transition duration-300 hover:-translate-y-1 hover:border-[#8bded8] hover:shadow-[0_16px_30px_-20px_rgba(7,138,139,.35)] sm:w-[194px] sm:p-3">
+              <div className="overflow-hidden rounded-[17px] border border-[#edf3f2] bg-gradient-to-br from-[#eef8f7] via-[#f8fbfb] to-[#e6f4f2]">
+                <CatalogImage src={visual?.src} alt={visual?.alt ?? c.name} className="aspect-[4/5] w-full" imageClassName="p-1 transition duration-500 group-hover:scale-110"/>
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-2 px-1 pb-1">
+                <span className="min-w-0 text-[11px] font-black leading-5 text-[#26383b] group-hover:text-[#078a8b] sm:text-xs">{labels[c.slug] ?? c.name}</span>
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e8f8f6] text-[#078a8b] transition group-hover:bg-[#12b8b2] group-hover:text-[#073437]"><ArrowLeft size={14}/></span>
+              </div>
+              <span className="block px-1 pb-1 text-[9px] text-[#8a9a9c]">مشاهده کالاهای این دسته</span>
             </Link>;
           })}
         </HorizontalRail>
@@ -98,7 +105,7 @@ export default async function HomePage() {
     <section className="mt-7 border-y border-[#ececec] bg-white py-6 sm:py-8">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-7">
         <div className="mb-4 flex items-end justify-between"><div><h2 className="text-lg font-extrabold sm:text-xl">پرفروش‌ترین‌ها</h2><p className="mt-1 text-[10px] text-[#888]">انتخاب‌هایی برای شروع یک خرید خوب</p></div><Link href="/products" className="text-[10px] font-bold text-[#078a8b]">مشاهده همه ←</Link></div>
-        {products.length ? <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
+        {products.length ? <HorizontalRail label="پرفروش‌ترین محصولات" autoPlay intervalMs={4300} className="mt-1">
           {products.map(product => {
             const rows = variantMap.get(product.id) ?? [];
             const variant = rows[0];
@@ -107,9 +114,11 @@ export default async function HomePage() {
             const fallback = getProductFallbackImage(product.slug);
             const src = dbSrc || fallback?.src || null;
             const stock = rows.reduce((total,row)=>total+Number(row.stock_quantity||0),0);
-            return <ProductCard key={product.id} product={product} src={src} fallbackSrc={fallback?.src} price={variant?Number(variant.price_toman):null} priceLabel={variant?.price_source_url?"قیمت مرجع بازار":"قیمت فروش"} stock={stock}/>;
+            return <div key={product.id} className="w-[174px] shrink-0 snap-start sm:w-[210px]">
+              <ProductCard product={product} src={src} fallbackSrc={fallback?.src} price={variant?Number(variant.price_toman):null} priceLabel={variant?.price_source_url?"قیمت مرجع بازار":"قیمت فروش"} stock={stock}/>
+            </div>;
           })}
-        </div> : <div className="rounded-xl bg-[#f8f8f8] p-8 text-center text-sm text-[#888]">در حال حاضر محصولی برای نمایش وجود ندارد.</div>}
+        </HorizontalRail> : <div className="rounded-xl bg-[#f8f8f8] p-8 text-center text-sm text-[#888]">در حال حاضر محصولی برای نمایش وجود ندارد.</div>}
       </div>
     </section>
 
