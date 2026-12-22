@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Search, ShoppingBag, UserRound, Headset, Menu } from "lucide-react";
+import DragonMark from "@/components/dragon-mark";
 import { createClient } from "@/lib/supabase/server";
 
 const labels: Record<string,string> = {
@@ -28,8 +29,10 @@ export default async function StoreHeader() {
       </div>
       <div className="bg-[#10191d] text-white">
         <div className="mx-auto flex max-w-[1440px] items-center gap-2.5 px-3 py-3 sm:gap-4 sm:px-7">
-          <Link href="/" className="flex shrink-0 items-center gap-2 leading-none">
-            <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-[#17c9c1] to-[#087f82] text-white sm:size-10"><span className="text-xl font-black">D</span></span>
+          <Link href="/" aria-label="DRAGON STORE، صفحه اصلی" className="flex shrink-0 items-center gap-2 leading-none">
+            <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-[#17c9c1] to-[#087f82] text-white sm:size-10">
+              <DragonMark className="h-6 w-6 sm:h-[27px] sm:w-[27px]" />
+            </span>
             <span><b className="block text-[13px] font-black tracking-[.12em] sm:text-[15px]">DRAGON</b><small className="mt-1 block text-[8px] font-bold tracking-[.34em] text-[#73e4dd] sm:text-[9px]">STORE</small></span>
           </Link>
           <form action="/products" method="get" className="flex h-10 min-w-0 flex-1 items-center overflow-hidden rounded-xl bg-white text-[#262626] sm:mx-3 sm:max-w-3xl">
