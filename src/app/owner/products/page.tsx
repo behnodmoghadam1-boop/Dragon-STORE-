@@ -117,7 +117,7 @@ export default async function OwnerProductsPage({
           {products.map((product) => {
             const specReady = specsReady(product);
             const videoReady = videosReady(product);
-            const imageReady = imagesReady(product);
+            const imageReady = imageReady(product);
             const stockReadyForSale = stockReady(product);
             return <Link key={product.id} href={`/owner/products/${product.id}`} className="block p-4 transition hover:bg-neutral-50">
               <div className="flex flex-wrap items-center justify-between gap-3">
