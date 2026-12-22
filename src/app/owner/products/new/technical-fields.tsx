@@ -21,6 +21,6 @@ export default function ProductTaxonomyFields({categories,brands}:{categories:Ca
    </label>
   </div>
   {selected&&<p className="text-xs text-neutral-500">دسته انتخاب‌شده: {selected.name}{fields.length?" — فیلدهای متناسب با این دسته نمایش داده شدند.":" — برای این دسته فعلاً فیلد تخصصی از پیش‌تعریف‌شده نداریم."}</p>}
-  {!!fields.length&&<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{fields.map(field=><label key={field.key} className="grid gap-1 text-xs font-medium text-neutral-600">{field.label}<input name={"attribute_"+field.key} maxLength={300} placeholder={field.placeholder??field.label} className="rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900"/></label>)}</div>}
+  {!!fields.length&&<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{fields.map(field=><label key={field.key} className="grid gap-1 text-xs font-medium text-neutral-600">{field.label}{field.required&&<span className="text-red-600"> *</span>}<input name={"attribute_"+field.key} required={field.required??false} maxLength={300} placeholder={field.placeholder??field.label} className="rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900"/></label>)}</div>}
  </section>;
 }
