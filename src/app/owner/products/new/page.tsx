@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import ProductTaxonomyFields from "./technical-fields";
 
 export const metadata={title:"ثبت محصول جدید | DRAGO STORE"};
-const errors:Record<string,string>={invalid:"اطلاعات واردشده معتبر نیست؛ فیلدها، قیمت و موجودی را بررسی کن.",connection:"اتصال به پایگاه داده برقرار نشد.",forbidden:"حساب شما مجوز ثبت محصول ندارد.",duplicate:"این شناسه کالا یا آدرس محصول قبلاً ثبت شده است.",save:"ثبت محصول انجام نشد. اطلاعات و اتصال را بررسی کن."};
+const errors:Record<string,string>={invalid:"اطلاعات واردشده معتبر نیست؛ فیلدها، قیمت و موجودی را بررسی کن.",specsRequired:"مشخصات فنی ضروری این دسته کامل نشده است؛ فیلدهای ستاره‌دار را تکمیل کن.",connection:"اتصال به پایگاه داده برقرار نشد.",forbidden:"حساب شما مجوز ثبت محصول ندارد.",duplicate:"این شناسه کالا یا آدرس محصول قبلاً ثبت شده است.",save:"ثبت محصول انجام نشد. اطلاعات و اتصال را بررسی کن."};
 export default async function NewProductPage({searchParams}:{searchParams:Promise<{error?:string}>}) {
  const params=await searchParams;const error=params.error?errors[params.error]:null;
  let categories:{id:string;name:string;slug:string;parent_id:string|null}[]=[];

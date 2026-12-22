@@ -44,19 +44,38 @@ export async function saveSpecifications(formData: FormData) {
   redirect("/owner/products/"+productId+"?specSaved=1");
 }
 
+function isEmbeddableVideoUrl(rawUrl: string) {
+  if (!rawUrl || rawUrl.length > 1000) return false;
+  try {
+    const url = new URL(rawUrl);
+    if (url.protocol !== "https:" || url.username || url.password) return false;
+    const host = url.hostname.toLowerCase();
+    if (host === "youtu.be" || ["youtube.com", "www.youtube.com", "m.youtube.com", "www.youtube-nocookie.com"].includes(host)) {
+      let id = "";
+      if (host === "youtu.be") id = url.pathname.split("/").filter(Boolean)[0] ?? "";
+      else if (url.pathname === "/watch") id = url.searchParams.get("v") ?? "";
+      else id = url.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})\/?$/)?.[1] ?? "";
+      return /^[A-Za-z0-9_-]{11}$/.test(id);
+    }
+    if (["vimeo.com", "www.vimeo.com", "player.vimeo.com"].includes(host)) {
+      const id = url.pathname.match(/^(?:\/video)?\/(\d+)\/?$/)?.[1] ?? "";
+      return /^\d+$/.test(id);
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export async function addProductVideoUrl(formData: FormData) {
   const productId = String(formData.get("productId") ?? "");
-  const title = String(formData.get("title") ?? "").trim().slice(0, 180);
+  const title = String(formData.get("title") ?? "").trim();
   const rawUrl = String(formData.get("videoUrl") ?? "").trim();
-  if (!/^[0-9a-f-]{36}$/i.test(productId) || !title || title.length > 180) redirect("/owner/products?videoError=invalid");
-  let url: URL;
-  try { url = new URL(rawUrl); } catch { redirect(`/owner/products/${productId}?videoError=invalid`); }
-  const host = url.hostname.toLowerCase();
-  if (url.protocol !== "https:" || !["youtube.com", "www.youtube.com", "youtu.be", "www.youtube-nocookie.com", "vimeo.com", "www.vimeo.com", "player.vimeo.com"].includes(host)) {
+  if (!/^[0-9a-f-]{36}$/i.test(productId) || !title || title.length > 180 || !isEmbeddableVideoUrl(rawUrl)) {
     redirect(`/owner/products/${productId}?videoError=invalid`);
   }
   const supabase = await authorized(productId);
-  const { error } = await supabase.from("product_videos").insert({ product_id: productId, title, video_url: url.toString() });
+  const { error } = await supabase.from("product_videos").insert({ product_id: productId, title, video_url: rawUrl });
   if (error) redirect(`/owner/products/${productId}?videoError=save`);
   redirect(`/owner/products/${productId}?videoSaved=1`);
 }

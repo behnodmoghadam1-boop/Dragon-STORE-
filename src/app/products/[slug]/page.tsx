@@ -46,25 +46,44 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  const {data}=await supabase.from("products").select("name,summary").eq("slug",slug).eq("status","active").maybeSingle();
  return {title:data?data.name+" | DRAGON STORE":"محصول",description:data?.summary??undefined};
 }
-function embed(url:string){
- try{const u=new URL(url);if(u.protocol!=="https:")return null;
-  if(u.hostname==="youtu.be")return "https://www.youtube-nocookie.com/embed/"+u.pathname.slice(1);
-  if(["youtube.com","www.youtube.com","www.youtube-nocookie.com"].includes(u.hostname)){const id=u.searchParams.get("v")||u.pathname.split("/").filter(Boolean).at(-1);return id?"https://www.youtube-nocookie.com/embed/"+id:null;}
-  if(["vimeo.com","www.vimeo.com"].includes(u.hostname)){const id=u.pathname.split("/").filter(Boolean).at(-1);return id&&/^\d+$/.test(id)?"https://player.vimeo.com/video/"+id:null;}
-  if(u.hostname==="player.vimeo.com"&&u.pathname.startsWith("/video/"))return url;
- }catch{} return null;
+function embed(raw:string){
+ try{
+  const url=new URL(raw);
+  if(url.protocol!=="https:"||url.username||url.password)return null;
+  const host=url.hostname.toLowerCase();
+  const youtubeHosts=["youtube.com","www.youtube.com","m.youtube.com","www.youtube-nocookie.com"];
+  if(host==="youtu.be"||youtubeHosts.includes(host)){
+   let id="";
+   if(host==="youtu.be") id=url.pathname.split("/").filter(Boolean)[0]??"";
+   else if(url.pathname==="/watch") id=url.searchParams.get("v")??"";
+   else id=url.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})\/?$/)?.[1]??"";
+   return /^[A-Za-z0-9_-]{11}$/.test(id)?"https://www.youtube-nocookie.com/embed/"+id+"?start=0&end=60&rel=0":null;
+  }
+  if(["vimeo.com","www.vimeo.com","player.vimeo.com"].includes(host)){
+   const id=url.pathname.match(/^(?:\/video)?\/(\d+)\/?$/)?.[1]??"";
+   return /^\d+$/.test(id)?"https://player.vimeo.com/video/"+id:null;
+  }
+ }catch{}
+ return null;
 }
 export default async function ProductPublicPage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;const supabase=await createClient();
  const {data:p}=await supabase.from("products").select("id,name,slug,summary,description,specifications,category_id,brand_id").eq("slug",slug).eq("status","active").maybeSingle();
  if(!p)notFound();
- const [{data:variants},{data:images},{data:videos},{data:category},{data:attributes},{data:relatedRaw}]=await Promise.all([
+ const sameCategoryQuery=p.category_id
+  ?supabase.from("products").select("id,name,slug,summary,brand_id,category_id").eq("category_id",p.category_id).eq("status","active").neq("id",p.id).limit(20)
+  :Promise.resolve({data:[]});
+ const sameBrandQuery=p.brand_id
+  ?supabase.from("products").select("id,name,slug,summary,brand_id,category_id").eq("brand_id",p.brand_id).eq("status","active").neq("id",p.id).limit(20)
+  :Promise.resolve({data:[]});
+ const [{data:variants},{data:images},{data:videos},{data:category},{data:attributes},{data:sameCategoryRaw},{data:sameBrandRaw}]=await Promise.all([
   supabase.from("product_variants").select("id,title,sku,attributes,price_toman,stock_quantity,price_source_url,price_checked_at").eq("product_id",p.id).eq("is_active",true).order("price_toman"),
   supabase.from("product_images").select("id,storage_path,alt_text,is_primary,sort_order").eq("product_id",p.id).order("is_primary",{ascending:false}).order("sort_order"),
   supabase.from("product_videos").select("id,title,storage_path,video_url").eq("product_id",p.id).order("created_at"),
   p.category_id?supabase.from("categories").select("name,slug").eq("id",p.category_id).maybeSingle():Promise.resolve({data:null}),
   supabase.from("product_attributes").select("attribute_group,attribute_label,attribute_value").eq("product_id",p.id).order("attribute_group"),
-  p.category_id?supabase.from("products").select("id,name,slug,summary,brand_id,category_id").eq("category_id",p.category_id).eq("status","active").neq("id",p.id).limit(12):Promise.resolve({data:[]})
+  sameCategoryQuery,
+  sameBrandQuery
  ]);
  const variantLabels:Record<string,string>={
   model:"مدل دقیق",color:"رنگ",ram_gb:"رم",storage_gb:"حافظه داخلی",capacity_mah:"ظرفیت باتری",
@@ -88,7 +107,8 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
  const rawSpecs=[...specRows(p.specifications),...attributeSpecs,...variantSpecs];
  const specs=rawSpecs.filter((row,index)=>rawSpecs.findIndex(other=>other.group===row.group&&other.label===row.label&&other.value===row.value)===index);
  const grouped=specs.reduce<Record<string,SpecRow[]>>((acc,s)=>{(acc[s.group]??=[]).push(s);return acc;},{});
- const related=(relatedRaw??[]).sort((a,b)=>Number(b.brand_id===p.brand_id)-Number(a.brand_id===p.brand_id)).slice(0,8);
+ // Prefer products from the same brand across categories, then fill with same-category alternatives.
+ const related=Array.from(new Map([...(sameBrandRaw??[]),...(sameCategoryRaw??[])].map(item=>[item.id,item] as const)).values()).slice(0,8);
  const relatedIds=related.map(item=>item.id);
  const [{data:relatedVariants},{data:relatedImages}]=relatedIds.length?await Promise.all([
   supabase.from("product_variants").select("product_id,price_toman,stock_quantity,price_source_url,is_active").in("product_id",relatedIds).eq("is_active",true),
@@ -121,8 +141,8 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
     </div>
    </div>
    <section className="mt-12"><h2 className="text-xl font-black">مشخصات فنی</h2>{!!Object.keys(grouped).length?<div className="mt-5 grid gap-4 md:grid-cols-2">{Object.entries(grouped).map(([group,rows])=><div key={group} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><h3 className="bg-neutral-50 px-5 py-3 font-bold">{group}</h3>{rows.map((s,i)=><div key={i} className="grid grid-cols-2 gap-3 border-t border-neutral-100 px-5 py-3 text-sm"><span className="text-neutral-500">{s.label}</span><span className="font-medium">{String(s.value)}</span></div>)}</div>)}</div>:<p className="mt-4 rounded-2xl border border-dashed border-neutral-300 bg-white p-5 text-sm leading-7 text-neutral-500">جزئیات فنی این مدل هنوز از سوی فروشگاه تأیید و ثبت نشده است.</p>}</section>
-   <section className="mt-12"><h2 className="text-xl font-black">ویدیوی معرفی و بررسی</h2>{!!videos?.length&&<div className="mt-5 grid gap-5 md:grid-cols-2">{videos.map(v=>{const src=v.storage_path?supabase.storage.from("product-videos").getPublicUrl(v.storage_path).data.publicUrl:embed(v.video_url??"");return <article key={v.id} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><div className="aspect-video bg-neutral-950">{v.storage_path?<video src={src ?? undefined} controls preload="metadata" className="h-full w-full"/>:src?<iframe src={src} title={v.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="h-full w-full"/>:<p className="p-4 text-sm text-white">ویدیو قابل نمایش نیست.</p>}</div><h3 className="p-4 font-bold">{v.title}</h3></article>})}</div>}
-   {!videos?.length&&<div className="mt-4 rounded-2xl border border-dashed border-neutral-300 bg-white p-5"><p className="text-sm font-bold">ویدیوی تأییدشده‌ای برای این مدل ثبت نشده است.</p><p className="mt-2 text-xs leading-6 text-neutral-500">برای جلوگیری از نمایش ویدیوی اشتباه، فقط ویدیویی که دقیقاً مربوط به همین مدل باشد در این قسمت قرار می‌گیرد.</p><a href={"https://www.youtube.com/results?search_query="+encodeURIComponent(p.name+" review test")} target="_blank" rel="noreferrer" className="mt-3 inline-flex rounded-lg bg-[#079b9a] px-4 py-2.5 text-xs font-bold text-white">جست‌وجوی ویدیوی معرفی این مدل</a></div>}
+   <section className="mt-12"><h2 className="text-xl font-black">ویدیوی معرفی و بررسی</h2>{!!videos?.length&&<div className="mt-5 grid gap-5 md:grid-cols-2">{videos.map(v=>{const src=v.storage_path?supabase.storage.from("product-videos").getPublicUrl(v.storage_path).data.publicUrl:embed(v.video_url??"");return <article key={v.id} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><div className="aspect-video bg-neutral-950">{v.storage_path?<video src={src ?? undefined} controls preload="metadata" className="h-full w-full"/>:src?<iframe src={src} title={v.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="h-full w-full"/>:<p className="p-4 text-sm text-white">ویدیو قابل نمایش نیست.</p>}</div><h3 className="px-4 pt-4 pb-1 font-bold">{v.title}</h3>{v.video_url&&<p className="px-4 pb-4 text-[11px] leading-5 text-amber-700">از این ویدیوی مرجع، حداکثر ۶۰ ثانیهٔ اول در فروشگاه پخش می‌شود.</p>}</article>})}</div>}
+   {!videos?.length&&<div className="mt-4 rounded-2xl border border-dashed border-neutral-300 bg-white p-5"><p className="text-sm font-bold">ویدیوی اختصاصی و تأییدشده‌ای برای این مدل هنوز ثبت نشده است.</p><p className="mt-2 text-xs leading-6 text-neutral-500">این لینک فقط برای پیدا کردن منابع عمومی است و به معنی انتشار یا تأیید ویدیوی یک‌دقیقه‌ای در فروشگاه نیست. ویدیوی این بخش باید دقیقاً مربوط به همین مدل و حداکثر ۶۰ ثانیه باشد.</p><a href={"https://www.youtube.com/results?search_query="+encodeURIComponent(p.name+" review test")} target="_blank" rel="noreferrer" className="mt-3 inline-flex rounded-lg bg-[#079b9a] px-4 py-2.5 text-xs font-bold text-white">جست‌وجوی ویدیوی معرفی این مدل</a></div>}
    </section>
    {!!relatedCards.length&&<section className="mt-12">
     <div className="mb-3 flex items-end justify-between"><div><p className="text-[9px] font-black tracking-[.18em] text-[#078a8b]">YOU MAY ALSO LIKE</p><h2 className="mt-1 text-xl font-black">محصولات مشابه</h2><p className="mt-1 text-xs text-neutral-500">مدل‌های هم‌گروه و گزینه‌های نزدیک به این کالا</p></div>{category?.slug&&<Link href={"/category/"+category.slug} className="text-xs font-bold text-[#078a8b]">مشاهده همه</Link>}</div>
