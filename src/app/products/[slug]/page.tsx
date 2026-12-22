@@ -46,25 +46,44 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  const {data}=await supabase.from("products").select("name,summary").eq("slug",slug).eq("status","active").maybeSingle();
  return {title:data?data.name+" | DRAGON STORE":"محصول",description:data?.summary??undefined};
 }
-function embed(url:string){
- try{const u=new URL(url);if(u.protocol!=="https:")return null;
-  if(u.hostname==="youtu.be")return "https://www.youtube-nocookie.com/embed/"+u.pathname.slice(1);
-  if(["youtube.com","www.youtube.com","www.youtube-nocookie.com"].includes(u.hostname)){const id=u.searchParams.get("v")||u.pathname.split("/").filter(Boolean).at(-1);return id?"https://www.youtube-nocookie.com/embed/"+id:null;}
-  if(["vimeo.com","www.vimeo.com"].includes(u.hostname)){const id=u.pathname.split("/").filter(Boolean).at(-1);return id&&/^\d+$/.test(id)?"https://player.vimeo.com/video/"+id:null;}
-  if(u.hostname==="player.vimeo.com"&&u.pathname.startsWith("/video/"))return url;
- }catch{} return null;
+function embed(raw:string){
+ try{
+  const url=new URL(raw);
+  if(url.protocol!=="https:"||url.username||url.password)return null;
+  const host=url.hostname.toLowerCase();
+  const youtubeHosts=["youtube.com","www.youtube.com","m.youtube.com","www.youtube-nocookie.com"];
+  if(host==="youtu.be"||youtubeHosts.includes(host)){
+   let id="";
+   if(host==="youtu.be") id=url.pathname.split("/").filter(Boolean)[0]??"";
+   else if(url.pathname==="/watch") id=url.searchParams.get("v")??"";
+   else id=url.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})\/?$/)?.[1]??"";
+   return /^[A-Za-z0-9_-]{11}$/.test(id)?"https://www.youtube-nocookie.com/embed/"+id:null;
+  }
+  if(["vimeo.com","www.vimeo.com","player.vimeo.com"].includes(host)){
+   const id=url.pathname.match(/^(?:\/video)?\/(\d+)\/?$/)?.[1]??"";
+   return /^\d+$/.test(id)?"https://player.vimeo.com/video/"+id:null;
+  }
+ }catch{}
+ return null;
 }
 export default async function ProductPublicPage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;const supabase=await createClient();
  const {data:p}=await supabase.from("products").select("id,name,slug,summary,description,specifications,category_id,brand_id").eq("slug",slug).eq("status","active").maybeSingle();
  if(!p)notFound();
- const [{data:variants},{data:images},{data:videos},{data:category},{data:attributes},{data:relatedRaw}]=await Promise.all([
+ const sameCategoryQuery=p.category_id
+  ?supabase.from("products").select("id,name,slug,summary,brand_id,category_id").eq("category_id",p.category_id).eq("status","active").neq("id",p.id).limit(20)
+  :Promise.resolve({data:[]});
+ const sameBrandQuery=p.brand_id
+  ?supabase.from("products").select("id,name,slug,summary,brand_id,category_id").eq("brand_id",p.brand_id).eq("status","active").neq("id",p.id).limit(20)
+  :Promise.resolve({data:[]});
+ const [{data:variants},{data:images},{data:videos},{data:category},{data:attributes},{data:sameCategoryRaw},{data:sameBrandRaw}]=await Promise.all([
   supabase.from("product_variants").select("id,title,sku,attributes,price_toman,stock_quantity,price_source_url,price_checked_at").eq("product_id",p.id).eq("is_active",true).order("price_toman"),
   supabase.from("product_images").select("id,storage_path,alt_text,is_primary,sort_order").eq("product_id",p.id).order("is_primary",{ascending:false}).order("sort_order"),
   supabase.from("product_videos").select("id,title,storage_path,video_url").eq("product_id",p.id).order("created_at"),
   p.category_id?supabase.from("categories").select("name,slug").eq("id",p.category_id).maybeSingle():Promise.resolve({data:null}),
   supabase.from("product_attributes").select("attribute_group,attribute_label,attribute_value").eq("product_id",p.id).order("attribute_group"),
-  p.category_id?supabase.from("products").select("id,name,slug,summary,brand_id,category_id").eq("category_id",p.category_id).eq("status","active").neq("id",p.id).limit(12):Promise.resolve({data:[]})
+  sameCategoryQuery,
+  sameBrandQuery
  ]);
  const variantLabels:Record<string,string>={
   model:"مدل دقیق",color:"رنگ",ram_gb:"رم",storage_gb:"حافظه داخلی",capacity_mah:"ظرفیت باتری",
@@ -88,7 +107,8 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
  const rawSpecs=[...specRows(p.specifications),...attributeSpecs,...variantSpecs];
  const specs=rawSpecs.filter((row,index)=>rawSpecs.findIndex(other=>other.group===row.group&&other.label===row.label&&other.value===row.value)===index);
  const grouped=specs.reduce<Record<string,SpecRow[]>>((acc,s)=>{(acc[s.group]??=[]).push(s);return acc;},{});
- const related=(relatedRaw??[]).sort((a,b)=>Number(b.brand_id===p.brand_id)-Number(a.brand_id===p.brand_id)).slice(0,8);
+ // Prefer products from the same brand across categories, then fill with same-category alternatives.
+ const related=Array.from(new Map([...(sameBrandRaw??[]),...(sameCategoryRaw??[])].map(item=>[item.id,item])).values()).slice(0,8);
  const relatedIds=related.map(item=>item.id);
  const [{data:relatedVariants},{data:relatedImages}]=relatedIds.length?await Promise.all([
   supabase.from("product_variants").select("product_id,price_toman,stock_quantity,price_source_url,is_active").in("product_id",relatedIds).eq("is_active",true),
