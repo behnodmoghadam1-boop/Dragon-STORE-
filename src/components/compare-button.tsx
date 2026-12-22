@@ -1,21 +1,74 @@
 "use client";
+
 import Link from "next/link";
-import {useEffect,useState} from "react";
-import {useRouter} from "next/navigation";
-import {ArrowLeft,Scale} from "lucide-react";
-const STORAGE_KEY="dragon-store-compare";
-export default function CompareButton({slug}:{slug:string}){
- const [selected,setSelected]=useState(false);
- const [message,setMessage]=useState("");
- const router=useRouter();
- useEffect(()=>{try{const saved=JSON.parse(window.localStorage.getItem(STORAGE_KEY)??"[]");setSelected(Array.isArray(saved)&&saved.includes(slug));}catch{setSelected(false);}},[slug]);
- function toggle(){
-  let current:string[]=[];
-  try{const saved=JSON.parse(window.localStorage.getItem(STORAGE_KEY)??"[]");if(Array.isArray(saved))current=saved.filter((x):x is string=>typeof x==="string");}catch{current=[];}
-  const next=current.includes(slug)?current.filter(x=>x!==slug):current.length<4?[...current,slug]:current;
-  if(current.length>=4&&!current.includes(slug)){setMessage("حداکثر ۴ محصول را می‌توان مقایسه کرد.");return;}
-  window.localStorage.setItem(STORAGE_KEY,JSON.stringify(next));setSelected(next.includes(slug));setMessage("");
-  router.push(next.length?"/compare?ids="+encodeURIComponent(next.join(",")):"/compare");
- }
- return <div className="flex items-center justify-between gap-2"><button type="button" onClick={toggle} className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-3 py-2 text-xs font-medium text-neutral-700 hover:border-[#9ce5df] hover:text-[#078a8b]"><Scale size={14}/>{selected?"حذف از مقایسه":"افزودن به مقایسه"}</button>{selected&&<Link href="/compare" className="inline-flex items-center gap-1 text-xs font-bold text-[#078a8b]">مقایسه‌ها <ArrowLeft size={13}/></Link>}{message&&<span role="status" className="text-[11px] text-[#078a8b]">{message}</span>}</div>;
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Scale } from "lucide-react";
+
+const STORAGE_KEY = "dragon-store-compare";
+
+export default function CompareButton({
+  slug,
+  appearance = "default",
+}: {
+  slug: string;
+  appearance?: "default" | "hero";
+}) {
+  const [selected, setSelected] = useState(false);
+  const [message, setMessage] = useState("");
+  const router = useRouter();
+  const isHero = appearance === "hero";
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]");
+      setSelected(Array.isArray(saved) && saved.includes(slug));
+    } catch {
+      setSelected(false);
+    }
+  }, [slug]);
+
+  function toggle() {
+    let current: string[] = [];
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]");
+      if (Array.isArray(saved)) current = saved.filter((value): value is string => typeof value === "string");
+    } catch {
+      current = [];
+    }
+    const next = current.includes(slug)
+      ? current.filter((value) => value !== slug)
+      : current.length < 4
+        ? [...current, slug]
+        : current;
+
+    if (current.length >= 4 && !current.includes(slug)) {
+      setMessage("حداکثر ۴ محصول را می‌توان مقایسه کرد.");
+      return;
+    }
+
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    setSelected(next.includes(slug));
+    setMessage("");
+    router.push(next.length ? "/compare?ids=" + encodeURIComponent(next.join(",")) : "/compare");
+  }
+
+  const buttonClass = isHero
+    ? "inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/60 bg-white px-4 py-2.5 text-xs font-black text-[#12383c] shadow-md transition hover:-translate-y-0.5 hover:bg-[#e9fbf9] " + (selected ? "ring-2 ring-[#6df1e7] ring-offset-2 ring-offset-[#10282c]" : "")
+    : "inline-flex min-h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:border-[#9ce5df] hover:bg-[#effbfa] hover:text-[#078a8b]";
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" onClick={toggle} aria-pressed={selected} className={buttonClass}>
+        <Scale size={15}/>
+        {selected ? "حذف از مقایسه" : "افزودن به مقایسه"}
+      </button>
+      {selected && (
+        <Link href="/compare" className={"inline-flex items-center gap-1 text-xs font-bold " + (isHero ? "text-[#b8fff8]" : "text-[#078a8b]")}>
+          مقایسه‌ها <ArrowLeft size={13}/>
+        </Link>
+      )}
+      {message && <span role="status" className={"basis-full text-[11px] " + (isHero ? "text-[#b8fff8]" : "text-[#078a8b]")}>{message}</span>}
+    </div>
+  );
 }
