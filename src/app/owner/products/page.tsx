@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, PackagePlus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { getProductFallbackImage } from "@/lib/product-fallback-images";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "مدیریت محصولات" };
@@ -90,7 +91,7 @@ export default async function OwnerProductsPage({
 
   const specsReady = (product: ProductRow) => hasSpecifications(product.specifications) || (attributeCounts.get(product.id) ?? 0) > 0;
   const videosReady = (product: ProductRow) => (videoCounts.get(product.id) ?? 0) > 0;
-  const imagesReady = (product: ProductRow) => (imageCounts.get(product.id) ?? 0) > 0;
+  const imagesReady = (product: ProductRow) => (imageCounts.get(product.id) ?? 0) > 0 || Boolean(getProductFallbackImage(product.slug));
   const stockReady = (product: ProductRow) => activeStock.has(product.id);
   const missingSpecs = products.filter((product) => !specsReady(product)).length;
   const missingVideos = products.filter((product) => !videosReady(product)).length;
@@ -112,7 +113,7 @@ export default async function OwnerProductsPage({
         <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">کل کالاها</p><b className="mt-2 block text-2xl tabular-nums">{products.length.toLocaleString("fa-IR")}</b></div>
         <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">بدون مشخصات</p><b className="mt-2 block text-2xl tabular-nums">{missingSpecs.toLocaleString("fa-IR")}</b></div>
         <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">فاقد رکورد ویدیو</p><b className="mt-2 block text-2xl tabular-nums">{missingVideos.toLocaleString("fa-IR")}</b></div>
-        <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">بدون تصویر ثبت‌شده</p><b className="mt-2 block text-2xl tabular-nums">{missingImages.toLocaleString("fa-IR")}</b></div>
+        <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">نیازمند بررسی تصویر</p><b className="mt-2 block text-2xl tabular-nums">{missingImages.toLocaleString("fa-IR")}</b></div>
         <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">بدون موجودی فروش</p><b className="mt-2 block text-2xl tabular-nums">{missingStock.toLocaleString("fa-IR")}</b></div>
       </section>}
 
@@ -132,7 +133,7 @@ export default async function OwnerProductsPage({
               </div>
               <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-semibold">
                 <span className={`rounded-full border px-2.5 py-1 ${statusClass(specReady)}`}>{specReady ? "مشخصات ثبت شده" : "نیازمند مشخصات"}</span>
-                <span className={`rounded-full border px-2.5 py-1 ${statusClass(imageReady)}`}>{imageReady ? `تصویر: ${imageCounts.get(product.id) ?? 0}` : "نیازمند تصویر"}</span>
+                <span className={`rounded-full border px-2.5 py-1 ${statusClass(imageReady)}`}>{(imageCounts.get(product.id) ?? 0) > 0 ? `فایل تصویر: ${imageCounts.get(product.id)}` : imageReady ? "تصویر جایگزین نمایش داده می‌شود" : "نیازمند بازبینی تصویر"}</span>
                 <span className={`rounded-full border px-2.5 py-1 ${statusClass(videoReady)}`}>{uploadedVideoProducts.has(product.id) ? `فایل ویدیو ثبت شده · ${videoCounts.get(product.id) ?? 0} (بازبینی مدت لازم)` : externalVideoProducts.has(product.id) ? "لینک بیرونی · مدت تأییدنشده" : videoReady ? `ویدیو: ${videoCounts.get(product.id) ?? 0} · بررسی لازم` : "نیازمند ویدیوی معرفی"}</span>
                 <span className={`rounded-full border px-2.5 py-1 ${statusClass(stockReadyForSale)}`}>{stockReadyForSale ? "موجودی قابل فروش" : "بدون موجودی قابل فروش"}</span>
               </div>
