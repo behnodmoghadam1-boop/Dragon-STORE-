@@ -1,6 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Search, ShoppingBag, UserRound, Headset, Menu } from "lucide-react";
-import DragonMark from "@/components/dragon-mark";
 import { createClient } from "@/lib/supabase/server";
 
 const labels: Record<string,string> = {
@@ -30,8 +30,8 @@ export default async function StoreHeader() {
       <div className="bg-[#10191d] text-white">
         <div className="mx-auto flex max-w-[1440px] items-center gap-2.5 px-3 py-3 sm:gap-4 sm:px-7">
           <Link href="/" aria-label="DRAGON STORE، صفحه اصلی" className="flex shrink-0 items-center gap-2 leading-none">
-            <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-[#17c9c1] to-[#087f82] text-white sm:size-10">
-              <DragonMark className="h-6 w-6 sm:h-[27px] sm:w-[27px]" />
+            <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#17c9c1]/35 bg-[#071114] shadow-[0_0_14px_rgba(23,201,193,.18)] sm:size-11">
+              <Image src="/dragon-emblem.webp" alt="" width={44} height={44} priority className="h-full w-full object-contain p-0.5" />
             </span>
             <span><b className="block text-[13px] font-black tracking-[.12em] sm:text-[15px]">DRAGON</b><small className="mt-1 block text-[8px] font-bold tracking-[.34em] text-[#73e4dd] sm:text-[9px]">STORE</small></span>
           </Link>
