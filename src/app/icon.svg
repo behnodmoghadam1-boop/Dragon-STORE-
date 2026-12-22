@@ -1,10 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="15" fill="#10191d"/>
-  <g fill="#f7ffff">
-    <path d="M9.2 52.8C14.4 47.2 17 41 17 34.2c0-11 8.8-20.2 20-21.2 5.2-.4 9.8 1.1 13.4 4.1l7.6-2.2-3.8 8.2 5.8 5.2-11.8 4c-1.4 10.4-9.6 17.2-20.4 16-3.4-.4-6.4-1.6-9-3.4-2.2 3.2-5.2 6-9.6 7.9Z"/>
-    <path d="M26.4 16.2 22.2 5.2 34 12.2M38.4 12.6 47.8 5.6 47 16.4" fill="none" stroke="#f7ffff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="dragon-bg" x1="5" y1="4" x2="59" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#14282E"/>
+      <stop offset="1" stop-color="#071014"/>
+    </linearGradient>
+    <linearGradient id="dragon-fg" x1="7" y1="7" x2="55" y2="54" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8CFFF4"/>
+      <stop offset=".46" stop-color="#20D2C7"/>
+      <stop offset="1" stop-color="#F5FFFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#dragon-bg)"/>
+  <g fill="url(#dragon-fg)">
+    <path d="M9.5 34C8.6 28.8 11.8 24.2 17.2 21.8C17.7 15.8 22.2 11.6 28 11.3C32.4 11 36.3 12.8 38.5 16.5C43.9 16.8 48.1 20.4 49.4 25.5L58.6 30.5L50.5 34.9C49.5 42.8 43.8 48.5 36.3 49.7C30.4 50.6 25.3 48.3 22 44.6L14.7 46.4L17.4 40.4C13.8 39.1 11.2 37 9.5 34Z"/>
+    <path d="M24.8 13.2C21.7 7 22.6 4 29.6 9.3L33.4 12.7M37 14.3C41.5 8.2 45.7 7.4 44.9 15.6L44.3 18" />
   </g>
-  <path d="M18.6 44.4c7.8-1.8 12.4-6.8 13.8-14" fill="none" stroke="#75f0e7" stroke-width="3.3" stroke-linecap="round"/>
-  <circle cx="46.2" cy="25" r="2.3" fill="#10191d"/>
-  <path d="m54.6 32.4 4 2.4-5 1.4" fill="none" stroke="#75f0e7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="none" stroke="#75F0E7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12.1 31.3L5.3 28.8L9 35.4L3.2 37.6L15.4 39.5M44.7 22.9L53.1 18.3L49.8 27.3"/>
+    <path d="M22.2 40.1C26.8 39.3 29.8 37.2 31.4 33.5M26.4 45.6C30.9 45 34.2 43.2 36.1 39.8"/>
+    <path d="M47.7 36.3L55.5 39.3L48.1 42.5"/>
+  </g>
+  <path d="M42 25.2C44.2 23.2 47 23.2 48.8 24.7" stroke="#10191D" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="45.8" cy="25.8" r="1.8" fill="#10191D"/>
+  <path d="M15.5 40.5L18.9 42.7L20 38.8" fill="#75F0E7"/>
 </svg>
