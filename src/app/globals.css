@@ -28,10 +28,10 @@ button,a { touch-action: manipulation; }
 :focus-visible { outline: 3px solid rgba(7, 138, 139, .62); outline-offset: 3px; }
 ::selection { background: #bcefeb; color: #0b1418; }
 
-/* Restrained motion and surface tokens for a consistent storefront. */
+/* Keep the page shell free of transforms so fixed mobile navigation stays viewport-fixed. */
 @keyframes dragon-page-enter {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @keyframes dragon-section-enter {
   from { opacity: 0; transform: translateY(16px); }
@@ -41,7 +41,7 @@ button,a { touch-action: manipulation; }
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
-.store-page-enter { animation: dragon-page-enter .55s cubic-bezier(.2,.7,.2,1) both; }
+.store-page-enter { animation: dragon-page-enter .22s ease-out both; }
 .store-section-enter { animation: dragon-section-enter .65s cubic-bezier(.2,.7,.2,1) both; }
 .store-card-enter { animation: dragon-section-enter .55s cubic-bezier(.2,.7,.2,1) both; }
 .hero-progress { transform-origin: right center; animation: dragon-progress 5.2s linear both; }
@@ -52,13 +52,14 @@ button,a { touch-action: manipulation; }
   box-shadow: 0 14px 34px -28px rgba(8, 62, 64, .42);
 }
 
-main:not(.store-page-enter) { animation: dragon-page-enter .38s cubic-bezier(.2,.7,.2,1) both; }
+/* Opacity-only motion avoids creating a containing block for fixed descendants. */
+main:not(.store-page-enter) { animation: dragon-page-enter .18s ease-out both; }
 button:not(:disabled) {
-  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
 }
 button:not(:disabled):active { transform: translateY(1px) scale(.99); }
 input:not([type="checkbox"]):not([type="radio"]), textarea, select {
-  transition: border-color .18s ease, box-shadow .18s ease;
+  transition: border-color .12s ease, box-shadow .12s ease;
 }
 input:not([type="checkbox"]):not([type="radio"]):focus,
 textarea:focus, select:focus {
