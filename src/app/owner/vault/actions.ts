@@ -1,6 +1,5 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -61,7 +60,7 @@ async function recordEvent(
   });
 }
 
-export async function unlockVault(formData: FormData) {
+export async function unlockVault(_previousState: { error?: string | null }, formData: FormData): Promise<{ error?: string | null }> {
   if (!(await isVaultSecureTransport())) redirect(VAULT_PATH + "?error=https");
   if (!isVaultPasswordConfigured()) redirect(VAULT_PATH + "?error=setup");
   let context: Awaited<ReturnType<typeof getVaultOwner>>;
@@ -89,6 +88,7 @@ export async function unlockVault(formData: FormData) {
   await recordEvent(supabase, "vault_unlocked", "مخزن امن توسط مالک باز شد.");
   revalidatePath(VAULT_PATH);
   redirect(VAULT_PATH);
+  return {};
 }
 
 export async function lockVault() {
