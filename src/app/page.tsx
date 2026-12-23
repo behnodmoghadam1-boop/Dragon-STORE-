@@ -16,6 +16,7 @@ type ProductImage = { product_id: string; storage_path: string; is_primary: bool
 type Brand = { id: string; name: string; slug: string; logo_path: string | null; show_on_home: boolean; sort_order: number };
 type StoreCampaign = { id: string; title: string; slug: string; description: string | null; image_url: string | null; video_url: string | null; campaign_type: "occasion" | "sale"; accent_color: string; default_discount_percent: number; sort_order: number; starts_at: string | null; ends_at: string | null };
 type CampaignProduct = { campaign_id: string; product_id: string; sort_order: number; discount_percent: number; products: Product | Product[] | null };
+type BrandProduct = { id: string; brand_id: string; name: string; slug: string; summary: string | null; category_id: string | null };
 
 const labels: Record<string,string> = {
   "mobile-phones":"گوشی موبایل","gaming-consoles":"کنسول بازی","computer-components":"قطعات کامپیوتر",
@@ -37,7 +38,7 @@ const featuredOrder = [
 
 export default async function HomePage() {
   let categories: Category[] = [], products: Product[] = [];
-  let brands: Brand[] = [], campaigns: StoreCampaign[] = [], campaignProductRows: CampaignProduct[] = [];
+  let brands: Brand[] = [], brandProducts: BrandProduct[] = [], campaigns: StoreCampaign[] = [], campaignProductRows: CampaignProduct[] = [];
   let variants: Variant[] = [], images: ProductImage[] = [];
   let getImageUrl: ((path: string) => string) | null = null;
   try {
@@ -49,6 +50,15 @@ export default async function HomePage() {
       supabase.from("storefront_campaigns").select("id,title,slug,description,image_url,video_url,campaign_type,accent_color,default_discount_percent,sort_order,starts_at,ends_at").eq("is_active",true).order("sort_order").limit(12),
     ]);
     categories = c.data ?? []; products = p.data ?? []; brands = b.data ?? [];
+    if (brands.length) {
+      const { data: brandRows } = await supabase.from("products")
+        .select("id,brand_id,name,slug,summary,category_id")
+        .in("brand_id", brands.map((brand) => brand.id))
+        .eq("status", "active")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      brandProducts = (brandRows ?? []) as BrandProduct[];
+    }
     const now = Date.now();
     campaigns = (cm.data ?? []).filter((campaign) =>
       (!campaign.starts_at || new Date(campaign.starts_at).getTime() <= now)
@@ -67,6 +77,7 @@ export default async function HomePage() {
     const allIds = [...new Set([
       ...products.map((x) => x.id),
       ...campaignProductRows.map((row) => row.product_id),
+      ...brandProducts.map((row) => row.id),
     ])];
     if (allIds.length) {
       const [v, im] = await Promise.all([
@@ -82,6 +93,29 @@ export default async function HomePage() {
   const imageMap = new Map<string, ProductImage>();
   images.forEach(im => { if (!imageMap.has(im.product_id)) imageMap.set(im.product_id, im); });
   const visibleBrands = [...brands].sort((a,b)=>a.sort_order-b.sort_order || a.name.localeCompare(b.name));
+  const brandProductOrder: Record<string, string[]> = {
+    apple: ["apple-iphone-17-256", "apple-iphone-16-pro-256"],
+    samsung: ["samsung-galaxy-s25-ultra-256", "samsung-galaxy-a17-4g-128-4"],
+    xiaomi: ["redmi-note-14-4g-8-256", "xiaomi-pad-7-128"],
+    google: ["google-pixel-9-pro-xl"],
+  };
+  const brandShowcase = visibleBrands.map((brand) => {
+    const candidates = brandProducts.filter((product) => product.brand_id === brand.id);
+    const preferred = brandProductOrder[brand.slug] ?? [];
+    const product = candidates.find((candidate) => preferred.includes(candidate.slug))
+      ?? candidates.find((candidate) => imageMap.has(candidate.id))
+      ?? candidates.find((candidate) => Boolean(getProductFallbackImage(candidate.slug)))
+      ?? candidates[0]
+      ?? null;
+    const dbImage = product ? imageMap.get(product.id) : null;
+    const fallback = product ? getProductFallbackImage(product.slug) : null;
+    return {
+      brand,
+      product,
+      imageSrc: dbImage && getImageUrl ? getImageUrl(dbImage.storage_path) : fallback?.src ?? null,
+      imageAlt: product?.name ?? brand.name,
+    };
+  });
   const campaignCards = campaigns.map((campaign) => {
     const rows = campaignProductRows.filter((row) => row.campaign_id === campaign.id);
     const items = rows.flatMap((row) => {
@@ -167,17 +201,6 @@ export default async function HomePage() {
         </HorizontalRail>
       </section>
 
-      {visibleBrands.length > 0 && <section className="store-section-enter mt-7 rounded-[24px] border border-[#dcece9] bg-white p-4 shadow-[0_12px_34px_-30px_rgba(7,138,139,.4)] sm:p-5">
-        <div className="mb-3 flex items-end justify-between gap-3"><div><p className="text-[9px] font-black tracking-[.18em] text-[#078a8b]">SHOP BY BRAND</p><h2 className="mt-1 text-base font-black sm:text-lg">خرید بر اساس برند</h2><p className="mt-1 text-[10px] text-slate-400">برند را انتخاب کن و مستقیم محصولات همان شرکت را ببین.</p></div><Link href="/products" className="text-[10px] font-bold text-[#078a8b]">همه محصولات</Link></div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {visibleBrands.map((brand) => <Link key={brand.id} href={"/brand/"+brand.slug} className={"group relative flex min-h-[122px] overflow-hidden rounded-[20px] border p-3.5 shadow-[0_10px_28px_-24px_rgba(7,70,72,.5)] transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:min-h-[148px] sm:p-5 " + (brand.slug === "apple" ? "border-slate-200 bg-gradient-to-br from-[#f7f8fa] to-[#e7ebf0]" : brand.slug === "samsung" ? "border-sky-100 bg-gradient-to-br from-[#eff7ff] to-[#dcecff]" : brand.slug === "xiaomi" ? "border-orange-100 bg-gradient-to-br from-[#fff7ef] to-[#ffead8]" : brand.slug === "google" ? "border-emerald-100 bg-gradient-to-br from-[#f2fbf6] to-[#e0f4e8]" : "border-[#dcece9] bg-gradient-to-br from-white to-[#edf8f6]")}>
-            <span className="pointer-events-none absolute -left-7 -top-8 size-24 rounded-full border border-current/10 opacity-60 transition duration-500 group-hover:scale-125"/>
-            <span className="relative grid size-11 shrink-0 place-items-center rounded-2xl border border-white/80 bg-white/80 text-sm font-black text-[#17383c] shadow-sm sm:size-14 sm:text-base">{brand.slug === "apple" ? "A" : brand.slug === "samsung" ? "S" : brand.slug === "xiaomi" ? "Mi" : brand.slug === "google" ? "G" : brand.name.slice(0,2).toUpperCase()}</span>
-            <div className="relative mt-3 min-w-0"><b className="block truncate text-xs font-black text-[#20383b] sm:text-sm">{brand.name}</b><p className="mt-1 text-[9px] text-[#718286] sm:text-[10px]">محصولات {brand.name}</p></div>
-            <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 text-[9px] font-black text-[#087f82] sm:bottom-4 sm:left-4">مشاهده <ArrowLeft size={12}/></span>
-          </Link>)}
-        </div>
-      </section>}
     </div>
 
     <section className="store-section-enter mt-8 border-y border-[#e1eceb] bg-white py-7 sm:py-9">
@@ -235,6 +258,56 @@ export default async function HomePage() {
       <div className="flex items-center gap-2 rounded-lg bg-white p-3"><Headset className="text-[#078a8b]" size={20}/><span className="text-[9px] font-bold sm:text-[10px]">پشتیبانی مشتریان</span></div>
       <div className="flex items-center gap-2 rounded-lg bg-white p-3"><PackageOpen className="text-[#078a8b]" size={20}/><span className="text-[9px] font-bold sm:text-[10px]">پیگیری سفارش</span></div>
     </div>
+    {brandShowcase.length > 0 && <section className="store-section-enter mt-8 border-y border-[#dcece9] bg-white py-8 sm:py-10">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-7">
+        <div className="mb-5 flex items-end justify-between gap-3">
+          <div>
+            <p className="text-[9px] font-black tracking-[.2em] text-[#078a8b]">THE BRAND EDIT</p>
+            <h2 className="mt-1 text-lg font-black sm:text-xl">دنیای برندها</h2>
+            <p className="mt-1 text-[10px] leading-5 text-slate-400 sm:text-xs">محصول شاخص هر شرکت را ببین و مستقیم وارد ویترین همان برند شو.</p>
+          </div>
+          <Link href="/products" className="shrink-0 rounded-full border border-[#cce9e6] bg-[#effaf9] px-3 py-2 text-[10px] font-black text-[#078a8b]">همه محصولات ←</Link>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          {brandShowcase.map(({ brand, product, imageSrc, imageAlt }) => {
+            const tone = brand.slug === "apple"
+              ? "from-[#202631] via-[#3b4656] to-[#64748b]"
+              : brand.slug === "samsung"
+                ? "from-[#062c68] via-[#0759a6] to-[#1593c7]"
+                : brand.slug === "xiaomi"
+                  ? "from-[#381b0a] via-[#8a3c11] to-[#dd6b20]"
+                  : brand.slug === "google"
+                    ? "from-[#123c37] via-[#16766d] to-[#34a88c]"
+                    : "from-[#15383c] via-[#146b70] to-[#20aaa3]";
+            return <Link key={brand.id} href={"/brand/" + brand.slug}
+              className={"group relative isolate flex min-h-[236px] flex-col overflow-hidden rounded-[25px] border border-white/10 bg-gradient-to-br " + tone + " p-3.5 text-white shadow-[0_16px_34px_-24px_rgba(4,44,48,.65)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_42px_-24px_rgba(4,44,48,.55)] sm:min-h-[286px] sm:rounded-[28px] sm:p-4"}>
+              <span className="pointer-events-none absolute -left-10 -top-12 size-36 rounded-full border border-white/15 transition duration-700 group-hover:scale-125"/>
+              <span className="pointer-events-none absolute -bottom-16 -right-10 size-44 rounded-full bg-white/10 blur-2xl transition duration-700 group-hover:scale-125"/>
+              <div className="relative z-10 flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[8px] font-black tracking-[.2em] text-white/60 sm:text-[9px]">DRAGON / BRAND</p>
+                  <h3 className="mt-1 truncate text-sm font-black sm:text-base">{brand.name}</h3>
+                </div>
+                <span className="shrink-0 rounded-full border border-white/20 bg-white/10 px-2 py-1 text-[7px] font-black tracking-[.12em] text-white/80 sm:px-2.5 sm:text-[8px]">SHOP NOW</span>
+              </div>
+              <div className="relative z-10 mx-auto my-2 h-[112px] w-full max-w-[240px] overflow-hidden rounded-[18px] border border-white/65 bg-white/90 shadow-[0_12px_25px_-18px_rgba(0,0,0,.4)] sm:h-[150px]">
+                {imageSrc
+                  ? <CatalogImage src={imageSrc} alt={imageAlt} className="h-full w-full bg-white" imageClassName="p-2 transition duration-500 group-hover:scale-105 sm:p-3"/>
+                  : <div className="grid h-full place-items-center text-xs font-black text-slate-500">{brand.name}</div>}
+              </div>
+              <div className="relative z-10 mt-auto flex items-end justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[8px] font-bold text-white/60 sm:text-[9px]">محصول شاخص</p>
+                  <p className="mt-1 line-clamp-2 text-[9px] font-bold leading-4 text-white sm:text-[10px] sm:leading-5">{product?.name ?? "محصولات " + brand.name}</p>
+                </div>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full border border-white/20 bg-white/15 text-white transition duration-300 group-hover:bg-white group-hover:text-[#087f82]"><ArrowLeft size={15}/></span>
+              </div>
+            </Link>;
+          })}
+        </div>
+      </div>
+    </section>}
+
     <footer className="bg-[#242424] px-4 py-7 text-white sm:px-7">
       <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-4 sm:flex-row sm:items-center"><div><b className="text-sm font-black tracking-widest">DRAGON STORE</b><p className="mt-2 text-[10px] text-white/55">فروشگاه تخصصی کالای دیجیتال</p></div><div className="flex flex-wrap gap-4 text-[10px] text-white/65"><Link href="/products">فروشگاه</Link><Link href="/compare">مقایسه</Link><Link href="/account">حساب کاربری</Link><Link href="/account/orders">پیگیری سفارش</Link><Link href="/account/support">پشتیبانی</Link></div></div>
       <div className="mx-auto mt-5 max-w-[1440px] border-t border-white/10 pt-3 text-center text-[9px] text-white/35">© {new Date().getFullYear()} DRAGON STORE</div>

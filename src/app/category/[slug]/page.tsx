@@ -20,6 +20,23 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 type Filters={q?:string;brand?:string;minPrice?:string;maxPrice?:string;inStock?:string;sort?:string;attributeKey?:string;attributeValue?:string};
 type ProductRow={id:string;name:string;slug:string;summary:string|null;brand_id:string|null;category_id:string|null;created_at:string};
 
+function getYoutubeEmbedUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.replace(/^www\./, "");
+    let id = "";
+    if (host === "youtu.be") {
+      id = url.pathname.split("/").filter(Boolean)[0] ?? "";
+    } else if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+      id = url.searchParams.get("v") ?? url.pathname.match(/^\/(?:embed|shorts)\/([A-Za-z0-9_-]{11})/)?.[1] ?? "";
+    }
+    if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
+    return "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&mute=1&loop=1&playlist=" + id + "&controls=0&modestbranding=1&playsinline=1&rel=0";
+  } catch {
+    return null;
+  }
+}
+
 export default async function CategoryPage({params,searchParams}:{params:Promise<{slug:string}>;searchParams:Promise<Filters>}) {
   const {slug}=await params;
   const f=await searchParams;
@@ -42,6 +59,7 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
       : [];
   const categoryIds=[category.id,...(children??[]).map(c=>c.id)];
   const {data:allProducts,error}=await supabase.from("products").select("id,name,slug,summary,brand_id,category_id,created_at").in("category_id",categoryIds).eq("status","active").order("created_at",{ascending:false}).limit(300);
+  const videoLookupIds=(allProducts??[]).map((product)=>product.id);
   let products=(allProducts??[]) as ProductRow[];
   if(f.q){const term=f.q.trim().toLocaleLowerCase("fa").slice(0,100);products=products.filter(p=>p.name.toLocaleLowerCase("fa").includes(term)||(p.summary??"").toLocaleLowerCase("fa").includes(term));}
   if(f.brand) products=products.filter(p=>p.brand_id===f.brand);
@@ -55,11 +73,19 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
   }
 
   const ids=products.map(p=>p.id);
-  const {data:productVideoRows}=ids.length
-    ? await supabase.from("product_videos").select("product_id,storage_path").in("product_id",ids).not("storage_path","is",null).order("created_at",{ascending:false}).limit(5)
+  const {data:productVideoRows}=videoLookupIds.length
+    ? await supabase.from("product_videos").select("product_id,storage_path,video_url").in("product_id",videoLookupIds).order("created_at",{ascending:false}).limit(20)
     : {data:[]};
   const storedVideoPath=(productVideoRows??[]).find(video=>Boolean(video.storage_path))?.storage_path??null;
-  const categoryVideo=category.hero_video_url||(storedVideoPath?supabase.storage.from("product-videos").getPublicUrl(storedVideoPath).data.publicUrl:null);
+  const youtubeVideoUrl=(productVideoRows??[]).find(video=>Boolean(video.video_url))?.video_url??null;
+  const youtubeEmbedUrl=youtubeVideoUrl?getYoutubeEmbedUrl(youtubeVideoUrl):null;
+  const categoryVideo=category.hero_video_url
+    ? {kind:"file" as const,src:category.hero_video_url}
+    : storedVideoPath
+      ? {kind:"file" as const,src:supabase.storage.from("product-videos").getPublicUrl(storedVideoPath).data.publicUrl}
+      : youtubeEmbedUrl
+        ? {kind:"embed" as const,src:youtubeEmbedUrl}
+        : null;
   const [{data:variants},{data:images}] = ids.length ? await Promise.all([
     supabase.from("product_variants").select("product_id,price_toman,stock_quantity,price_source_url,is_active").in("product_id",ids).eq("is_active",true),
     supabase.from("product_images").select("product_id,storage_path,is_primary,sort_order").in("product_id",ids).order("is_primary",{ascending:false}).order("sort_order"),
@@ -87,11 +113,11 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
     <div className="mx-auto max-w-[1440px] px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
       <nav className="mb-3 text-[10px] text-[#9299a1]"><Link href="/" className="hover:text-[#078a8b]">خانه</Link> / <span className="text-[#343a42]">{category.name}</span></nav>
 
-      <section className="relative isolate flex min-h-[190px] items-center overflow-hidden rounded-[28px] border border-[#0b4245] bg-gradient-to-l from-[#071e24] via-[#086c70] to-[#0b3338] p-5 text-white shadow-[0_22px_50px_-36px_rgba(5,77,79,.65)] sm:min-h-[225px] sm:px-9 sm:py-8">
+      <section className="relative isolate flex min-h-[220px] items-center overflow-hidden rounded-[28px] border border-[#0b4245] bg-gradient-to-l from-[#071e24] via-[#086c70] to-[#0b3338] p-5 text-white shadow-[0_22px_50px_-36px_rgba(5,77,79,.65)] sm:min-h-[270px] sm:px-9 sm:py-8">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_20%,rgba(105,245,230,.2),transparent_34%),radial-gradient(ellipse_at_5%_100%,rgba(255,255,255,.08),transparent_38%)]"/>
         <div className="pointer-events-none absolute -left-12 -top-20 size-56 rounded-full border border-white/10"/>
         <div className="pointer-events-none absolute -left-3 -top-12 size-40 rounded-full border border-white/10"/>
-        <div className="relative z-10 max-w-[70%] sm:max-w-[72%]">
+        <div className="relative z-10 max-w-[58%] sm:max-w-[61%]">
           <p className="text-[9px] font-black tracking-[.2em] text-[#a2fff5]">DRAGON STORE / CATEGORY</p>
           <h1 className="mt-2 text-2xl font-black leading-[1.5] sm:text-3xl">{category.name}</h1>
           <p className="mt-2 max-w-2xl text-[10px] leading-6 text-white/75 sm:text-sm sm:leading-7">{category.description||"مدل‌های این گروه را ببین، مشخصات را مقایسه کن و گزینه مناسب را پیدا کن."}</p>
@@ -101,10 +127,12 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
             <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[9px] font-bold text-white/75">بررسی و مقایسه مدل‌ها</span>
           </div>
         </div>
-        {categoryVideo ? <div className="pointer-events-none absolute left-2 top-1/2 h-[88%] w-[31%] -translate-y-1/2 overflow-hidden rounded-2xl border border-white/15 bg-black/20 shadow-2xl sm:left-8 sm:w-[25%]">
-          <video src={categoryVideo} autoPlay muted loop playsInline preload="metadata" className="h-full w-full object-cover"/>
+        {categoryVideo ? <div className="pointer-events-none absolute left-2 top-1/2 aspect-video w-[38%] -translate-y-1/2 overflow-hidden rounded-[20px] border border-white/20 bg-black/25 shadow-[0_18px_38px_-16px_rgba(0,0,0,.65)] sm:left-8 sm:w-[35%]">
+          {categoryVideo.kind === "file"
+            ? <video src={categoryVideo.src} autoPlay muted loop playsInline preload="metadata" className="h-full w-full object-cover"/>
+            : <iframe src={categoryVideo.src} title={"معرفی ویدیویی " + category.name} loading="eager" allow="autoplay; encrypted-media; picture-in-picture" className="h-full w-full border-0"/>}
           <div className="absolute inset-0 bg-gradient-to-t from-[#051b20]/35 via-transparent to-white/5"/>
-        </div> : hero&&<div className="pointer-events-none absolute left-2 top-1/2 h-[88%] w-[30%] -translate-y-1/2 sm:left-8 sm:w-[24%]">
+        </div> : hero&&<div className="pointer-events-none absolute left-2 top-1/2 h-[78%] w-[30%] -translate-y-1/2 sm:left-8 sm:w-[24%]">
           <CatalogImage src={hero.src} alt={hero.alt} className="h-full w-full rounded-2xl bg-transparent" imageClassName="p-1 drop-shadow-[0_20px_20px_rgba(0,0,0,.35)]"/>
         </div>}
       </section>
