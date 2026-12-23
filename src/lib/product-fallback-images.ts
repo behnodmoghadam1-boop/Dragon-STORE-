@@ -76,6 +76,8 @@ export const PRODUCT_FALLBACK_IMAGES: Record<string,ProductFallbackImage> = {
   "nzxt-h6-flow": product("https://nzxt.com/cdn/shop/files/h6-flow-rgb-hero-white.png?v=1762528073&width=2000","NZXT H6 Flow","NZXT"),
   "asus-prime-h610m-k-d4": product("https://cdn.inet.se/product/1600x900/1903717_0.jpg","ASUS Prime H610M-K D4","Inet"),
   "lg-ultragear-27gs60f": product("https://p1.akcdn.net/full/1320047461.lg-ultragear-27gs60f-b.jpg","LG UltraGear 27GS60F","Akakce"),
+  "lenovo-ideapad-slim-3-i5-16gb": product("https://assets.asaxiy.uz/product/items/desktop/88c9921b050bf0cd5a14f1ad02c91ba52025031809564199016EDYUZSNWhS.jpg.webp","Lenovo IdeaPad Slim 3 Core i5 16GB","Asaxiy"),
+  "lenovo-v15-g4-i5-16gb": product("https://img.terabyteshop.com.br/produto/g/notebook-lenovo-v15-g4-iru-intel-core-i5-13420h-16gb-ddr4-ssd-512gb-156-pol-full-hd-intel-uhd-graphics-windows-11-preto-83gl000vbr_238250.jpg","Lenovo V15 G4 Core i5 16GB","TerabyteShop"),
   "asus-e1504fa-ryzen-5-7520u": product("https://media.falabella.com/falabellaPE/151430371_01/w%3D1500%2Ch%3D1500%2Cfit%3Dcover","ASUS VivoBook Go 15 E1504FA Ryzen 5 7520U","Falabella"),
   "asus-expertbook-b1503cva-i3": product("https://cdn1.technopark.ru/technopark/photos_resized/product/1000_1000/808028/1_808028.jpg","ASUS ExpertBook B1503CVA","Technopark"),
   "asus-vivobook-16-m1605ya-ryzen-7": product("https://www.kivano.kg/images/product/155067/175618959420176_full.png","ASUS Vivobook 16 M1605YA Ryzen 7","Kivano"),
