@@ -33,8 +33,9 @@ export async function removeCartItem(formData:FormData){
 export async function checkoutFromCart(formData:FormData){
  const addressId=String(formData.get("addressId")??"");
  const note=String(formData.get("customerNote")??"").trim();
+ const couponCode=String(formData.get("couponCode")??"").trim().toUpperCase();
  const nationalCode=toAsciiDigits(String(formData.get("nationalCode")??"")).replace(/\D/g,"");
- if(!/^[0-9a-f-]{36}$/i.test(addressId)||note.length>1000)redirect("/checkout?error=invalid");
+ if(!/^[0-9a-f-]{36}$/i.test(addressId)||note.length>1000||couponCode.length>32)redirect("/checkout?error=invalid");
  if(!isValidIranNationalCode(nationalCode))redirect("/checkout?error=national");
 
  const supabase=await createClient();
@@ -58,15 +59,19 @@ export async function checkoutFromCart(formData:FormData){
    ||!address.province||!address.city||(address.address_line??"").trim().length<8)
    redirect("/checkout?error=address");
 
- const {data:orderId,error}=await supabase.rpc("create_order_from_cart",{
+ const {data:orderId,error}=await supabase.rpc("create_order_from_cart_with_coupon",{
    p_address_id:addressId,
-   p_customer_note:note||null
+   p_customer_note:note||null,
+   p_coupon_code:couponCode||null
  });
  if(error){
   if(error.message.includes("shipping is not configured"))redirect("/checkout?error=shipping");
   if(error.message.includes("verified phone"))redirect("/checkout?error=phone");
   if(error.message.includes("national code"))redirect("/checkout?error=national");
   if(error.message.includes("delivery phone")||error.message.includes("delivery address"))redirect("/checkout?error=address");
+  if(error.message.includes("coupon_invalid_or_not_assigned"))redirect("/checkout?error=coupon");
+  if(error.message.includes("coupon_limit_reached"))redirect("/checkout?error=couponLimit");
+  if(error.message.includes("coupon_minimum_not_met"))redirect("/checkout?error=couponMinimum");
   redirect("/checkout?error=create");
  }
  if(orderId&&user.email) await sendOrderConfirmationEmail({to:user.email,orderId:String(orderId)});

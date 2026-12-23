@@ -24,7 +24,7 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
   const {slug}=await params;
   const f=await searchParams;
   const supabase=await createClient();
-  const {data:category}=await supabase.from("categories").select("id,name,slug,description,parent_id").eq("slug",slug).eq("is_active",true).maybeSingle();
+  const {data:category}=await supabase.from("categories").select("id,name,slug,description,parent_id,hero_video_url").eq("slug",slug).eq("is_active",true).maybeSingle();
   if(!category) notFound();
 
   const [{data:parent},{data:children},{data:brands}] = await Promise.all([
@@ -55,6 +55,11 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
   }
 
   const ids=products.map(p=>p.id);
+  const {data:productVideoRows}=ids.length
+    ? await supabase.from("product_videos").select("product_id,storage_path").in("product_id",ids).not("storage_path","is",null).order("created_at",{ascending:false}).limit(5)
+    : {data:[]};
+  const storedVideoPath=(productVideoRows??[]).find(video=>Boolean(video.storage_path))?.storage_path??null;
+  const categoryVideo=category.hero_video_url||(storedVideoPath?supabase.storage.from("product-videos").getPublicUrl(storedVideoPath).data.publicUrl:null);
   const [{data:variants},{data:images}] = ids.length ? await Promise.all([
     supabase.from("product_variants").select("product_id,price_toman,stock_quantity,price_source_url,is_active").in("product_id",ids).eq("is_active",true),
     supabase.from("product_images").select("product_id,storage_path,is_primary,sort_order").in("product_id",ids).order("is_primary",{ascending:false}).order("sort_order"),
@@ -96,7 +101,10 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
             <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[9px] font-bold text-white/75">بررسی و مقایسه مدل‌ها</span>
           </div>
         </div>
-        {hero&&<div className="pointer-events-none absolute left-2 top-1/2 h-[88%] w-[30%] -translate-y-1/2 sm:left-8 sm:w-[24%]">
+        {categoryVideo ? <div className="pointer-events-none absolute left-2 top-1/2 h-[88%] w-[31%] -translate-y-1/2 overflow-hidden rounded-2xl border border-white/15 bg-black/20 shadow-2xl sm:left-8 sm:w-[25%]">
+          <video src={categoryVideo} autoPlay muted loop playsInline preload="metadata" className="h-full w-full object-cover"/>
+          <div className="absolute inset-0 bg-gradient-to-t from-[#051b20]/35 via-transparent to-white/5"/>
+        </div> : hero&&<div className="pointer-events-none absolute left-2 top-1/2 h-[88%] w-[30%] -translate-y-1/2 sm:left-8 sm:w-[24%]">
           <CatalogImage src={hero.src} alt={hero.alt} className="h-full w-full rounded-2xl bg-transparent" imageClassName="p-1 drop-shadow-[0_20px_20px_rgba(0,0,0,.35)]"/>
         </div>}
       </section>

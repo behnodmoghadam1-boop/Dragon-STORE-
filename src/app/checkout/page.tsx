@@ -16,6 +16,9 @@ const errorMessages:Record<string,string>={
  phone:"برای ثبت سفارش، ابتدا شماره موبایل خود را با کد پیامکی تأیید کن.",
  national:"کد ملی معتبر نیست یا ذخیره نشده است.",
  address:"نشانی انتخابی کامل نیست یا شماره آن با شماره تأییدشده حساب یکسان نیست.",
+ coupon:"کد تخفیف معتبر نیست یا به حساب شما اختصاص داده نشده است.",
+ couponLimit:"ظرفیت استفاده از این کد تکمیل شده است.",
+ couponMinimum:"مبلغ سفارش به حداقل خرید این کد تخفیف نرسیده است.",
 };
 
 export default async function CheckoutPage({searchParams}:{searchParams:Promise<{error?:string}>}) {
@@ -84,7 +87,9 @@ export default async function CheckoutPage({searchParams}:{searchParams:Promise<
      <h2 className="font-bold">خلاصه سفارش</h2>
      <div className="mt-4 flex justify-between text-sm"><span className="text-neutral-500">جمع کالاها</span><b>{subtotal.toLocaleString("fa-IR")} تومان</b></div>
      <div className="mt-2 flex justify-between text-sm"><span className="text-neutral-500">هزینه ارسال</span><b>{shippingConfigured?Number(settings?.shipping_fee_toman??0).toLocaleString("fa-IR")+" تومان":"تنظیم نشده"}</b></div>
-     {shippingConfigured&&<div className="mt-4 flex justify-between border-t border-neutral-100 pt-4 font-black"><span>مبلغ کل</span><span>{(subtotal+Number(settings?.shipping_fee_toman??0)).toLocaleString("fa-IR")} تومان</span></div>}
+     {shippingConfigured&&<div className="mt-4 flex justify-between border-t border-neutral-100 pt-4 font-black"><span>مبلغ قبل از اعمال تخفیف</span><span>{(subtotal+Number(settings?.shipping_fee_toman??0)).toLocaleString("fa-IR")} تومان</span></div>}
+     <p className="mt-2 text-[10px] leading-6 text-neutral-500">تخفیف فعال جشنواره و کد اختصاصی شما هنگام ثبت سفارش در سرور اعتبارسنجی و از مبلغ نهایی کم می‌شود.</p>
+     <label className="mt-5 grid gap-2 text-sm">کد تخفیف اختصاصی (اختیاری)<input name="couponCode" maxLength={32} dir="ltr" autoComplete="off" placeholder="DGR-XXXXXXXX" className="rounded-xl border border-neutral-300 px-3 py-3 text-left text-sm uppercase"/></label>
      <label className="mt-5 grid gap-2 text-sm">یادداشت سفارش (اختیاری)<textarea name="customerNote" rows={3} maxLength={1000} className="rounded-xl border border-neutral-300 p-3"/></label>
     </section>
 

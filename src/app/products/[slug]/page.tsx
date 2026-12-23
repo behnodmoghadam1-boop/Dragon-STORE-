@@ -86,6 +86,20 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
   sameCategoryQuery,
   sameBrandQuery
  ]);
+ const {data:campaignLinks}=await supabase.from("storefront_campaign_products")
+  .select("campaign_id,discount_percent").eq("product_id",p.id);
+ const campaignIds=[...new Set((campaignLinks??[]).map(row=>row.campaign_id))];
+ const {data:activeSaleCampaigns}=campaignIds.length
+  ?await supabase.from("storefront_campaigns").select("id,starts_at,ends_at")
+   .in("id",campaignIds).eq("campaign_type","sale").eq("is_active",true)
+  :{data:[]};
+ const validSaleIds=new Set((activeSaleCampaigns??[]).filter(c=>
+  (!c.starts_at||new Date(c.starts_at).getTime()<=Date.now())
+  &&(!c.ends_at||new Date(c.ends_at).getTime()>Date.now())
+ ).map(c=>c.id));
+ const campaignDiscountPercent=Math.max(0,...(campaignLinks??[])
+  .filter(row=>validSaleIds.has(row.campaign_id)).map(row=>Number(row.discount_percent)||0));
+
  const variantLabels:Record<string,string>={
   model:"مدل دقیق",color:"رنگ",ram_gb:"رم",storage_gb:"حافظه داخلی",capacity_mah:"ظرفیت باتری",
   power_w:"توان",connector:"نوع اتصال",length_m:"طول کابل",connectivity:"نوع اتصال شبکه",
@@ -165,7 +179,10 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
        <p className="mt-3 font-bold text-neutral-800">اطلاعات فروش این کالا هنوز تکمیل نشده</p>
        <p className="mt-2 text-xs leading-6 text-neutral-500">پس از ثبت تنوع، قیمت فروش و موجودی واقعی، امکان سفارش این محصول فعال می‌شود.</p>
       </div>: <div className="mt-3 space-y-2.5">
-       {variants.map(v=>(
+       {variants.map(v=>{
+        const discountPercent=v.price_source_url?0:campaignDiscountPercent;
+        const discountedPrice=discountPercent>0?Math.round(Number(v.price_toman)*(100-discountPercent)/100):Number(v.price_toman);
+        return (
         <article key={v.id} className="rounded-2xl border border-[#dfeae9] bg-white p-3.5 shadow-[0_4px_18px_-18px_rgba(8,74,75,.3)] transition hover:border-[#a9d8d5] sm:p-4">
          <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -179,10 +196,12 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
            <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] font-semibold text-[#547175]">{v.price_source_url?"قیمت مرجع بازار":"قیمت فروش ثبت‌شده"}</span>
             {v.price_source_url&&<span className="rounded-full bg-white px-2 py-1 text-[9px] font-bold text-[#087f82]">صرفاً جهت مقایسه</span>}
+            {discountPercent>0&&!v.price_source_url&&<span className="rounded-full bg-rose-50 px-2 py-1 text-[9px] font-black text-rose-700">{discountPercent.toLocaleString("fa-IR")}٪ تخفیف جشنواره</span>}
            </div>
            <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <b className="text-[21px] font-black tabular-nums text-[#102f34] sm:text-2xl">{Number(v.price_toman).toLocaleString("fa-IR")}</b>
+            <b className="text-[21px] font-black tabular-nums text-[#102f34] sm:text-2xl">{discountedPrice.toLocaleString("fa-IR")}</b>
             <span className="text-[11px] font-semibold text-neutral-500">تومان</span>
+            {discountPercent>0&&!v.price_source_url&&<span className="text-[10px] text-slate-400 line-through">{Number(v.price_toman).toLocaleString("fa-IR")} تومان</span>}
            </div>
            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
             {v.price_source_url&&<a href={v.price_source_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[10px] font-bold text-[#078a8b] underline underline-offset-4"><ExternalLink size={12}/> مشاهده منبع قیمت</a>}
@@ -199,7 +218,7 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
           </div>}
          </div>
         </article>
-       ))}
+       );})}
       </div>}
      </section>
      {p.description&&<section className="mx-4 mb-5 rounded-2xl border border-[#e3eceb] bg-[#fbfdfd] p-4 sm:mx-6 sm:mb-6 sm:p-5"><p className="text-[10px] font-black tracking-[.16em] text-[#078a8b]">ABOUT THIS PRODUCT</p><h2 className="mt-1 font-black">معرفی محصول</h2><p className="mt-3 whitespace-pre-line text-sm leading-8 text-neutral-600">{p.description}</p></section>}

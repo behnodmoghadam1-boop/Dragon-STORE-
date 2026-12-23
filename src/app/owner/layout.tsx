@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   LayoutDashboard, Boxes, Warehouse, FolderTree, Tags, ClipboardList,
-  MessageSquare, Truck, CreditCard, ShieldCheck, Store
+  MessageSquare, Truck, CreditCard, ShieldCheck, Store, Megaphone
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
@@ -41,6 +41,7 @@ export default async function OwnerLayout({ children }: Readonly<{ children: Rea
     { href:"/owner/inventory", label:"موجودی انبار", Icon:Warehouse, roles:["owner","admin","product_manager"] },
     { href:"/owner/categories", label:"دسته‌بندی‌ها", Icon:FolderTree, roles:["owner","admin","product_manager"] },
     { href:"/owner/brands", label:"برندها", Icon:Tags, roles:["owner","admin","product_manager"] },
+    { href:"/owner/marketing", label:"بازاریابی و جشنواره‌ها", Icon:Megaphone, roles:["owner","admin"] },
     { href:"/owner/orders", label:"سفارش‌ها", Icon:ClipboardList, roles:["owner","admin","order_manager"] },
     { href:"/owner/support", label:"پشتیبانی", Icon:MessageSquare, roles:["owner","admin","support_agent"] },
     { href:"/owner/settings/shipping", label:"ارسال", Icon:Truck, roles:["owner","admin"] },
@@ -51,6 +52,7 @@ export default async function OwnerLayout({ children }: Readonly<{ children: Rea
     { title: "نمای کلی", items: visibleItems.filter((item) => item.href === "/owner") },
     { title: "کاتالوگ و موجودی", items: visibleItems.filter((item) => ["/owner/products","/owner/inventory","/owner/categories","/owner/brands"].includes(item.href)) },
     { title: "فروش و مشتریان", items: visibleItems.filter((item) => ["/owner/orders","/owner/support"].includes(item.href)) },
+    { title: "رشد و بازاریابی", items: visibleItems.filter((item) => item.href === "/owner/marketing") },
     { title: "تنظیمات فروشگاه", items: visibleItems.filter((item) => ["/owner/settings/shipping","/owner/settings/payment"].includes(item.href)) },
   ].filter((section) => section.items.length > 0);
   const items = sections.flatMap((section) => section.items);

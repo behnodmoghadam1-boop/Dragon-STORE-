@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import {
   ArrowLeft, Boxes, ClipboardList, Users, Warehouse, FolderTree, Tags,
   MessageSquare, Truck, CreditCard, ShieldCheck, Activity,
-  CheckCircle2, CircleAlert, LayoutDashboard
+  CheckCircle2, CircleAlert, LayoutDashboard, Megaphone
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
@@ -23,6 +23,7 @@ const sections = [
   { href:"/owner/inventory", title:"انبار و موجودی", description:"ورود و خروج کالا و تاریخچه گردش موجودی", Icon:Warehouse, tag:"عملیات" },
   { href:"/owner/categories", title:"دسته‌بندی‌ها", description:"ساخت دسته اصلی و زیر‌دسته‌های فروشگاه", Icon:FolderTree, tag:"ساختار" },
   { href:"/owner/brands", title:"برندها", description:"مدیریت برندها و اتصال آن‌ها به محصولات", Icon:Tags, tag:"کاتالوگ" },
+  { href:"/owner/marketing", title:"ویترین، جشنواره و وفاداری", description:"مدیریت برندهای صفحه اول، پیشنهادهای مناسبتی، تخفیف‌ها و کدهای مشتریان وفادار", Icon:Megaphone, tag:"رشد فروش" },
   { href:"/owner/orders", title:"سفارش‌ها", description:"آماده‌سازی، ارسال، رهگیری و وضعیت سفارش", Icon:ClipboardList, tag:"فروش" },
   { href:"/owner/support", title:"پشتیبانی مشتریان", description:"درخواست‌های مشتری و پاسخ‌های پشتیبانی", Icon:MessageSquare, tag:"ارتباط" },
   { href:"/owner/settings/shipping", title:"تنظیمات ارسال", description:"تعیین هزینه ارسال پیش از پذیرش سفارش", Icon:Truck, tag:"تنظیمات" },

@@ -13,6 +13,9 @@ type Category = { id: string; name: string; slug: string; parent_id: string | nu
 type Product = { id: string; name: string; slug: string; summary: string | null; category_id: string | null };
 type Variant = { product_id: string; price_toman: number | string; stock_quantity: number; price_source_url: string | null };
 type ProductImage = { product_id: string; storage_path: string; is_primary: boolean; sort_order: number };
+type Brand = { id: string; name: string; slug: string; logo_path: string | null; show_on_home: boolean; sort_order: number };
+type StoreCampaign = { id: string; title: string; slug: string; description: string | null; image_url: string | null; video_url: string | null; campaign_type: "occasion" | "sale"; accent_color: string; default_discount_percent: number; sort_order: number; starts_at: string | null; ends_at: string | null };
+type CampaignProduct = { campaign_id: string; product_id: string; sort_order: number; discount_percent: number; products: Product | Product[] | null };
 
 const labels: Record<string,string> = {
   "mobile-phones":"گوشی موبایل","gaming-consoles":"کنسول بازی","computer-components":"قطعات کامپیوتر",
@@ -34,23 +37,41 @@ const featuredOrder = [
 
 export default async function HomePage() {
   let categories: Category[] = [], products: Product[] = [];
+  let brands: Brand[] = [], campaigns: StoreCampaign[] = [], campaignProductRows: CampaignProduct[] = [];
   let variants: Variant[] = [], images: ProductImage[] = [];
   let getImageUrl: ((path: string) => string) | null = null;
   try {
     const supabase = await createClient();
-    const [c, p] = await Promise.all([
+    const [c, p, b, cm] = await Promise.all([
       supabase.from("categories").select("id,name,slug,parent_id").eq("is_active", true).order("sort_order").limit(100),
       supabase.from("products").select("id,name,slug,summary,category_id").eq("status","active").order("created_at",{ascending:false}).limit(250),
+      supabase.from("brands").select("id,name,slug,logo_path,show_on_home,sort_order").eq("is_active",true).eq("show_on_home",true).order("sort_order").order("name").limit(16),
+      supabase.from("storefront_campaigns").select("id,title,slug,description,image_url,video_url,campaign_type,accent_color,default_discount_percent,sort_order,starts_at,ends_at").eq("is_active",true).order("sort_order").limit(12),
     ]);
-    categories = c.data ?? []; products = p.data ?? [];
+    categories = c.data ?? []; products = p.data ?? []; brands = b.data ?? [];
+    const now = Date.now();
+    campaigns = (cm.data ?? []).filter((campaign) =>
+      (!campaign.starts_at || new Date(campaign.starts_at).getTime() <= now)
+      && (!campaign.ends_at || new Date(campaign.ends_at).getTime() > now)
+    );
+    const campaignIds = campaigns.map((campaign) => campaign.id);
+    if (campaignIds.length) {
+      const { data: campaignRows } = await supabase.from("storefront_campaign_products")
+        .select("campaign_id,product_id,sort_order,discount_percent,products(id,name,slug,summary,category_id)")
+        .in("campaign_id",campaignIds).order("sort_order");
+      campaignProductRows = (campaignRows ?? []) as CampaignProduct[];
+    }
     const rank = new Map(featuredOrder.map((slug, i) => [slug, i] as const));
     products.sort((a,b) => (rank.get(a.slug) ?? 100) - (rank.get(b.slug) ?? 100));
     products = products.slice(0, 12);
-    const ids = products.map(x => x.id);
-    if (ids.length) {
+    const allIds = [...new Set([
+      ...products.map((x) => x.id),
+      ...campaignProductRows.map((row) => row.product_id),
+    ])];
+    if (allIds.length) {
       const [v, im] = await Promise.all([
-        supabase.from("product_variants").select("product_id,price_toman,stock_quantity,price_source_url").in("product_id",ids).eq("is_active",true).order("price_toman"),
-        supabase.from("product_images").select("product_id,storage_path,is_primary,sort_order").in("product_id",ids).order("is_primary",{ascending:false}).order("sort_order"),
+        supabase.from("product_variants").select("product_id,price_toman,stock_quantity,price_source_url").in("product_id",allIds).eq("is_active",true).order("price_toman"),
+        supabase.from("product_images").select("product_id,storage_path,is_primary,sort_order").in("product_id",allIds).order("is_primary",{ascending:false}).order("sort_order"),
       ]);
       variants = v.data ?? []; images = im.data ?? [];
       getImageUrl = path => supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
@@ -60,6 +81,33 @@ export default async function HomePage() {
   variants.forEach(v => variantMap.set(v.product_id, [...(variantMap.get(v.product_id) ?? []), v]));
   const imageMap = new Map<string, ProductImage>();
   images.forEach(im => { if (!imageMap.has(im.product_id)) imageMap.set(im.product_id, im); });
+  const visibleBrands = [...brands].sort((a,b)=>a.sort_order-b.sort_order || a.name.localeCompare(b.name));
+  const campaignCards = campaigns.map((campaign) => {
+    const rows = campaignProductRows.filter((row) => row.campaign_id === campaign.id);
+    const items = rows.flatMap((row) => {
+      const product = Array.isArray(row.products) ? row.products[0] : row.products;
+      if (!product) return [];
+      const productVariants = variantMap.get(product.id) ?? [];
+      const variant = productVariants[0];
+      const basePrice = variant ? Number(variant.price_toman) : null;
+      const discountPercent = campaign.campaign_type === "sale" && !variant?.price_source_url ? Number(row.discount_percent) : 0;
+      const price = basePrice !== null && discountPercent > 0 ? Math.round(basePrice * (100 - discountPercent) / 100) : basePrice;
+      const dbImage = imageMap.get(product.id);
+      const dbSrc = dbImage && getImageUrl ? getImageUrl(dbImage.storage_path) : null;
+      const fallback = getProductFallbackImage(product.slug);
+      return [{
+        product,
+        src: dbSrc || fallback?.src || null,
+        fallbackSrc: fallback?.src,
+        price,
+        originalPrice: discountPercent > 0 ? basePrice : null,
+        discountPercent,
+        priceLabel: variant?.price_source_url ? "قیمت مرجع بازار" : "قیمت فروش",
+        stock: productVariants.reduce((total,row) => total + Number(row.stock_quantity || 0),0),
+      }];
+    });
+    return { ...campaign, items };
+  }).filter((campaign) => campaign.items.length > 0);
   const categoryBySlug = new Map(categories.map(c => [c.slug,c]));
   const popularCategories = popularCategorySlugs.map(slug => categoryBySlug.get(slug)).filter((c): c is Category => Boolean(c));
   const heroSlides = products.slice(0, 5).map((product, index) => {
@@ -118,6 +166,17 @@ export default async function HomePage() {
           })}
         </HorizontalRail>
       </section>
+
+      {visibleBrands.length > 0 && <section className="store-section-enter mt-7 rounded-[24px] border border-[#dcece9] bg-white p-4 shadow-[0_12px_34px_-30px_rgba(7,138,139,.4)] sm:p-5">
+        <div className="mb-3 flex items-end justify-between gap-3"><div><p className="text-[9px] font-black tracking-[.18em] text-[#078a8b]">SHOP BY BRAND</p><h2 className="mt-1 text-base font-black sm:text-lg">خرید بر اساس برند</h2><p className="mt-1 text-[10px] text-slate-400">برند را انتخاب کن و مستقیم محصولات همان شرکت را ببین.</p></div><Link href="/products" className="text-[10px] font-bold text-[#078a8b]">همه محصولات</Link></div>
+        <HorizontalRail label="برندهای فروشگاه" autoPlay intervalMs={4200}>
+          {visibleBrands.map((brand) => <Link key={brand.id} href={"/brand/"+brand.slug} className="group flex w-[132px] shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-2xl border border-[#e2eceb] bg-gradient-to-br from-white to-[#f2faf9] px-3 py-4 transition hover:-translate-y-1 hover:border-[#8bded8] hover:shadow-lg sm:w-[158px]">
+            <span className="grid size-14 place-items-center rounded-2xl border border-[#e4eeee] bg-white text-center text-sm font-black text-[#12383b] shadow-sm transition group-hover:bg-[#0b2428] group-hover:text-[#9af7ed]">{brand.slug === "apple" ? "A" : brand.slug === "samsung" ? "S" : brand.slug === "xiaomi" ? "Mi" : brand.slug === "google" ? "G" : brand.name.slice(0,2).toUpperCase()}</span>
+            <b className="text-xs text-[#26383b] group-hover:text-[#078a8b]">{brand.name}</b>
+            <span className="text-[9px] text-[#94a2a3]">مشاهده محصولات <span aria-hidden="true">←</span></span>
+          </Link>)}
+        </HorizontalRail>
+      </section>}
     </div>
 
     <section className="store-section-enter mt-8 border-y border-[#e1eceb] bg-white py-7 sm:py-9">
@@ -152,6 +211,22 @@ export default async function HomePage() {
         </> : <div className="rounded-xl bg-[#f8f8f8] p-8 text-center text-sm text-[#888]">در حال حاضر محصولی برای نمایش وجود ندارد.</div>}
       </div>
     </section>
+
+    {campaignCards.map((campaign) => <section key={campaign.id} className="store-section-enter mt-8 border-y border-[#e1eceb] bg-white py-7 sm:py-9">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-7">
+        <div className="relative isolate mb-5 overflow-hidden rounded-[24px] bg-[#0b2428] p-5 text-white sm:p-7" style={{ backgroundColor: campaign.accent_color }}>
+          {campaign.image_url && <div className="absolute inset-0 -z-10 bg-cover bg-center opacity-30" style={{ backgroundImage: "url(" + campaign.image_url + ")" }}/>}
+          {campaign.video_url && <video src={campaign.video_url} autoPlay muted loop playsInline preload="metadata" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-25"/>}
+          <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
+            <div><p className="text-[9px] font-black tracking-[.2em] text-[#a2fff5]">{campaign.campaign_type === "sale" ? "SPECIAL SALE" : "CURATED OCCASION"}</p><h2 className="mt-2 text-xl font-black sm:text-2xl">{campaign.title}</h2><p className="mt-2 max-w-2xl text-xs leading-6 text-white/75">{campaign.description || "منتخب محصولات ویژه برای انتخاب و خرید آسان‌تر."}</p></div>
+            {campaign.campaign_type === "sale" && <span className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-black text-[#c8fffa]">جشنواره تخفیف</span>}
+          </div>
+        </div>
+        <HorizontalRail label={"محصولات " + campaign.title} className="campaign-products-rail">
+          {campaign.items.map((item) => <div key={item.product.id} className="w-[190px] shrink-0 snap-start sm:w-[230px] lg:w-[250px]"><ProductCard {...item}/></div>)}
+        </HorizontalRail>
+      </div>
+    </section>)}
 
     <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-3 px-4 py-6 sm:grid-cols-4 sm:px-7">
       <div className="flex items-center gap-2 rounded-lg bg-white p-3"><Truck className="text-[#078a8b]" size={20}/><span className="text-[9px] font-bold sm:text-[10px]">اطلاعات ارسال شفاف</span></div>
