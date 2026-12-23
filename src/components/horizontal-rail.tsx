@@ -17,7 +17,6 @@ export default function HorizontalRail({
   intervalMs?: number;
 }) {
   const railRef = useRef<HTMLDivElement>(null);
-  const nextIndexRef = useRef(0);
   const [paused, setPaused] = useState(false);
   const itemCount = Children.count(children);
 
@@ -28,13 +27,21 @@ export default function HorizontalRail({
       if (!rail) return;
       const items = Array.from(rail.children) as HTMLElement[];
       if (items.length < 2) return;
-      const next = (nextIndexRef.current + 1) % items.length;
-      nextIndexRef.current = next;
-      items[next]?.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "start",
-      });
+
+      const firstItem = items[0];
+      const gapValue = window.getComputedStyle(rail).columnGap || window.getComputedStyle(rail).gap || "0px";
+      const gap = Number.parseFloat(gapValue) || 0;
+      const distance = (firstItem?.getBoundingClientRect().width || 220) + gap;
+      const maxScroll = Math.max(0, rail.scrollWidth - rail.clientWidth);
+      const currentScroll = Math.abs(rail.scrollLeft);
+
+      // RTL browsers use a negative scrollLeft while moving from the right edge to the left.
+      // Reset at the end; otherwise advance only along X and never call scrollIntoView.
+      if (maxScroll > 0 && currentScroll >= maxScroll - 3) {
+        rail.scrollTo({ left: 0, top: 0, behavior: "smooth" });
+      } else {
+        rail.scrollBy({ left: -distance, top: 0, behavior: "smooth" });
+      }
     }, intervalMs);
     return () => window.clearInterval(timer);
   }, [autoPlay, paused, itemCount, intervalMs]);
@@ -43,11 +50,7 @@ export default function HorizontalRail({
     const rail = railRef.current;
     if (!rail) return;
     const distance = Math.max(240, Math.round(rail.clientWidth * 0.72));
-    rail.scrollBy({ left: direction === "left" ? -distance : distance, behavior: "smooth" });
-    const items = Array.from(rail.children) as HTMLElement[];
-    if (items.length) {
-      nextIndexRef.current = Math.min(items.length - 1, Math.max(0, nextIndexRef.current + (direction === "left" ? 1 : -1)));
-    }
+    rail.scrollBy({ left: direction === "left" ? -distance : distance, top: 0, behavior: "smooth" });
   };
 
   return (
@@ -71,7 +74,7 @@ export default function HorizontalRail({
           <button type="button" onClick={() => move("left")} aria-label="حرکت به چپ" className="grid size-9 place-items-center rounded-full border border-[#dce8e7] bg-white text-[#31565a] shadow-sm transition hover:border-[#12b8b2] hover:bg-[#effbfa] hover:text-[#078a8b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#078a8b]"><ChevronLeft size={17}/></button>
         </div>
       </div>
-      <div ref={railRef} dir="rtl" className="flex items-stretch gap-3 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory touch-pan-x">
+      <div ref={railRef} dir="rtl" className="flex items-stretch gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory touch-pan-x">
         {children}
       </div>
     </section>
