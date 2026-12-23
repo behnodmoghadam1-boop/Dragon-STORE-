@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
+import { isIP } from "node:net";
 import { cookies, headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
@@ -9,6 +10,26 @@ const VAULT_COOKIE_PATH = "/owner/vault";
 const VAULT_SESSION_SECONDS = 15 * 60;
 
 type StoredHash = { salt: Buffer; hash: Buffer };
+
+export function isVaultEnabled(): boolean {
+  if (process.env.DRAGON_VAULT_ENABLED !== "true") return false;
+  const configuredOrigin = process.env.DRAGON_VAULT_PUBLIC_ORIGIN?.trim();
+  if (!configuredOrigin) return false;
+
+  try {
+    const origin = new URL(configuredOrigin);
+    return origin.protocol === "https:"
+      && !origin.username
+      && !origin.password
+      && !origin.search
+      && !origin.hash
+      && origin.pathname === "/"
+      && isIP(origin.hostname) === 0
+      && origin.hostname !== "localhost";
+  } catch {
+    return false;
+  }
+}
 
 function getStoredHash(): StoredHash | null {
   const value = process.env.DRAGON_VAULT_ACCESS_HASH;
@@ -19,9 +40,14 @@ function getStoredHash(): StoredHash | null {
 }
 
 export async function isVaultSecureTransport(): Promise<boolean> {
+  if (!isVaultEnabled()) return false;
   const headerStore = await headers();
+  const configuredOrigin = process.env.DRAGON_VAULT_PUBLIC_ORIGIN!;
+  const expectedHost = new URL(configuredOrigin).host.toLowerCase();
+  const requestHost = (headerStore.get("x-forwarded-host") ?? headerStore.get("host") ?? "")
+    .split(",")[0].trim().toLowerCase();
   const proto = (headerStore.get("x-forwarded-proto") ?? "").split(",")[0].trim().toLowerCase();
-  if (proto === "https") return true;
+  if (proto === "https" && requestHost === expectedHost) return true;
   if (process.env.NODE_ENV !== "production") {
     const host = (headerStore.get("host") ?? "").toLowerCase();
     return host.startsWith("localhost") || host.startsWith("127.0.0.1");
@@ -30,6 +56,7 @@ export async function isVaultSecureTransport(): Promise<boolean> {
 }
 
 export async function getVaultOwner() {
+  if (!isVaultEnabled()) throw new Error("vault_disabled");
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) throw new Error("vault_auth_required");
@@ -50,6 +77,7 @@ function sessionSignature(userId: string, expiresAt: number, storedHash: Buffer)
 }
 
 export async function setVaultSession(userId: string): Promise<void> {
+  if (!isVaultEnabled()) throw new Error("vault_disabled");
   const stored = getStoredHash();
   if (!stored || !(await isVaultSecureTransport())) throw new Error("vault_not_configured_or_insecure");
   const expiresAt = Date.now() + VAULT_SESSION_SECONDS * 1000;
@@ -78,6 +106,7 @@ export async function clearVaultSession(): Promise<void> {
 }
 
 export async function hasVaultSession(userId: string): Promise<boolean> {
+  if (!isVaultEnabled()) return false;
   const stored = getStoredHash();
   if (!stored || !(await isVaultSecureTransport())) return false;
   const cookieStore = await cookies();
@@ -92,6 +121,7 @@ export async function hasVaultSession(userId: string): Promise<boolean> {
 }
 
 export async function requireUnlockedVault() {
+  if (!isVaultEnabled()) throw new Error("vault_disabled");
   if (!(await isVaultSecureTransport())) throw new Error("vault_https_required");
   const { supabase, user } = await getVaultOwner();
   const { data: assurance, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -101,6 +131,6 @@ export async function requireUnlockedVault() {
 }
 
 export function isVaultPasswordConfigured(): boolean {
-  return getStoredHash() !== null;
+  return isVaultEnabled() && getStoredHash() !== null;
 }
 
