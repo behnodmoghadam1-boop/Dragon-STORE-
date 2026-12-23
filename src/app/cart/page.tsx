@@ -62,7 +62,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
 
         {error ? <p className="mt-7 rounded-xl bg-red-50 p-5 text-sm text-[#078a8b]">دریافت سبد خرید ناموفق بود.</p> : !rows.length ? (
           <div className="mt-6 rounded-[24px] border border-dashed border-[#dce8e7] bg-white px-6 py-14 text-center">
-            <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#e8f8f6] text-[#a71925]"><PackageOpen size={30} /></span>
+            <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#e8f8f6] text-[#078a8b]"><PackageOpen size={30} /></span>
             <h2 className="mt-5 text-lg font-black">سبد خریدت هنوز خالی است</h2>
             <p className="mt-2 text-sm text-[#858d96]">از کاتالوگ دیدن کن و مدل موردنظرت را انتخاب کن.</p>
             <Link href="/products" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#078a8b] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#087f82]">مشاهده محصولات <ArrowRight size={15} /></Link>
@@ -92,23 +92,23 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
                         <input type="hidden" name="cartItemId" value={row.id} />
                         <label className="text-xs text-[#7f8790]" htmlFor={"qty-" + row.id}>تعداد</label>
                         <input id={"qty-" + row.id} name="quantity" type="number" min="1" max={Math.min(50, row.variant?.stock_quantity ?? 50)} defaultValue={row.quantity} className="w-20 rounded-lg border border-[#dce8e7] px-2 py-2 text-center text-sm" />
-                        <button className="rounded-lg border border-[#e3e1db] px-3 py-2 text-xs font-bold transition hover:border-[#078a8b] hover:text-[#a71925]">به‌روزرسانی</button>
+                        <button className="rounded-lg border border-[#dce8e7] px-3 py-2 text-xs font-bold transition hover:border-[#078a8b] hover:text-[#078a8b]">به‌روزرسانی</button>
                       </form>
-                      <form action={removeCartItem}><input type="hidden" name="cartItemId" value={row.id} /><button className="inline-flex items-center gap-1 text-xs font-bold text-[#a71925]"><Trash2 size={14} /> حذف کالا</button></form>
+                      <form action={removeCartItem}><input type="hidden" name="cartItemId" value={row.id} /><button className="inline-flex items-center gap-1 text-xs font-bold text-[#078a8b]"><Trash2 size={14} /> حذف کالا</button></form>
                     </div>
                   </article>
                 );
               })}
             </section>
 
-            <aside className="h-fit rounded-2xl border border-[#e9e7e1] bg-white p-5 lg:sticky lg:top-28">
+            <aside className="h-fit rounded-2xl border border-[#e3eceb] bg-white p-5 lg:sticky lg:top-28">
               <h2 className="font-black">خلاصه سفارش</h2>
               <div className="mt-5 flex justify-between text-sm"><span className="text-[#7f8790]">جمع کالاها</span><b className="tabular-nums">{total.toLocaleString("fa-IR")} تومان</b></div>
               <div className="mt-3 flex justify-between text-xs"><span className="text-[#9298a0]">هزینه ارسال</span><span className="text-[#9298a0]">در مرحله بعد محاسبه می‌شود</span></div>
               {invalid && <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-6 text-red-800">موجودی یا وضعیت یکی از کالاها تغییر کرده است. پیش از ادامه، سبد را اصلاح کن.</p>}
-              <Link aria-disabled={invalid} href={invalid ? "/cart" : "/checkout"} className={"mt-5 block rounded-xl px-4 py-3.5 text-center text-sm font-bold text-white transition " + (invalid ? "pointer-events-none bg-[#b8b8b8]" : "bg-[#a71925] hover:bg-[#87131d]")}>ادامه و ثبت سفارش</Link>
+              <Link aria-disabled={invalid} href={invalid ? "/cart" : "/checkout"} className={"mt-5 block rounded-xl px-4 py-3.5 text-center text-sm font-bold text-white transition " + (invalid ? "pointer-events-none bg-[#b8b8b8]" : "bg-[#078a8b] hover:bg-[#087f82]")}>ادامه و ثبت سفارش</Link>
               <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#f0f8f7] p-3 text-[10px] leading-6 text-[#7e858e]"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-[#078a8b]" /> موجودی کالا هنگام ثبت نهایی سفارش دوباره بررسی می‌شود.</div>
-              <Link href="/products" className="mt-4 block text-center text-xs font-bold text-[#717984] hover:text-[#a71925]">بازگشت به فروشگاه</Link>
+              <Link href="/products" className="mt-4 block text-center text-xs font-bold text-[#717984] hover:text-[#078a8b]">بازگشت به فروشگاه</Link>
             </aside>
           </div>
         )}
