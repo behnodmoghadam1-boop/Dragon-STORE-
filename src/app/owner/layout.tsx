@@ -38,7 +38,7 @@ export default async function OwnerLayout({ children }: Readonly<{ children: Rea
   const allItems = [
     { href:"/owner", label:"داشبورد", Icon:LayoutDashboard, roles:["owner","admin"] },
     { href:"/owner/products", label:"محصولات", Icon:Boxes, roles:["owner","admin","product_manager"] },
-    { href:"/owner/inventory", label:"موجودی انبار", Icon:Warehouse, roles:["owner","admin","product_manager","order_manager"] },
+    { href:"/owner/inventory", label:"موجودی انبار", Icon:Warehouse, roles:["owner","admin","product_manager"] },
     { href:"/owner/categories", label:"دسته‌بندی‌ها", Icon:FolderTree, roles:["owner","admin","product_manager"] },
     { href:"/owner/brands", label:"برندها", Icon:Tags, roles:["owner","admin","product_manager"] },
     { href:"/owner/orders", label:"سفارش‌ها", Icon:ClipboardList, roles:["owner","admin","order_manager"] },
