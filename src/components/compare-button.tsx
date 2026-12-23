@@ -47,7 +47,12 @@ export default function CompareButton({
       return;
     }
 
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      setMessage("ذخیره مقایسه در این مرورگر در دسترس نیست.");
+      return;
+    }
     setSelected(next.includes(slug));
     setMessage("");
     router.push(next.length ? "/compare?ids=" + encodeURIComponent(next.join(",")) : "/compare");
