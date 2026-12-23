@@ -1,9 +1,9 @@
 import "server-only";
 
 import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
-import { isIP } from "node:net";
 import { cookies, headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { isVaultPublicOriginConfigured } from "@/lib/vault/config";
 
 const VAULT_COOKIE = "__Secure-dragon-vault";
 const VAULT_COOKIE_PATH = "/owner/vault";
@@ -12,23 +12,7 @@ const VAULT_SESSION_SECONDS = 15 * 60;
 type StoredHash = { salt: Buffer; hash: Buffer };
 
 export function isVaultEnabled(): boolean {
-  if (process.env.DRAGON_VAULT_ENABLED !== "true") return false;
-  const configuredOrigin = process.env.DRAGON_VAULT_PUBLIC_ORIGIN?.trim();
-  if (!configuredOrigin) return false;
-
-  try {
-    const origin = new URL(configuredOrigin);
-    return origin.protocol === "https:"
-      && !origin.username
-      && !origin.password
-      && !origin.search
-      && !origin.hash
-      && origin.pathname === "/"
-      && isIP(origin.hostname) === 0
-      && origin.hostname !== "localhost";
-  } catch {
-    return false;
-  }
+  return isVaultPublicOriginConfigured();
 }
 
 function getStoredHash(): StoredHash | null {
