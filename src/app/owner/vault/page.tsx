@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import {
   LockKeyhole, ShieldCheck, Database, Github, Server, Globe, KeyRound,
   ArrowUpRight, CircleAlert, CheckCircle2, Clock3, ClipboardCheck,
-  Plus, FileCheck2, History, LogOut, RefreshCw
+  Plus, FileCheck2, History, LogOut
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import {
