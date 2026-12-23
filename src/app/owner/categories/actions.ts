@@ -63,3 +63,53 @@ export async function updateCategoryVideo(formData: FormData) {
   if (error) redirect("/owner/categories?error=save");
   redirect("/owner/categories?videoSaved=1");
 }
+
+
+export async function updateCategory(formData: FormData) {
+  const id = String(formData.get("categoryId") ?? "");
+  const name = String(formData.get("name") ?? "").trim();
+  const slug = String(formData.get("slug") ?? "").trim().toLowerCase();
+  const description = String(formData.get("description") ?? "").trim();
+  const parentId = String(formData.get("parentId") ?? "").trim() || null;
+  const sortOrder = Number(formData.get("sortOrder") ?? 100);
+  const isActive = String(formData.get("isActive") ?? "") === "true";
+
+  if (!uuidPattern.test(id) || name.length < 2 || name.length > 100
+    || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 120
+    || description.length > 500 || !Number.isInteger(sortOrder)
+    || sortOrder < 0 || sortOrder > 9999
+    || (parentId && (!uuidPattern.test(parentId) || parentId === id))) {
+    redirect("/owner/categories?error=invalid");
+  }
+
+  const supabase = await requireCatalogManager();
+  const { data: current } = await supabase.from("categories")
+    .select("id,parent_id").eq("id", id).maybeSingle();
+  if (!current) redirect("/owner/categories?error=save");
+
+  if (parentId) {
+    const { data: parent } = await supabase.from("categories")
+      .select("id,parent_id,is_active").eq("id", parentId).maybeSingle();
+    if (!parent || !parent.is_active || parent.parent_id) redirect("/owner/categories?error=parent");
+    if (!current.parent_id) {
+      const { count: childCount } = await supabase.from("categories")
+        .select("id", { count: "exact", head: true }).eq("parent_id", id);
+      if ((childCount ?? 0) > 0) redirect("/owner/categories?error=parent");
+    }
+  }
+
+  const { error } = await supabase.from("categories").update({
+    name, slug, description: description || null, parent_id: parentId,
+    is_active: isActive, sort_order: sortOrder,
+  }).eq("id", id);
+
+  if (error) redirect("/owner/categories?error=" + (error.code === "23505" ? "duplicate" : "save"));
+
+  // Turning off a parent also hides its children from the public catalog.
+  if (!isActive && !current.parent_id) {
+    const { error: childrenError } = await supabase.from("categories")
+      .update({ is_active: false }).eq("parent_id", id);
+    if (childrenError) redirect("/owner/categories?error=save");
+  }
+  redirect("/owner/categories?updated=1");
+}
