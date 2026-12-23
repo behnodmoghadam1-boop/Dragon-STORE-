@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   LayoutDashboard, Boxes, Warehouse, FolderTree, Tags, ClipboardList,
-  MessageSquare, Truck, CreditCard, ShieldCheck, Store, Megaphone
+  MessageSquare, Truck, CreditCard, ShieldCheck, Store, Megaphone, Mail
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
@@ -46,6 +46,7 @@ export default async function OwnerLayout({ children }: Readonly<{ children: Rea
     { href:"/owner/support", label:"پشتیبانی", Icon:MessageSquare, roles:["owner","admin","support_agent"] },
     { href:"/owner/settings/shipping", label:"ارسال", Icon:Truck, roles:["owner","admin"] },
     { href:"/owner/settings/payment", label:"درگاه پرداخت", Icon:CreditCard, roles:["owner","admin"] },
+    { href:"/owner/settings/communications", label:"ارتباطات و پیامک", Icon:Mail, roles:["owner","admin"] },
   ];
   const visibleItems = allItems.filter((item) => item.roles.includes(role));
   const sections = [
@@ -53,7 +54,7 @@ export default async function OwnerLayout({ children }: Readonly<{ children: Rea
     { title: "کاتالوگ و موجودی", items: visibleItems.filter((item) => ["/owner/products","/owner/inventory","/owner/categories","/owner/brands"].includes(item.href)) },
     { title: "فروش و مشتریان", items: visibleItems.filter((item) => ["/owner/orders","/owner/support"].includes(item.href)) },
     { title: "رشد و بازاریابی", items: visibleItems.filter((item) => item.href === "/owner/marketing") },
-    { title: "تنظیمات فروشگاه", items: visibleItems.filter((item) => ["/owner/settings/shipping","/owner/settings/payment"].includes(item.href)) },
+    { title: "تنظیمات فروشگاه", items: visibleItems.filter((item) => ["/owner/settings/shipping","/owner/settings/payment","/owner/settings/communications"].includes(item.href)) },
   ].filter((section) => section.items.length > 0);
   const items = sections.flatMap((section) => section.items);
 

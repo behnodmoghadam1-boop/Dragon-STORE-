@@ -124,13 +124,16 @@ export default async function AccountPage({
           <form action={saveAccountProfile} className="grid gap-4 sm:grid-cols-2">
             <label className="grid gap-1.5 text-xs font-semibold text-slate-600">نام و نام خانوادگی<input name="fullName" required minLength={2} maxLength={120} defaultValue={profile?.full_name ?? ""} placeholder="نام کامل" className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-normal text-[#172326]"/></label>
             <label className="grid gap-1.5 text-xs font-semibold text-slate-600">کد ملی (برای ثبت سفارش)<input name="nationalCode" minLength={10} maxLength={10} inputMode="numeric" dir="ltr" defaultValue={profile?.national_code ?? ""} placeholder="۰۰۱۲۳۴۵۶۷۸" className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-left text-sm font-normal text-[#172326]"/><span className="text-[10px] font-normal text-slate-400">برای تکمیل خرید، کد ملی معتبر لازم است.</span></label>
-            <div className="grid gap-1.5 text-xs font-semibold text-slate-600">شماره همراه تأییدشده
-              {user.phone_confirmed_at && user.phone ? <div dir="ltr" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-left text-sm text-emerald-800">{user.phone} · تأیید شده</div> : <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs leading-6 text-amber-900">برای ثبت سفارش، شماره موبایل باید با کد پیامکی تأیید شود.</div>}
-            </div>
             <div className="grid gap-1.5 text-xs font-semibold text-slate-600">ایمیل حساب<div dir="ltr" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-left text-sm font-normal text-slate-600">{user.email}</div></div>
             <div className="sm:col-span-2"><button className="rounded-xl bg-[#0b2428] px-5 py-3 text-xs font-bold text-white transition hover:bg-black">ذخیره اطلاعات حساب</button></div>
           </form>
-          {!user.phone_confirmed_at && <div className="mt-5"><PhoneOtpPanel mode="link" initialPhone={profile?.phone ?? ""}/></div>}
+          <div className="mt-5">
+            <PhoneOtpPanel
+              mode="link"
+              initialPhone={user.phone ?? profile?.phone ?? ""}
+              isPhoneVerified={Boolean(user.phone && user.phone_confirmed_at)}
+            />
+          </div>
           <p className="mt-5 flex items-start gap-2 rounded-xl bg-slate-50 p-4 text-[10px] leading-6 text-slate-500"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-[#078a8b]"/> اطلاعات حساب و نشانی فقط برای کاربر واردشده قابل ویرایش است؛ سطح دسترسی مدیریتی از این فرم قابل تغییر نیست.</p>
         </section>
 

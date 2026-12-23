@@ -121,7 +121,7 @@ export default async function OwnerMarketingPage({
                 <label className="grid gap-1.5 text-xs font-bold">حداقل سفارش پرداخت‌شده<input name="minOrders" type="number" min="1" max="30" defaultValue="2" required className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal"/></label>
               </div>
               <label className="grid gap-1.5 text-xs font-bold">اعتبار کد (روز)<input name="expiryDays" type="number" min="1" max="365" defaultValue="14" className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal"/></label>
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[10px] leading-6 text-amber-900">کدها به حساب مشتریان اختصاص داده می‌شوند. ارسال پیامک واقعی تا اتصال و انتخاب سرویس پیامکی فروشگاه فعال نخواهد شد؛ در این مرحله هیچ پیامکی به‌عنوان ارسال‌شده ثبت نمی‌شود.</div>
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[10px] leading-6 text-amber-900">کدها به حساب مشتریان اختصاص داده می‌شوند و بخش پیامک حذف نشده است. ارسال پیامک واقعی پس از انتخاب ارائه‌دهنده و اتصال آداپتور API آن فعال می‌شود؛ تا آن زمان هیچ پیامکی به‌عنوان ارسال‌شده ثبت نمی‌شود. <a href="/owner/settings/communications" className="font-black underline underline-offset-2">مشاهده تنظیمات ایمیل و پیامک</a></div>
               <button className="rounded-xl bg-[#0b2428] px-5 py-3 text-xs font-black text-white transition hover:bg-black">ساخت و اختصاص کد به مشتریان واجد شرایط</button>
             </form>
           </section>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   ArrowLeft, Boxes, ClipboardList, Users, Warehouse, FolderTree, Tags,
-  MessageSquare, Truck, CreditCard, ShieldCheck, Activity,
+  MessageSquare, Truck, CreditCard, ShieldCheck, Activity, Mail,
   CheckCircle2, CircleAlert, LayoutDashboard, Megaphone
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -28,6 +28,7 @@ const sections = [
   { href:"/owner/support", title:"پشتیبانی مشتریان", description:"درخواست‌های مشتری و پاسخ‌های پشتیبانی", Icon:MessageSquare, tag:"ارتباط" },
   { href:"/owner/settings/shipping", title:"تنظیمات ارسال", description:"تعیین هزینه ارسال پیش از پذیرش سفارش", Icon:Truck, tag:"تنظیمات" },
   { href:"/owner/settings/payment", title:"درگاه پرداخت", description:"وضعیت اتصال، callback و تست پرداخت", Icon:CreditCard, tag:"تنظیمات" },
+  { href:"/owner/settings/communications", title:"ایمیل، پیامک و کد تأیید", description:"وضعیت ورود ایمیلی، OTP پیامکی، اعلان سفارش و آماده‌سازی سرویس‌های ارتباطی", Icon:Mail, tag:"ارتباطات" },
 ];
 
 export default async function OwnerPage() {
