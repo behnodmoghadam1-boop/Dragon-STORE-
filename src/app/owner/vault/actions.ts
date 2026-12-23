@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { VAULT_TRANSFER_STEPS } from "@/lib/vault/constants";
 import {
@@ -62,7 +62,7 @@ async function recordEvent(
 }
 
 export async function unlockVault(_previousState: { error?: string | null }, formData: FormData): Promise<{ error?: string | null }> {
-  if (!isVaultEnabled()) notFound();
+  if (!isVaultEnabled()) redirect("/");
   if (!(await isVaultSecureTransport())) redirect(VAULT_PATH + "?error=https");
   if (!isVaultPasswordConfigured()) redirect(VAULT_PATH + "?error=setup");
   let context: Awaited<ReturnType<typeof getVaultOwner>>;
