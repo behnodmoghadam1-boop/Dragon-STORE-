@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   ArrowLeft, Boxes, ClipboardList, Users, Warehouse, FolderTree, Tags,
-  MessageSquare, Truck, CreditCard, ShieldCheck, LockKeyhole, Activity,
+  MessageSquare, Truck, CreditCard, ShieldCheck, Activity,
   CheckCircle2, CircleAlert, LayoutDashboard
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -76,13 +76,6 @@ export default async function OwnerPage() {
           </Link>)}
         </div>
       </section>
-
-      {profile.role==="owner"&&<section className="mt-6 overflow-hidden rounded-3xl border border-[#124b4d] bg-[#0b1c20] text-white">
-        <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-7">
-          <div className="flex items-start gap-4"><span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-[#2ed2c7]/30 bg-[#0e3337] text-[#88f3e9]"><LockKeyhole size={23}/></span><div><p className="text-[9px] font-black tracking-[.2em] text-[#89eee5]">PRIVATE OWNER AREA</p><h2 className="mt-1 text-lg font-black">DRAGON VAULT</h2><p className="mt-2 max-w-2xl text-[10px] leading-6 text-white/60">فهرست دارایی‌های فنی، وضعیت زیرساخت، رویدادهای امنیتی و چک‌لیست تحویل سایت به خریدار. فقط مالک اصلی با HTTPS، MFA و رمز مستقل مجاز است.</p></div></div>
-          <Link href="/owner/vault" className="inline-flex items-center gap-2 rounded-xl bg-[#12b8b2] px-5 py-3 text-xs font-black text-[#062528] transition hover:bg-[#7aeee5]">ورود امن به Vault <ArrowLeft size={15}/></Link>
-        </div>
-      </section>}
 
       <section className="mt-6 grid gap-3 sm:grid-cols-2">
         <div className="flex items-start gap-3 rounded-2xl border border-[#dce8e7] bg-white p-4"><span className={"mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg "+(settings.data?.shipping_configured?"bg-emerald-50 text-emerald-600":"bg-amber-50 text-amber-700")}>{settings.data?.shipping_configured?<CheckCircle2 size={17}/>:<CircleAlert size={17}/>}</span><div><b className="text-xs">هزینه ارسال</b><p className="mt-1 text-[10px] leading-6 text-slate-500">{settings.data?.shipping_configured?"تنظیم شده است.":"هنوز تنظیم نشده؛ تا آن زمان ثبت سفارش واقعی محدود می‌ماند."}</p></div><Link href="/owner/settings/shipping" className="mr-auto text-[10px] font-bold text-[#078a8b]">تنظیم</Link></div>
