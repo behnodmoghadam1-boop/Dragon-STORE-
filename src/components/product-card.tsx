@@ -11,8 +11,9 @@ export default function ProductCard({product,src,fallbackSrc,price,priceLabel,st
   stock:number;
   brandName?:string|null;
 }) {
-  const status=stock>0?"موجود":price!==null&&price!==undefined?"ناموجود":"در حال تکمیل";
-  const statusClass=stock>0?"bg-emerald-50 text-emerald-700":price!==null&&price!==undefined?"bg-rose-50 text-rose-700":"bg-amber-50 text-amber-800";
+  const referenceOnly=priceLabel==="قیمت مرجع بازار";
+  const status=stock>0&&!referenceOnly?"قابل سفارش":stock>0?"قیمت مرجع":price!==null&&price!==undefined?"ناموجود":"در حال تکمیل";
+  const statusClass=stock>0&&!referenceOnly?"bg-emerald-50 text-emerald-700":stock>0?"bg-amber-50 text-amber-800":price!==null&&price!==undefined?"bg-rose-50 text-rose-700":"bg-amber-50 text-amber-800";
   return (
     <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#e3eceb] bg-white shadow-[0_5px_20px_-17px_rgba(15,66,68,.4)] transition duration-300 hover:-translate-y-1 hover:border-[#9ce5df] hover:shadow-[0_18px_36px_-23px_rgba(7,138,139,.32)]">
       <Link href={"/products/"+product.slug} className="flex h-full flex-col">
