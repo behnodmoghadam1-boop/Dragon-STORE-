@@ -51,17 +51,31 @@ export default async function ProductsPage({searchParams}:{searchParams:Promise<
   return <main dir="rtl" className="min-h-screen bg-[#f7f7f7] pb-24 text-[#202124] md:pb-0">
     <StoreHeader/>
     <div className="mx-auto max-w-[1440px] px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
-      <section className="flex flex-wrap items-end justify-between gap-3">
-        <div><p className="text-[9px] font-black tracking-[.2em] text-[#078a8b]">DRAGON STORE / CATALOG</p><h1 className="mt-2 text-2xl font-black sm:text-3xl">همه محصولات</h1><p className="mt-2 text-[11px] leading-6 text-[#828993] sm:text-sm">مدل‌ها را بر اساس دسته، برند و قیمت پیدا کن و مشخصاتشان را کنار هم ببین.</p></div>
-        <div className="rounded-xl border border-[#e9e9e9] bg-white px-3 py-2 text-[10px] font-bold text-[#626973]">{products.length.toLocaleString("fa-IR")} محصول</div>
+      <section className="relative isolate overflow-hidden rounded-[28px] border border-[#0b4245] bg-gradient-to-l from-[#071e24] via-[#086c70] to-[#0b3338] p-5 text-white shadow-[0_22px_50px_-36px_rgba(5,77,79,.65)] sm:p-8">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_75%_15%,rgba(105,245,230,.2),transparent_34%),radial-gradient(ellipse_at_4%_100%,rgba(255,255,255,.08),transparent_38%)]"/>
+        <div className="pointer-events-none absolute -left-12 -top-20 size-56 rounded-full border border-white/10"/>
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <p className="text-[9px] font-black tracking-[.2em] text-[#a2fff5]">DRAGON STORE / DIGITAL & TECH</p>
+            <h1 className="mt-2 text-2xl font-black sm:text-3xl">همه محصولات</h1>
+            <p className="mt-2 text-[11px] leading-7 text-white/75 sm:text-sm">موبایل، کالای دیجیتال، گیمینگ، لپ‌تاپ و قطعات کامپیوتر؛ دسته موردنظرت را انتخاب کن و مدل‌ها را با هم مقایسه کن.</p>
+          </div>
+          <div className="rounded-2xl border border-white/15 bg-white/10 px-5 py-3 text-center backdrop-blur-sm">
+            <b className="block text-2xl font-black tabular-nums">{products.length.toLocaleString("fa-IR")}</b>
+            <span className="mt-1 block text-[9px] font-bold text-white/70">محصول در کاتالوگ</span>
+          </div>
+        </div>
       </section>
 
       <section className="mt-5">
         <div className="mb-2 flex items-center justify-between"><h2 className="text-sm font-extrabold">دسته‌بندی‌ها</h2><span className="text-[10px] text-[#969ba3]">انتخاب سریع</span></div>
         <HorizontalRail label="دسته‌بندی‌ها">
-          {roots.map(c=>{const image=getCategoryFallbackImage(c.slug);return <Link key={c.id} href={"/category/"+c.slug} className="group w-[158px] shrink-0 snap-start overflow-hidden rounded-2xl border border-[#e9e9e9] bg-white p-2.5 transition hover:-translate-y-0.5 hover:border-[#8de1da] sm:w-[184px]">
-            <CatalogImage src={image?.src} alt={image?.alt??c.name} className="aspect-[4/5] rounded-lg" imageClassName="p-2"/>
-            <span className="mt-2 block min-h-8 text-center text-[10px] font-bold leading-5 text-[#3d424a] group-hover:text-[#078a8b]">{c.name}</span>
+          {roots.map(c=>{const image=getCategoryFallbackImage(c.slug);return <Link key={c.id} href={"/category/"+c.slug} className="group w-[158px] shrink-0 snap-start overflow-hidden rounded-[22px] border border-[#dfecea] bg-white p-2.5 shadow-[0_8px_24px_-20px_rgba(8,71,73,.45)] transition duration-300 hover:-translate-y-1 hover:border-[#8bded8] hover:shadow-[0_18px_32px_-22px_rgba(7,138,139,.28)] sm:w-[194px] sm:p-3">
+            <div className="overflow-hidden rounded-[17px] border border-[#edf4f3] bg-gradient-to-br from-[#eaf7f5] via-[#fbfdfd] to-[#e6f4f2]">
+              <CatalogImage src={image?.src} alt={image?.alt??c.name} className="aspect-[5/4] w-full" imageClassName="p-2 transition-transform duration-500 group-hover:scale-110"/>
+            </div>
+            <span className="mt-3 flex min-h-8 items-center justify-between gap-2 px-1 pb-1 text-[11px] font-black leading-5 text-[#26383b] group-hover:text-[#078a8b]"><span>{c.name}</span><span className="text-[#13aaa5]">←</span></span>
+            <span className="block px-1 pb-1 text-[9px] text-[#8a9a9c]">ورود به دسته‌بندی</span>
           </Link>;})}
         </HorizontalRail>
       </section>
