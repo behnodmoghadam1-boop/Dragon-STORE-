@@ -52,6 +52,21 @@ button,a { touch-action: manipulation; }
   box-shadow: 0 14px 34px -28px rgba(8, 62, 64, .42);
 }
 
+main:not(.store-page-enter) { animation: dragon-page-enter .38s cubic-bezier(.2,.7,.2,1) both; }
+button:not(:disabled) {
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+button:not(:disabled):active { transform: translateY(1px) scale(.99); }
+input:not([type="checkbox"]):not([type="radio"]), textarea, select {
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+input:not([type="checkbox"]):not([type="radio"]):focus,
+textarea:focus, select:focus {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px rgba(18, 184, 178, .12);
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .store-page-enter,.store-section-enter,.store-card-enter,.hero-progress { animation: none !important; }
   *,*::before,*::after {
