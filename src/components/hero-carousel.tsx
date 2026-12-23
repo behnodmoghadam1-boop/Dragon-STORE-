@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import CatalogImage from "@/components/catalog-image";
 
 type HeroSlide = {
@@ -18,25 +18,20 @@ type HeroSlide = {
 
 export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const reduceMotion = useReducedMotion();
   const total = slides.length;
   const slide = slides[active] ?? slides[0];
 
   useEffect(() => {
-    if (total < 2 || paused || hovered || reduceMotion) return;
+    if (total < 2 || hovered || reduceMotion) return;
     const timer = window.setInterval(() => {
       setActive((current) => (current + 1) % total);
     }, 5200);
     return () => window.clearInterval(timer);
-  }, [total, paused, hovered, reduceMotion]);
+  }, [total, hovered, reduceMotion]);
 
   if (!slide) return null;
-
-  const go = (direction: -1 | 1) => {
-    setActive((current) => (current + direction + total) % total);
-  };
 
   return (
     <section
@@ -51,7 +46,9 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       <div className="pointer-events-none absolute -left-20 -top-28 size-72 rounded-full border border-white/10" />
       <div className="pointer-events-none absolute -left-10 -top-20 size-52 rounded-full border border-white/10" />
 
-      <div className="absolute inset-x-0 top-0 z-30 h-1 overflow-hidden bg-white/10" aria-hidden="true"><div key={slide.id} className="hero-progress h-full w-full bg-gradient-to-l from-[#8afff3] to-[#12b8b2]" style={{animationPlayState: paused || hovered ? "paused" : "running"}} /></div>
+      <div className="absolute inset-x-0 top-0 z-30 h-1 overflow-hidden bg-white/10" aria-hidden="true">
+        <div key={slide.id} className="hero-progress h-full w-full bg-gradient-to-l from-[#8afff3] to-[#12b8b2]" style={{ animationPlayState: hovered ? "paused" : "running" }} />
+      </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={slide.id}
@@ -98,27 +95,13 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       </AnimatePresence>
 
       {total > 1 && (
-        <div className="absolute inset-x-3 bottom-3 z-20 flex items-center justify-between sm:inset-x-6">
-          <div className="flex items-center gap-1.5">
-            <button type="button" onClick={() => go(-1)} aria-label="پیشنهاد قبلی" className="grid size-8 place-items-center rounded-full border border-white/20 bg-black/20 text-white transition hover:bg-white/15">
-              <ChevronRight size={16} />
-            </button>
-            <button type="button" onClick={() => go(1)} aria-label="پیشنهاد بعدی" className="grid size-8 place-items-center rounded-full border border-white/20 bg-black/20 text-white transition hover:bg-white/15">
-              <ChevronLeft size={16} />
-            </button>
-            <button type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? "ادامه حرکت خودکار" : "توقف حرکت خودکار"} className="grid size-8 place-items-center rounded-full border border-white/20 bg-black/20 text-white transition hover:bg-white/15">
-              {paused ? <Play size={14} /> : <Pause size={14} />}
-            </button>
-          </div>
-          <div className="flex items-center gap-1.5" aria-label="انتخاب اسلاید">
+        <div className="absolute inset-x-0 bottom-3 z-20 flex justify-center" aria-label="وضعیت اسلایدها">
+          <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-black/15 px-3 py-2 backdrop-blur-sm">
             {slides.map((item, index) => (
-              <button
+              <span
                 key={item.id}
-                type="button"
-                aria-label={"نمایش پیشنهاد " + (index + 1)}
-                aria-current={index === active ? "true" : undefined}
-                onClick={() => setActive(index)}
-                className={"h-1.5 rounded-full transition-all duration-300 " + (index === active ? "w-7 bg-[#83fff3]" : "w-1.5 bg-white/45 hover:bg-white/80")}
+                aria-hidden="true"
+                className={"h-1.5 rounded-full transition-all duration-500 " + (index === active ? "w-7 bg-[#83fff3]" : "w-1.5 bg-white/40")}
               />
             ))}
           </div>

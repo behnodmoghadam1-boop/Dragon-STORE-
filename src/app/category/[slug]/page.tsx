@@ -82,21 +82,34 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
     <div className="mx-auto max-w-[1440px] px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
       <nav className="mb-3 text-[10px] text-[#9299a1]"><Link href="/" className="hover:text-[#078a8b]">خانه</Link> / <span className="text-[#343a42]">{category.name}</span></nav>
 
-      <section className="relative flex min-h-[150px] items-center overflow-hidden rounded-[22px] border border-[#ececec] bg-white p-5 shadow-[0_6px_25px_rgba(20,25,32,.035)] sm:min-h-[185px] sm:px-9">
-        <div className="relative z-10 max-w-[68%] sm:max-w-[70%]">
-          <p className="text-[9px] font-black tracking-[.2em] text-[#078a8b]">DRAGON STORE / CATEGORY</p>
+      <section className="relative isolate flex min-h-[190px] items-center overflow-hidden rounded-[28px] border border-[#0b4245] bg-gradient-to-l from-[#071e24] via-[#086c70] to-[#0b3338] p-5 text-white shadow-[0_22px_50px_-36px_rgba(5,77,79,.65)] sm:min-h-[225px] sm:px-9 sm:py-8">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_20%,rgba(105,245,230,.2),transparent_34%),radial-gradient(ellipse_at_5%_100%,rgba(255,255,255,.08),transparent_38%)]"/>
+        <div className="pointer-events-none absolute -left-12 -top-20 size-56 rounded-full border border-white/10"/>
+        <div className="pointer-events-none absolute -left-3 -top-12 size-40 rounded-full border border-white/10"/>
+        <div className="relative z-10 max-w-[70%] sm:max-w-[72%]">
+          <p className="text-[9px] font-black tracking-[.2em] text-[#a2fff5]">DRAGON STORE / CATEGORY</p>
           <h1 className="mt-2 text-2xl font-black leading-[1.5] sm:text-3xl">{category.name}</h1>
-          <p className="mt-2 max-w-2xl text-[10px] leading-6 text-[#858b94] sm:text-sm sm:leading-7">{category.description||"مدل‌های این گروه را ببین، مشخصات را مقایسه کن و گزینه مناسب را پیدا کن."}</p>
+          <p className="mt-2 max-w-2xl text-[10px] leading-6 text-white/75 sm:text-sm sm:leading-7">{category.description||"مدل‌های این گروه را ببین، مشخصات را مقایسه کن و گزینه مناسب را پیدا کن."}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[9px] font-bold text-white/90">{count.toLocaleString("fa-IR")} محصول</span>
+            {parent&&<span className="rounded-full border border-[#7cebe1]/25 bg-[#7cebe1]/10 px-3 py-1.5 text-[9px] font-bold text-[#c7fff9]">{parent.name}</span>}
+            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[9px] font-bold text-white/75">بررسی و مقایسه مدل‌ها</span>
+          </div>
         </div>
-        {hero&&<div className="absolute left-2 top-1/2 h-[90%] w-[32%] -translate-y-1/2 sm:left-8 sm:w-[23%]"><CatalogImage src={hero.src} alt={hero.alt} className="h-full w-full rounded-2xl bg-transparent" imageClassName="p-1"/></div>}
+        {hero&&<div className="pointer-events-none absolute left-2 top-1/2 h-[88%] w-[30%] -translate-y-1/2 sm:left-8 sm:w-[24%]">
+          <CatalogImage src={hero.src} alt={hero.alt} className="h-full w-full rounded-2xl bg-transparent" imageClassName="p-1 drop-shadow-[0_20px_20px_rgba(0,0,0,.35)]"/>
+        </div>}
       </section>
 
       {!!railCategories.length&&<section className="mt-6">
         <div className="mb-2 flex items-center justify-between"><div><p className="text-[9px] font-black tracking-[.15em] text-[#078a8b]">EXPLORE</p><h2 className="mt-1 text-sm font-extrabold">دسته‌های مرتبط</h2></div><Link href="/products" className="text-[10px] font-bold text-[#078a8b]">همه گروه‌ها</Link></div>
         <HorizontalRail label="دسته‌های مرتبط">
-          {railCategories.map(c=>{const image=getCategoryFallbackImage(c.slug);return <Link key={c.id} href={"/category/"+c.slug} className="group w-[126px] shrink-0 snap-start overflow-hidden rounded-xl border border-[#e9e9e9] bg-white p-2.5 transition hover:-translate-y-0.5 hover:border-[#8de1da] hover:shadow-md sm:w-[184px]">
-            <CatalogImage src={image?.src} alt={image?.alt??c.name} className="aspect-[4/5] rounded-lg" imageClassName="p-2"/>
-            <span className="mt-2 block min-h-8 text-center text-[10px] font-bold leading-5 text-[#3d424a] group-hover:text-[#078a8b]">{c.name}</span>
+          {railCategories.map(c=>{const image=getCategoryFallbackImage(c.slug);return <Link key={c.id} href={"/category/"+c.slug} className="group w-[152px] shrink-0 snap-start overflow-hidden rounded-[22px] border border-[#dfecea] bg-white p-2.5 shadow-[0_8px_24px_-20px_rgba(8,71,73,.45)] transition duration-300 hover:-translate-y-1 hover:border-[#8bded8] hover:shadow-[0_18px_32px_-22px_rgba(7,138,139,.28)] sm:w-[190px] sm:p-3">
+            <div className="overflow-hidden rounded-[17px] border border-[#edf4f3] bg-gradient-to-br from-[#eaf7f5] via-[#fbfdfd] to-[#e6f4f2]">
+              <CatalogImage src={image?.src} alt={image?.alt??c.name} className="aspect-[5/4] w-full" imageClassName="p-2 transition-transform duration-500 group-hover:scale-110"/>
+            </div>
+            <span className="mt-3 flex items-center justify-between gap-2 px-1 pb-1 text-[11px] font-black leading-5 text-[#26383b] group-hover:text-[#078a8b]"><span>{c.name}</span><span className="text-[#13aaa5]">←</span></span>
+            <span className="block px-1 pb-1 text-[9px] text-[#8a9a9c]">مشاهده این گروه</span>
           </Link>;})}
         </HorizontalRail>
       </section>}
