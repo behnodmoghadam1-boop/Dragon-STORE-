@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, FolderTree, Video } from "lucide-react";
+import { ArrowRight, FolderTree } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { createCategory, updateCategory, updateCategoryVideo } from "./actions";
+import { createCategory, updateCategory } from "./actions";
+import CategoryVideoUploader from "./category-video-uploader";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "مدیریت دسته‌بندی‌ها | DRAGON STORE" };
@@ -66,16 +67,7 @@ export default async function CategoriesAdmin({
     </details>;
   }
 
-  function VideoEditor({ category }: { category: (typeof rows)[number] }) {
-    return <form action={updateCategoryVideo} className="mt-3 flex flex-wrap items-end gap-2 rounded-xl bg-slate-50 p-3">
-      <input type="hidden" name="categoryId" value={category.id}/>
-      <label className="grid min-w-0 flex-1 gap-1 text-[10px] font-bold text-slate-600">
-        ویدیوی معرفی این دسته
-        <input name="heroVideoUrl" type="url" defaultValue={category.hero_video_url ?? ""} placeholder="لینک مستقیم https://...mp4" dir="ltr" className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left text-xs font-normal"/>
-      </label>
-      <button className="inline-flex items-center gap-1 rounded-lg bg-[#087f82] px-3 py-2.5 text-[10px] font-bold text-white"><Video size={13}/> ذخیره ویدیو</button>
-    </form>;
-  }
+
 
   return <main dir="rtl" className="min-h-screen bg-[#f3f8f8] p-5 text-neutral-900 md:p-10">
     <div className="mx-auto max-w-5xl">
@@ -104,11 +96,11 @@ export default async function CategoriesAdmin({
           {roots.map((root) => <div key={root.id} className="py-4">
             <div className="flex items-center justify-between gap-3"><div><p className="font-bold">{root.name}</p><p dir="ltr" className="mt-1 text-xs text-neutral-400">{root.slug}</p></div><span className="text-xs text-neutral-500">{root.is_active ? "فعال" : "غیرفعال"}</span></div>
             <CategoryEditor category={root}/>
-            <VideoEditor category={root}/>
+            <CategoryVideoUploader categoryId={root.id} initialVideoUrl={root.hero_video_url}/>
             {rows.filter((category) => category.parent_id === root.id).map((child) => <div key={child.id} className="mr-5 mt-4 border-r-2 border-neutral-100 pr-4">
               <div><p className="text-sm font-bold">{child.name}</p><p dir="ltr" className="mt-1 text-xs text-neutral-400">{child.slug}</p></div>
               <CategoryEditor category={child}/>
-              <VideoEditor category={child}/>
+              <CategoryVideoUploader categoryId={child.id} initialVideoUrl={child.hero_video_url}/>
             </div>)}
           </div>)}
           {!roots.length && <p className="py-5 text-sm text-slate-500">هنوز دسته‌ای ثبت نشده است.</p>}
