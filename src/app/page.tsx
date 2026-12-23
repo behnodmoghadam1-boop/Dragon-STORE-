@@ -104,8 +104,8 @@ export default async function HomePage() {
 
     <section className="store-section-enter mt-7 border-y border-[#ececec] bg-white py-6 sm:py-8">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-7">
-        <div className="mb-4 flex items-end justify-between"><div><h2 className="text-lg font-extrabold sm:text-xl">پرفروش‌ترین‌ها</h2><p className="mt-1 text-[10px] text-[#888]">انتخاب‌هایی برای شروع یک خرید خوب</p></div><Link href="/products" className="text-[10px] font-bold text-[#078a8b]">مشاهده همه ←</Link></div>
-        {products.length ? <HorizontalRail label="پرفروش‌ترین محصولات" autoPlay intervalMs={4300} className="mt-1">
+        <div className="mb-4 flex items-end justify-between"><div><h2 className="text-lg font-extrabold sm:text-xl">مدل‌های منتخب</h2><p className="mt-1 text-[10px] text-[#888]">مدل‌هایی برای بررسی مشخصات و مقایسه</p></div><Link href="/products" className="text-[10px] font-bold text-[#078a8b]">مشاهده همه ←</Link></div>
+        {products.length ? <HorizontalRail label="مدل‌های منتخب فروشگاه" autoPlay intervalMs={4300} className="mt-1">
           {products.map(product => {
             const rows = variantMap.get(product.id) ?? [];
             const variant = rows[0];
