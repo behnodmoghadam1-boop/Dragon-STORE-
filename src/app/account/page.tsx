@@ -5,6 +5,7 @@ import {
   CheckCircle2, AlertCircle, ArrowLeft, Gift, TicketPercent, Clock3, ShoppingBag
 } from "lucide-react";
 import PhoneOtpPanel from "@/components/phone-otp-panel";
+import MobileDock from "@/components/mobile-dock";
 import { createClient } from "@/lib/supabase/server";
 import { saveAccountProfile } from "./actions";
 
@@ -66,6 +67,7 @@ export default async function AccountPage({
   ];
 
   return (
+    <>
     <main dir="rtl" className="min-h-screen bg-[#f2f7f7] px-4 pb-24 pt-5 text-[#172326] sm:px-6 sm:py-8 md:pb-10">
       <div className="mx-auto max-w-5xl">
         <Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 transition hover:text-[#078a8b]">DRAGON STORE <ArrowLeft size={13}/> بازگشت به فروشگاه</Link>
@@ -135,5 +137,7 @@ export default async function AccountPage({
         <form action={signOut} className="mt-5"><button className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-600 transition hover:border-[#9ce5df] hover:text-[#078a8b]"><LogOut size={15}/> خروج از حساب</button></form>
       </div>
     </main>
+    <MobileDock/>
+    </>
   );
 }
