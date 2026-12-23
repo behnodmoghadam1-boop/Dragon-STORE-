@@ -1,0 +1,84 @@
+{
+  "format": "dragon-store-handover",
+  "version": 1,
+  "createdAt": "2026-12-24T00:00:00.000Z",
+  "project": {
+    "name": "Dragon Store",
+    "repositoryUrl": "https://github.com/OWNER/REPOSITORY",
+    "deploymentTarget": "vps",
+    "nodeVersion": "22.x",
+    "packageManager": "npm"
+  },
+  "assets": [
+    {
+      "key": "github-source",
+      "label": "Source repository",
+      "provider": "GitHub",
+      "category": "source",
+      "dashboardUrl": "https://github.com/",
+      "ownership": "project_owned",
+      "status": "unknown",
+      "transferInstructions": "Transfer the repository to the buyer-owned account or organization through GitHub's official transfer flow."
+    },
+    {
+      "key": "database-project",
+      "label": "Production database",
+      "provider": "Supabase",
+      "category": "database",
+      "dashboardUrl": "https://supabase.com/dashboard/",
+      "ownership": "unknown",
+      "status": "unknown",
+      "transferInstructions": "Confirm organization ownership, create a tested backup, and use the provider's official transfer process."
+    },
+    {
+      "key": "production-server",
+      "label": "Production VPS",
+      "provider": "VPS provider",
+      "category": "hosting",
+      "ownership": "unknown",
+      "status": "unknown",
+      "transferInstructions": "Coordinate transfer with the provider; issue buyer-specific SSH access and revoke seller access only after acceptance."
+    }
+  ],
+  "environmentVariables": [
+    {
+      "name": "NEXT_PUBLIC_SUPABASE_URL",
+      "scope": "public",
+      "required": true,
+      "purpose": "Supabase project URL."
+    },
+    {
+      "name": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+      "scope": "public",
+      "required": true,
+      "purpose": "Supabase publishable browser key; never put service-role or secret keys in NEXT_PUBLIC variables."
+    },
+    {
+      "name": "RESEND_API_KEY",
+      "scope": "server",
+      "required": false,
+      "purpose": "Transactional email provider credential."
+    }
+  ],
+  "secretReferences": [
+    {
+      "name": "RESEND_API_KEY",
+      "provider": "Resend",
+      "storageLocation": "not_configured",
+      "rotationRequired": true
+    }
+  ],
+  "backups": [],
+  "securityChecks": {
+    "httpsVerified": false,
+    "ownerMfaVerified": false,
+    "persistentRateLimitVerified": false,
+    "rlsReviewed": false,
+    "backupRestoreVerified": false
+  },
+  "handover": {
+    "buyerAccepted": false,
+    "credentialRotationCompleted": false,
+    "sellerAccessRevoked": false
+  }
+}
