@@ -78,7 +78,7 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
   const hasFilters=Object.values(f).some(Boolean);
 
   return <main dir="rtl" className="min-h-screen bg-[#f7f7f7] pb-24 text-[#202124] md:pb-0">
-    <StoreHeader/>
+    <StoreHeader searchQuery={f.q??""}/>
     <div className="mx-auto max-w-[1440px] px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
       <nav className="mb-3 text-[10px] text-[#9299a1]"><Link href="/" className="hover:text-[#078a8b]">خانه</Link> / <span className="text-[#343a42]">{category.name}</span></nav>
 
