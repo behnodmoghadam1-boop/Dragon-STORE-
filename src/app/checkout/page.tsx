@@ -32,7 +32,7 @@ export default async function CheckoutPage({searchParams}:{searchParams:Promise<
  ]);
  if(!cart)redirect("/cart");
  const {data:items, error:itemsError}=await supabase.from("cart_items")
-  .select("id,quantity,product_variants(price_toman,is_active,stock_quantity,products(status,name))")
+  .select("id,quantity,product_variants(price_toman,price_source_url,is_active,stock_quantity,products(status,name))")
   .eq("cart_id",cart.id);
  const subtotal=(items??[]).reduce((sum,item)=>{
   const v=Array.isArray(item.product_variants)?item.product_variants[0]:item.product_variants;
@@ -41,13 +41,13 @@ export default async function CheckoutPage({searchParams}:{searchParams:Promise<
  const unavailable=(items??[]).some(item=>{
   const v=Array.isArray(item.product_variants)?item.product_variants[0]:item.product_variants;
   const p=v?.products?(Array.isArray(v.products)?v.products[0]:v.products):null;
-  return !v?.is_active||!p||p.status!=="active"||v.stock_quantity<item.quantity||Number(v.price_toman)<=0;
+  return !v?.is_active||!p||p.status!=="active"||v.stock_quantity<item.quantity||Number(v.price_toman)<=0||Boolean(v.price_source_url);
  });
  const shippingConfigured=Boolean(settings?.shipping_configured);
  const verifiedPhone=Boolean(user.phone_confirmed_at&&user.phone);
  const defaultAddress=addresses?.find(a=>a.is_default)?.id??addresses?.[0]?.id;
 
- return <main dir="rtl" className="min-h-screen bg-[#f3f8f8] px-4 pb-24 pt-6 text-[#202124] sm:px-6 sm:py-8 md:pb-10">
+ return <main dir="rtl" className="min-h-screen bg-[#f3f8f8] px-4 pb-24 pt-6 text-[#172326] sm:px-6 sm:py-8 md:pb-10">
   <StoreHeader/>
   <div className="mx-auto max-w-4xl">
    <Link href="/cart" className="inline-flex items-center gap-2 text-sm text-neutral-500"><ArrowRight size={16}/> بازگشت به سبد خرید</Link>
@@ -92,7 +92,7 @@ export default async function CheckoutPage({searchParams}:{searchParams:Promise<
     <button disabled={!shippingConfigured||unavailable||!items?.length||!verifiedPhone||!addresses?.length} className="w-full rounded-xl bg-[#079b9a] px-5 py-4 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-neutral-400">ثبت سفارش و رزرو موجودی</button>
     {!verifiedPhone&&<p className="text-xs text-neutral-500">ابتدا شماره همراه را از بخش حساب کاربری تأیید کن.</p>}
     {!shippingConfigured&&<p className="text-xs text-neutral-500">تا زمانی که هزینه ارسال در پنل فروشگاه ثبت نشود، سفارش پذیرفته نمی‌شود.</p>}
-    {unavailable&&<p className="text-xs text-neutral-500">موجودی یا قیمت یکی از کالاهای سبد کامل نیست؛ به سبد خرید برگرد.</p>}
+    {unavailable&&<p className="text-xs leading-6 text-neutral-600">موجودی، قیمت فروش یا وضعیت یکی از کالاها کامل نیست. قیمت مرجع بازار قابل پرداخت نیست؛ به سبد خرید برگرد و کالا را اصلاح کن.</p>}
    </form>
   </div>
   <MobileDock/>

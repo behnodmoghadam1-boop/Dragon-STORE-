@@ -125,7 +125,7 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
  });
  const photos=images??[];
  const fallbackImage=getProductFallbackImage(p.slug);
- const hasStock=(variants??[]).some(v=>v.stock_quantity>0);
+ const hasSellableVariant=(variants??[]).some(v=>v.stock_quantity>0&&Number(v.price_toman)>0&&!v.price_source_url);
  const {data:{user}}=await supabase.auth.getUser();
  const {data:wishlistEntry}=user?await supabase.from("wishlists").select("id").eq("user_id",user.id).eq("product_id",p.id).maybeSingle():{data:null};
  return <main dir="rtl" className="min-h-screen bg-[#f1f7f7] pb-24 text-[#172326] md:pb-0">
@@ -154,7 +154,7 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
      <section id="purchase" className="p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
        <div><p className="text-[10px] font-black tracking-[.18em] text-[#078a8b]">PURCHASE OPTIONS</p><h2 className="mt-1 text-lg font-black sm:text-xl">انتخاب مدل و خرید</h2></div>
-       <span className={hasStock?"rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-700":"rounded-full bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-800"}>{hasStock?"آماده سفارش":"اطلاعات فروش در حال تکمیل"}</span>
+       <span className={hasSellableVariant?"rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-700":"rounded-full bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-800"}>{hasSellableVariant?"آماده سفارش":"اطلاعات فروش در حال تکمیل"}</span>
       </div>
       <div className="mt-4 flex items-start gap-2 rounded-2xl border border-[#d9eeee] bg-[#f3fafa] p-3 text-xs leading-6 text-[#456366]">
        <Info size={17} className="mt-0.5 shrink-0 text-[#078a8b]"/>
@@ -172,7 +172,7 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
            <p className="text-sm font-black text-[#172d31]">{v.title||"مدل اصلی"}</p>
            <p className="mt-1 text-[11px] leading-5 text-neutral-500">{Object.values(v.attributes??{}).map(String).join(" · ")||"تنوع استاندارد کالا"}</p>
           </div>
-          <span className={v.stock_quantity>0?"shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700":"shrink-0 rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-700"}>{v.stock_quantity>0?"موجود":"ناموجود"}</span>
+          <span className={v.stock_quantity>0&&!v.price_source_url&&Number(v.price_toman)>0?"shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700":"shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800"}>{v.stock_quantity<=0?"ناموجود":v.price_source_url||Number(v.price_toman)<=0?"قیمت فروش ثبت نشده":"قابل سفارش"}</span>
          </div>
          <div className="mt-3 flex flex-col gap-3 border-t border-dashed border-[#e6eeee] pt-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 flex-1 rounded-xl border border-[#dcefed] bg-gradient-to-l from-[#f0faf9] to-[#f8fcfc] px-3.5 py-3">
@@ -189,13 +189,13 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
             {v.price_checked_at&&<span className="text-[9px] text-neutral-400">آخرین بررسی: {new Intl.DateTimeFormat("fa-IR",{dateStyle:"medium",timeZone:"Asia/Tehran"}).format(new Date(v.price_checked_at))}</span>}
            </div>
           </div>
-          {v.stock_quantity>0?<form action={addToCart} className="grid w-full grid-cols-[76px_minmax(0,1fr)] items-end gap-2 sm:w-[220px] sm:grid-cols-1">
+          {v.stock_quantity>0&&Number(v.price_toman)>0&&!v.price_source_url?<form action={addToCart} className="grid w-full grid-cols-[76px_minmax(0,1fr)] items-end gap-2 sm:w-[220px] sm:grid-cols-1">
            <input type="hidden" name="variantId" value={v.id}/>
            <label className="grid gap-1 text-[10px] font-semibold text-neutral-600">تعداد<input aria-label="تعداد" name="quantity" type="number" min="1" max={Math.min(50,v.stock_quantity)} defaultValue="1" className="h-11 w-full rounded-xl border border-[#dce8e7] bg-[#f9fcfc] px-2 text-center text-sm font-bold text-neutral-900 outline-none focus:border-[#079b9a]"/></label>
            <button className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-[#078a8b] to-[#12b8b2] px-3 py-3 text-[11px] font-black text-white shadow-[0_8px_18px_-12px_rgba(7,138,139,.8)] transition hover:-translate-y-0.5 hover:shadow-lg"><ShoppingCart size={16}/> افزودن به سبد خرید</button>
           </form>:<div className="flex w-full items-center gap-2 rounded-xl border border-[#f1e5c7] bg-[#fffaf0] px-3 py-3 text-[11px] leading-6 text-[#76551f] sm:max-w-[235px]">
            <PackageCheck size={18} className="shrink-0 text-[#9b742d]"/>
-           <span><b className="block font-black">فعلاً قابل سفارش نیست</b><span className="text-[10px]">بعد از ثبت موجودی واقعی، سفارش این مدل فعال می‌شود.</span></span>
+           <span><b className="block font-black">فعلاً قابل سفارش نیست</b><span className="text-[10px]">{v.price_source_url?"این عدد فقط قیمت مرجع بازار است؛ قیمت فروش نهایی باید ثبت شود.":Number(v.price_toman)<=0?"قیمت فروش معتبر هنوز ثبت نشده است.":"بعد از ثبت موجودی واقعی، سفارش این مدل فعال می‌شود."}</span></span>
           </div>}
          </div>
         </article>

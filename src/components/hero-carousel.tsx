@@ -51,6 +51,7 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       <div className="pointer-events-none absolute -left-20 -top-28 size-72 rounded-full border border-white/10" />
       <div className="pointer-events-none absolute -left-10 -top-20 size-52 rounded-full border border-white/10" />
 
+      <div className="absolute inset-x-0 top-0 z-30 h-1 overflow-hidden bg-white/10" aria-hidden="true"><div key={slide.id} className="hero-progress h-full w-full bg-gradient-to-l from-[#8afff3] to-[#12b8b2]" style={{animationPlayState: paused || hovered ? "paused" : "running"}} /></div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={slide.id}

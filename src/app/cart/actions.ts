@@ -10,6 +10,9 @@ export async function addToCart(formData:FormData){
  if(!/^[0-9a-f-]{36}$/i.test(variantId)||!Number.isInteger(quantity)||quantity<1||quantity>50)redirect("/cart?error=invalid");
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect("/login?next=/cart");
+ const {data:variant}=await supabase.from("product_variants").select("id,price_toman,price_source_url,stock_quantity,is_active").eq("id",variantId).maybeSingle();
+ if(!variant||!variant.is_active||variant.stock_quantity<quantity)redirect("/cart?error=stock");
+ if(Number(variant.price_toman)<=0||variant.price_source_url)redirect("/cart?error=reference");
  const {error}=await supabase.rpc("add_cart_item",{p_variant_id:variantId,p_quantity:quantity});
  if(error)redirect("/cart?error=stock");
  redirect("/cart?added=1");
