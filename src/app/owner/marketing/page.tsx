@@ -150,12 +150,12 @@ export default async function OwnerMarketingPage({
                 <form action={deleteCampaign} className="mt-4 border-t border-slate-100 pt-3"><input type="hidden" name="campaignId" value={campaign.id}/><button className="text-[10px] font-bold text-rose-600">حذف کامل این جشنواره</button></form>
                 <form action={addCampaignProducts} className="mt-4 border-t border-slate-100 pt-4">
                   <input type="hidden" name="campaignId" value={campaign.id}/>
-                  <label className="grid gap-1.5 text-[10px] font-bold">افزودن کالای بیشتر
-                    <select name="productId" multiple size={4} className="rounded-lg border border-slate-200 bg-white p-2 text-xs">
-                      {(products ?? []).filter((product) => !rows.some((row) => row.product_id === product.id)).map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}
-                    </select>
-                  </label>
-                  <div className="mt-2 flex items-center gap-2"><input type="hidden" name="discountPercent" value={campaign.default_discount_percent}/><button className="rounded-lg border border-[#b8dfdc] px-3 py-2 text-[10px] font-bold text-[#087f82]">افزودن انتخاب‌شده‌ها</button><span className="text-[9px] text-slate-400">برای انتخاب چند کالا، لمس طولانی یا Ctrl استفاده کن.</span></div>
+                  <div className="grid gap-1.5 text-[10px] font-bold">افزودن کالای بیشتر
+                    <div className="grid max-h-60 grid-cols-1 gap-1.5 overflow-y-auto rounded-lg border border-slate-200 p-2 sm:grid-cols-2">
+                      {(products ?? []).filter((product) => !rows.some((row) => row.product_id === product.id)).map((product) => <label key={product.id} className="flex min-w-0 items-center gap-2 rounded-lg bg-slate-50 p-2 font-normal"><input type="checkbox" name="productId" value={product.id} className="size-4 shrink-0 accent-[#087f82]"/><span className="min-w-0 truncate">{product.name}</span></label>)}
+                    </div>
+                  </div>
+                  <div className="mt-2 flex items-center gap-2"><input type="hidden" name="discountPercent" value={campaign.default_discount_percent}/><button className="rounded-lg border border-[#b8dfdc] px-3 py-2.5 text-[10px] font-bold text-[#087f82]">افزودن کالاهای انتخاب‌شده</button></div>
                 </form>
               </article>;
             })}

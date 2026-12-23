@@ -45,7 +45,7 @@ export default async function HomePage() {
     const [c, p, b, cm] = await Promise.all([
       supabase.from("categories").select("id,name,slug,parent_id").eq("is_active", true).order("sort_order").limit(100),
       supabase.from("products").select("id,name,slug,summary,category_id").eq("status","active").order("created_at",{ascending:false}).limit(250),
-      supabase.from("brands").select("id,name,slug,logo_path,show_on_home,sort_order").eq("is_active",true).eq("show_on_home",true).order("sort_order").order("name").limit(16),
+      supabase.from("brands").select("id,name,slug,logo_path,show_on_home,sort_order").eq("is_active",true).eq("show_on_home",true).order("sort_order").order("name").limit(4),
       supabase.from("storefront_campaigns").select("id,title,slug,description,image_url,video_url,campaign_type,accent_color,default_discount_percent,sort_order,starts_at,ends_at").eq("is_active",true).order("sort_order").limit(12),
     ]);
     categories = c.data ?? []; products = p.data ?? []; brands = b.data ?? [];
@@ -169,13 +169,14 @@ export default async function HomePage() {
 
       {visibleBrands.length > 0 && <section className="store-section-enter mt-7 rounded-[24px] border border-[#dcece9] bg-white p-4 shadow-[0_12px_34px_-30px_rgba(7,138,139,.4)] sm:p-5">
         <div className="mb-3 flex items-end justify-between gap-3"><div><p className="text-[9px] font-black tracking-[.18em] text-[#078a8b]">SHOP BY BRAND</p><h2 className="mt-1 text-base font-black sm:text-lg">خرید بر اساس برند</h2><p className="mt-1 text-[10px] text-slate-400">برند را انتخاب کن و مستقیم محصولات همان شرکت را ببین.</p></div><Link href="/products" className="text-[10px] font-bold text-[#078a8b]">همه محصولات</Link></div>
-        <HorizontalRail label="برندهای فروشگاه" autoPlay intervalMs={4200}>
-          {visibleBrands.map((brand) => <Link key={brand.id} href={"/brand/"+brand.slug} className="group flex w-[132px] shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-2xl border border-[#e2eceb] bg-gradient-to-br from-white to-[#f2faf9] px-3 py-4 transition hover:-translate-y-1 hover:border-[#8bded8] hover:shadow-lg sm:w-[158px]">
-            <span className="grid size-14 place-items-center rounded-2xl border border-[#e4eeee] bg-white text-center text-sm font-black text-[#12383b] shadow-sm transition group-hover:bg-[#0b2428] group-hover:text-[#9af7ed]">{brand.slug === "apple" ? "A" : brand.slug === "samsung" ? "S" : brand.slug === "xiaomi" ? "Mi" : brand.slug === "google" ? "G" : brand.name.slice(0,2).toUpperCase()}</span>
-            <b className="text-xs text-[#26383b] group-hover:text-[#078a8b]">{brand.name}</b>
-            <span className="text-[9px] text-[#94a2a3]">مشاهده محصولات <span aria-hidden="true">←</span></span>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {visibleBrands.map((brand) => <Link key={brand.id} href={"/brand/"+brand.slug} className={"group relative flex min-h-[122px] overflow-hidden rounded-[20px] border p-3.5 shadow-[0_10px_28px_-24px_rgba(7,70,72,.5)] transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:min-h-[148px] sm:p-5 " + (brand.slug === "apple" ? "border-slate-200 bg-gradient-to-br from-[#f7f8fa] to-[#e7ebf0]" : brand.slug === "samsung" ? "border-sky-100 bg-gradient-to-br from-[#eff7ff] to-[#dcecff]" : brand.slug === "xiaomi" ? "border-orange-100 bg-gradient-to-br from-[#fff7ef] to-[#ffead8]" : brand.slug === "google" ? "border-emerald-100 bg-gradient-to-br from-[#f2fbf6] to-[#e0f4e8]" : "border-[#dcece9] bg-gradient-to-br from-white to-[#edf8f6]")}>
+            <span className="pointer-events-none absolute -left-7 -top-8 size-24 rounded-full border border-current/10 opacity-60 transition duration-500 group-hover:scale-125"/>
+            <span className="relative grid size-11 shrink-0 place-items-center rounded-2xl border border-white/80 bg-white/80 text-sm font-black text-[#17383c] shadow-sm sm:size-14 sm:text-base">{brand.slug === "apple" ? "A" : brand.slug === "samsung" ? "S" : brand.slug === "xiaomi" ? "Mi" : brand.slug === "google" ? "G" : brand.name.slice(0,2).toUpperCase()}</span>
+            <div className="relative mt-3 min-w-0"><b className="block truncate text-xs font-black text-[#20383b] sm:text-sm">{brand.name}</b><p className="mt-1 text-[9px] text-[#718286] sm:text-[10px]">محصولات {brand.name}</p></div>
+            <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 text-[9px] font-black text-[#087f82] sm:bottom-4 sm:left-4">مشاهده <ArrowLeft size={12}/></span>
           </Link>)}
-        </HorizontalRail>
+        </div>
       </section>}
     </div>
 
