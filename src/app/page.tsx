@@ -77,6 +77,24 @@ export default async function HomePage() {
     };
   });
 
+  const featuredProducts = products.slice(0, 4);
+  const moreSelectedProducts = products.slice(4);
+  const productCardProps = (product: Product) => {
+    const rows = variantMap.get(product.id) ?? [];
+    const variant = rows[0];
+    const dbImage = imageMap.get(product.id);
+    const dbSrc = dbImage && getImageUrl ? getImageUrl(dbImage.storage_path) : null;
+    const fallback = getProductFallbackImage(product.slug);
+    return {
+      product,
+      src: dbSrc || fallback?.src || null,
+      fallbackSrc: fallback?.src,
+      price: variant ? Number(variant.price_toman) : null,
+      priceLabel: variant?.price_source_url ? "قیمت مرجع بازار" : "قیمت فروش",
+      stock: rows.reduce((total, row) => total + Number(row.stock_quantity || 0), 0),
+    };
+  };
+
   return <main dir="rtl" className="store-page-enter min-h-screen bg-[#f3f8f8] pb-24 text-[#172326] md:pb-0">
     <StoreHeader/>
     <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-7">
@@ -102,23 +120,36 @@ export default async function HomePage() {
       </section>
     </div>
 
-    <section className="store-section-enter mt-7 border-y border-[#ececec] bg-white py-6 sm:py-8">
+    <section className="store-section-enter mt-8 border-y border-[#e1eceb] bg-white py-7 sm:py-9">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-7">
-        <div className="mb-4 flex items-end justify-between"><div><h2 className="text-lg font-extrabold sm:text-xl">مدل‌های منتخب</h2><p className="mt-1 text-[10px] text-[#888]">مدل‌هایی برای بررسی مشخصات و مقایسه</p></div><Link href="/products" className="text-[10px] font-bold text-[#078a8b]">مشاهده همه ←</Link></div>
-        {products.length ? <HorizontalRail label="مدل‌های منتخب فروشگاه" autoPlay intervalMs={4300} className="mt-1">
-          {products.map(product => {
-            const rows = variantMap.get(product.id) ?? [];
-            const variant = rows[0];
-            const dbImage = imageMap.get(product.id);
-            const dbSrc = dbImage && getImageUrl ? getImageUrl(dbImage.storage_path) : null;
-            const fallback = getProductFallbackImage(product.slug);
-            const src = dbSrc || fallback?.src || null;
-            const stock = rows.reduce((total,row)=>total+Number(row.stock_quantity||0),0);
-            return <div key={product.id} className="store-card-enter w-[174px] shrink-0 snap-start sm:w-[210px]">
-              <ProductCard product={product} src={src} fallbackSrc={fallback?.src} price={variant?Number(variant.price_toman):null} priceLabel={variant?.price_source_url?"قیمت مرجع بازار":"قیمت فروش"} stock={stock}/>
-            </div>;
-          })}
-        </HorizontalRail> : <div className="rounded-xl bg-[#f8f8f8] p-8 text-center text-sm text-[#888]">در حال حاضر محصولی برای نمایش وجود ندارد.</div>}
+        <div className="mb-5 flex items-end justify-between gap-3">
+          <div>
+            <p className="text-[9px] font-black tracking-[.2em] text-[#078a8b]">CURATED FOR YOU</p>
+            <h2 className="mt-1 text-lg font-extrabold sm:text-xl">مدل‌های منتخب</h2>
+            <p className="mt-1 text-[10px] leading-5 text-[#879397] sm:text-xs">چند انتخاب ویژه در ردیف متحرک، و مدل‌های بیشتر در ادامه صفحه</p>
+          </div>
+          <Link href="/products" className="shrink-0 rounded-full border border-[#cce9e6] bg-[#effaf9] px-3 py-2 text-[10px] font-black text-[#078a8b] transition hover:bg-[#def5f2]">همه محصولات ←</Link>
+        </div>
+        {products.length ? <>
+          <div className="rounded-[26px] border border-[#dcece9] bg-gradient-to-br from-[#eef9f7] via-white to-[#f4fbfa] p-3 shadow-[0_12px_34px_-28px_rgba(7,138,139,.45)] sm:p-5">
+            <div className="mb-3 flex items-center justify-between gap-3 px-1">
+              <div><span className="text-[9px] font-black tracking-[.16em] text-[#0b9996]">FEATURED ROW</span><h3 className="mt-1 text-sm font-black text-[#20383b]">انتخاب‌های ویژه</h3></div>
+              <span className="rounded-full bg-white/90 px-3 py-1.5 text-[9px] font-bold text-[#789093] shadow-sm">حرکت افقی آرام</span>
+            </div>
+            <HorizontalRail label="ردیف افقی مدل‌های منتخب" autoPlay intervalMs={4600} className="featured-products-rail">
+              {featuredProducts.map(product => <div key={product.id} className="store-card-enter w-[190px] shrink-0 snap-start sm:w-[230px] lg:w-[250px]"><ProductCard {...productCardProps(product)}/></div>)}
+            </HorizontalRail>
+          </div>
+          {moreSelectedProducts.length > 0 && <div className="mt-7">
+            <div className="mb-4 flex items-end justify-between gap-3">
+              <div><h3 className="text-base font-black text-[#26383b]">مدل‌های بیشتر برای بررسی</h3><p className="mt-1 text-[10px] text-[#879397]">پایین‌تر برو و گزینه‌ها را با هم مقایسه کن.</p></div>
+              <span className="text-[10px] font-bold text-[#8b9b9d]">{moreSelectedProducts.length.toLocaleString("fa-IR")} مدل</span>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+              {moreSelectedProducts.map(product => <div key={product.id} className="store-card-enter min-w-0"><ProductCard {...productCardProps(product)}/></div>)}
+            </div>
+          </div>}
+        </> : <div className="rounded-xl bg-[#f8f8f8] p-8 text-center text-sm text-[#888]">در حال حاضر محصولی برای نمایش وجود ندارد.</div>}
       </div>
     </section>
 
