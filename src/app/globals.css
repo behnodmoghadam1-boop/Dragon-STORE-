@@ -28,7 +28,32 @@ button,a { touch-action: manipulation; }
 :focus-visible { outline: 3px solid rgba(7, 138, 139, .62); outline-offset: 3px; }
 ::selection { background: #bcefeb; color: #0b1418; }
 
+/* Restrained motion and surface tokens for a consistent storefront. */
+@keyframes dragon-page-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes dragon-section-enter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes dragon-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.store-page-enter { animation: dragon-page-enter .55s cubic-bezier(.2,.7,.2,1) both; }
+.store-section-enter { animation: dragon-section-enter .65s cubic-bezier(.2,.7,.2,1) both; }
+.store-card-enter { animation: dragon-section-enter .55s cubic-bezier(.2,.7,.2,1) both; }
+.hero-progress { transform-origin: right center; animation: dragon-progress 5.2s linear both; }
+.store-panel {
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  box-shadow: 0 14px 34px -28px rgba(8, 62, 64, .42);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .store-page-enter,.store-section-enter,.store-card-enter,.hero-progress { animation: none !important; }
   *,*::before,*::after {
     scroll-behavior: auto !important;
     animation-duration: .01ms !important;
