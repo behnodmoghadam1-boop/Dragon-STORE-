@@ -8,10 +8,7 @@ type State = { error?: string | null };
 const initialState: State = {};
 
 export default function OwnerVaultUnlockForm({ errorMessage }: { errorMessage?: string }) {
-  const [state, formAction, pending] = useActionState(async (_state: State, formData: FormData) => {
-    await unlockVault(formData);
-    return {};
-  }, initialState);
+  const [state, formAction, pending] = useActionState(unlockVault, initialState);
 
   return <section className="mx-auto mt-8 max-w-xl overflow-hidden rounded-3xl border border-[#d5e7e5] bg-white shadow-xl shadow-slate-900/5">
     <div className="bg-gradient-to-l from-[#08191d] via-[#0b3539] to-[#087d7b] p-6 text-white sm:p-8">
