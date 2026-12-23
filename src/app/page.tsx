@@ -77,17 +77,17 @@ export default async function HomePage() {
     };
   });
 
-  return <main dir="rtl" className="min-h-screen bg-[#f3f8f8] pb-24 text-[#172326] md:pb-0">
+  return <main dir="rtl" className="store-page-enter min-h-screen bg-[#f3f8f8] pb-24 text-[#172326] md:pb-0">
     <StoreHeader/>
     <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-7">
       <HeroCarousel slides={heroSlides}/>
 
-      <section className="mt-6">
+      <section className="store-section-enter mt-6">
         <div className="mb-3 flex items-center justify-between"><div><p className="text-[9px] font-black tracking-[.18em] text-[#078a8b]">POPULAR CATEGORIES</p><h2 className="mt-1 text-base font-extrabold sm:text-lg">دسته‌بندی‌های محبوب</h2></div><Link href="/products" className="text-[10px] font-bold text-[#078a8b]">همه دسته‌ها</Link></div>
         <HorizontalRail label="دسته‌بندی‌های محبوب" className="mt-1" autoPlay intervalMs={3400}>
           {popularCategories.map(c => {
             const visual = getCategoryFallbackImage(c.slug);
-            return <Link key={c.id} href={"/category/"+c.slug} className="group w-[166px] shrink-0 snap-start rounded-[22px] border border-[#e1ebea] bg-white p-2.5 shadow-[0_5px_18px_-15px_rgba(14,65,66,.35)] transition duration-300 hover:-translate-y-1 hover:border-[#8bded8] hover:shadow-[0_16px_30px_-20px_rgba(7,138,139,.35)] sm:w-[194px] sm:p-3">
+            return <Link key={c.id} href={"/category/"+c.slug} className="store-card-enter group w-[166px] shrink-0 snap-start rounded-[22px] border border-[#e1ebea] bg-white p-2.5 shadow-[0_5px_18px_-15px_rgba(14,65,66,.35)] transition duration-300 hover:-translate-y-1 hover:border-[#8bded8] hover:shadow-[0_16px_30px_-20px_rgba(7,138,139,.35)] sm:w-[194px] sm:p-3">
               <div className="overflow-hidden rounded-[17px] border border-[#edf3f2] bg-gradient-to-br from-[#eef8f7] via-[#f8fbfb] to-[#e6f4f2]">
                 <CatalogImage src={visual?.src} alt={visual?.alt ?? c.name} className="aspect-[4/5] w-full" imageClassName="p-1 transition duration-500 group-hover:scale-110"/>
               </div>
@@ -102,7 +102,7 @@ export default async function HomePage() {
       </section>
     </div>
 
-    <section className="mt-7 border-y border-[#ececec] bg-white py-6 sm:py-8">
+    <section className="store-section-enter mt-7 border-y border-[#ececec] bg-white py-6 sm:py-8">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-7">
         <div className="mb-4 flex items-end justify-between"><div><h2 className="text-lg font-extrabold sm:text-xl">پرفروش‌ترین‌ها</h2><p className="mt-1 text-[10px] text-[#888]">انتخاب‌هایی برای شروع یک خرید خوب</p></div><Link href="/products" className="text-[10px] font-bold text-[#078a8b]">مشاهده همه ←</Link></div>
         {products.length ? <HorizontalRail label="پرفروش‌ترین محصولات" autoPlay intervalMs={4300} className="mt-1">
@@ -114,7 +114,7 @@ export default async function HomePage() {
             const fallback = getProductFallbackImage(product.slug);
             const src = dbSrc || fallback?.src || null;
             const stock = rows.reduce((total,row)=>total+Number(row.stock_quantity||0),0);
-            return <div key={product.id} className="w-[174px] shrink-0 snap-start sm:w-[210px]">
+            return <div key={product.id} className="store-card-enter w-[174px] shrink-0 snap-start sm:w-[210px]">
               <ProductCard product={product} src={src} fallbackSrc={fallback?.src} price={variant?Number(variant.price_toman):null} priceLabel={variant?.price_source_url?"قیمت مرجع بازار":"قیمت فروش"} stock={stock}/>
             </div>;
           })}
