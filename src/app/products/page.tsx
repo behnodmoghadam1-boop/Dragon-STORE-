@@ -7,6 +7,7 @@ import HorizontalRail from "@/components/horizontal-rail";
 import CatalogImage from "@/components/catalog-image";
 import ProductCard from "@/components/product-card";
 import { getCategoryFallbackImage,getProductFallbackImage } from "@/lib/product-fallback-images";
+import { catalogSearchScore, catalogSearchTokens, matchesCatalogSearch } from "@/lib/catalog-search";
 
 export const dynamic="force-dynamic";
 type Filters={q?:string;category?:string;brand?:string;minPrice?:string;maxPrice?:string;inStock?:string;sort?:string};
@@ -23,18 +24,24 @@ export default async function ProductsPage({searchParams}:{searchParams:Promise<
   let categoryIds:string[]|null=null;
   if(f.category){const {data:category}=await supabase.from("categories").select("id").eq("slug",f.category).eq("is_active",true).maybeSingle();if(category){const {data:children}=await supabase.from("categories").select("id").eq("parent_id",category.id).eq("is_active",true);categoryIds=[category.id,...(children??[]).map(c=>c.id)];}else categoryIds=[];}
   const {data:allProducts,error}=await supabase.from("products").select("id,name,slug,summary,brand_id,category_id,created_at").eq("status","active").order("created_at",{ascending:false}).limit(500);
-  let products=(allProducts??[]) as ProductRow[];
+  const catalogProducts=(allProducts??[]) as ProductRow[];
+  const catalogCount=catalogProducts.length;
+  let products=[...catalogProducts];
   if(categoryIds) products=products.filter(p=>categoryIds!.includes(p.category_id??""));
-  if(f.q){const q=f.q.trim().slice(0,100).toLocaleLowerCase("fa");products=products.filter(p=>p.name.toLocaleLowerCase("fa").includes(q)||(p.summary??"").toLocaleLowerCase("fa").includes(q));}
   if(f.brand) products=products.filter(p=>p.brand_id===f.brand);
+  const searchScopeProducts=[...products];
 
-  const ids=products.map(p=>p.id);
-  const [{data:variants},{data:images}]=ids.length?await Promise.all([
-    supabase.from("product_variants").select("product_id,price_toman,stock_quantity,price_source_url,is_active").in("product_id",ids).eq("is_active",true),
+  // Load the small active catalog once so search can also cover brand, SKU, variant names and specs.
+  const ids=catalogProducts.map(p=>p.id);
+  const [{data:variants},{data:images},{data:attributes}]=ids.length?await Promise.all([
+    supabase.from("product_variants").select("product_id,sku,title,attributes,price_toman,stock_quantity,price_source_url,is_active").in("product_id",ids).eq("is_active",true),
     supabase.from("product_images").select("product_id,storage_path,is_primary,sort_order").in("product_id",ids).order("is_primary",{ascending:false}).order("sort_order"),
-  ]):[{data:[]},{data:[]}];
+    supabase.from("product_attributes").select("product_id,attribute_key,attribute_group,attribute_label,attribute_value").in("product_id",ids),
+  ]):[{data:[]},{data:[]},{data:[]}];
   const byProduct=new Map<string,typeof variants>();
   (variants??[]).forEach(v=>byProduct.set(v.product_id,[...(byProduct.get(v.product_id)??[]),v]));
+  const attributesByProduct=new Map<string,typeof attributes>();
+  (attributes??[]).forEach(a=>attributesByProduct.set(a.product_id,[...(attributesByProduct.get(a.product_id)??[]),a]));
   const bestPrice=(id:string)=>{const rows=byProduct.get(id)??[];const priced=rows.filter(v=>Number(v.price_toman)>0).sort((a,b)=>Number(a.price_toman)-Number(b.price_toman));return priced[0]??null;};
   const min=f.minPrice&&/^\d+$/.test(f.minPrice)?Number(f.minPrice):null;
   const max=f.maxPrice&&/^\d+$/.test(f.maxPrice)?Number(f.maxPrice):null;
@@ -45,11 +52,25 @@ export default async function ProductsPage({searchParams}:{searchParams:Promise<
   else products=[...products].sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
   const imageFor=(id:string)=>{const img=(images??[]).find(x=>x.product_id===id);return img?supabase.storage.from("product-images").getPublicUrl(img.storage_path).data.publicUrl:null;};
   const brandFor=(id:string|null)=>id?(brands??[]).find(b=>b.id===id)?.name??null:null;
+  const searchableValues=(p:ProductRow):Array<string|null|undefined>=>[
+    p.name,p.slug,p.summary,brandFor(p.brand_id),
+    ...(byProduct.get(p.id)??[]).flatMap(v=>[v.sku,v.title,JSON.stringify(v.attributes??{})]),
+    ...(attributesByProduct.get(p.id)??[]).flatMap(a=>[a.attribute_key,a.attribute_group,a.attribute_label,a.attribute_value]),
+  ];
+  if(f.q?.trim()) products=products.filter(p=>matchesCatalogSearch(f.q!.slice(0,100),searchableValues(p)));
+  const searchTokens=f.q?catalogSearchTokens(f.q.slice(0,100)):[];
+  const searchSuggestions=f.q?.trim()&&!products.length
+    ? searchScopeProducts
+        .map(product=>({product,score:catalogSearchScore(f.q!.slice(0,100),searchableValues(product))}))
+        .filter(item=>item.score>0&&item.score<searchTokens.length&&item.score>=Math.max(1,Math.ceil(searchTokens.length/2)))
+        .sort((a,b)=>b.score-a.score)
+        .slice(0,4)
+    : [];
   const roots=(categories??[]).filter(c=>!c.parent_id);
-  const hasFilters=Object.values(f).some(Boolean);
+  const hasFilters=Object.values(f).some(value=>Boolean(value?.trim()));
 
   return <main dir="rtl" className="min-h-screen bg-[#f7f7f7] pb-24 text-[#202124] md:pb-0">
-    <StoreHeader/>
+    <StoreHeader searchQuery={f.q??""}/>
     <div className="mx-auto max-w-[1440px] px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
       <section className="relative isolate overflow-hidden rounded-[28px] border border-[#0b4245] bg-gradient-to-l from-[#071e24] via-[#086c70] to-[#0b3338] p-5 text-white shadow-[0_22px_50px_-36px_rgba(5,77,79,.65)] sm:p-8">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_75%_15%,rgba(105,245,230,.2),transparent_34%),radial-gradient(ellipse_at_4%_100%,rgba(255,255,255,.08),transparent_38%)]"/>
@@ -61,8 +82,9 @@ export default async function ProductsPage({searchParams}:{searchParams:Promise<
             <p className="mt-2 text-[11px] leading-7 text-white/75 sm:text-sm">موبایل، کالای دیجیتال، گیمینگ، لپ‌تاپ و قطعات کامپیوتر؛ دسته موردنظرت را انتخاب کن و مدل‌ها را با هم مقایسه کن.</p>
           </div>
           <div className="rounded-2xl border border-white/15 bg-white/10 px-5 py-3 text-center backdrop-blur-sm">
-            <b className="block text-2xl font-black tabular-nums">{products.length.toLocaleString("fa-IR")}</b>
-            <span className="mt-1 block text-[9px] font-bold text-white/70">محصول در کاتالوگ</span>
+            <b className="block text-2xl font-black tabular-nums">{(hasFilters?products.length:catalogCount).toLocaleString("fa-IR")}</b>
+            <span className="mt-1 block text-[9px] font-bold text-white/70">{hasFilters?"نتیجه با فیلتر فعلی":"کالای فعال در کاتالوگ"}</span>
+            {hasFilters&&<span className="mt-1 block text-[9px] text-white/55">از {catalogCount.toLocaleString("fa-IR")} کالای فعال</span>}
           </div>
         </div>
       </section>
@@ -97,8 +119,9 @@ export default async function ProductsPage({searchParams}:{searchParams:Promise<
       </section>
 
       <section className="mt-6">
-        <div className="mb-3 flex items-end justify-between"><div><h2 className="text-base font-black">کاتالوگ محصولات</h2><p className="mt-1 text-[10px] text-[#9298a0]">برای دیدن قیمت، وضعیت موجودی و جزئیات هر مدل وارد صفحه محصول شو.</p></div><span className="text-[10px] font-bold text-[#777]">{products.length.toLocaleString("fa-IR")} نتیجه</span></div>
-        {error?<p className="rounded-xl bg-red-50 p-5 text-sm text-red-700">دریافت کاتالوگ ناموفق بود.</p>:!products.length?<div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-10 text-center"><PackageSearch className="mx-auto text-neutral-300" size={38}/><h3 className="mt-4 font-bold">{hasFilters?"محصولی با این فیلترها پیدا نشد":"هنوز محصولی برای نمایش وجود ندارد"}</h3><Link href="/products" className="mt-4 inline-block text-xs font-bold text-[#078a8b]">پاک کردن فیلترها</Link></div>:<div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">{products.map(p=>{const rows=byProduct.get(p.id)??[];const best=bestPrice(p.id);const stock=rows.reduce((n,v)=>n+Number(v.stock_quantity||0),0);const fallback=getProductFallbackImage(p.slug);const src=imageFor(p.id)??fallback?.src;return <ProductCard key={p.id} product={p} src={src} fallbackSrc={fallback?.src} price={best?Number(best.price_toman):null} priceLabel={best?.price_source_url?"قیمت مرجع بازار":"قیمت فروش"} stock={stock} brandName={brandFor(p.brand_id)}/>;})}</div>}
+        <div className="mb-3 flex items-end justify-between"><div><h2 className="text-base font-black">کاتالوگ محصولات</h2><p className="mt-1 text-[10px] text-[#9298a0]">جست‌وجو در نام، برند، کد کالا، تنوع و مشخصات فنی.</p></div><span className="text-[10px] font-bold text-[#777]">{products.length.toLocaleString("fa-IR")} نتیجه{hasFilters? " از "+catalogCount.toLocaleString("fa-IR")+" کالا":""}</span></div>
+        {error?<p className="rounded-xl bg-red-50 p-5 text-sm text-red-700">دریافت کاتالوگ ناموفق بود.</p>:!products.length?<div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-8 text-center sm:p-10"><PackageSearch className="mx-auto text-neutral-300" size={38}/><h3 className="mt-4 font-bold">{f.q?.trim() ? "مدل «"+f.q.trim()+"» دقیقاً در کاتالوگ پیدا نشد" : hasFilters?"محصولی با این فیلترها پیدا نشد":"هنوز محصولی برای نمایش وجود ندارد"}</h3><p className="mx-auto mt-2 max-w-xl text-xs leading-6 text-neutral-500">{f.q?.trim()?"نام برند، شماره مدل یا عبارت کوتاه‌تری را امتحان کن. جست‌وجو، مشخصات و کد تنوع را هم بررسی می‌کند.":"فیلترهای قیمت، دسته، برند یا موجودی را تغییر بده."}</p><Link href="/products" className="mt-4 inline-block rounded-lg bg-[#edf9f8] px-4 py-2.5 text-xs font-bold text-[#078a8b]">پاک کردن فیلترها</Link></div>:<div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">{products.map(p=>{const rows=byProduct.get(p.id)??[];const best=bestPrice(p.id);const stock=rows.reduce((n,v)=>n+Number(v.stock_quantity||0),0);const fallback=getProductFallbackImage(p.slug);const src=imageFor(p.id)??fallback?.src;return <ProductCard key={p.id} product={p} src={src} fallbackSrc={fallback?.src} price={best?Number(best.price_toman):null} priceLabel={best?.price_source_url?"قیمت مرجع بازار":"قیمت فروش"} stock={stock} brandName={brandFor(p.brand_id)}/>;})}</div>}
+        {searchSuggestions.length>0&&<div className="mt-6 rounded-2xl border border-[#dce9e8] bg-white p-4 sm:p-5"><h3 className="font-black text-[#20383b]">نزدیک‌ترین نتیجه‌ها (نه تطابق دقیق مدل)</h3><p className="mt-1 text-[10px] leading-5 text-neutral-500">این کالاها فقط بخشی از واژه‌های جست‌وجو را دارند؛ پیش از خرید، مدل دقیق را بررسی کن.</p><div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{searchSuggestions.map(({product,score})=>{const rows=byProduct.get(product.id)??[];const best=bestPrice(product.id);const stock=rows.reduce((n,v)=>n+Number(v.stock_quantity||0),0);const fallback=getProductFallbackImage(product.slug);return <div key={product.id} className="min-w-0"><ProductCard product={product} src={imageFor(product.id)??fallback?.src} fallbackSrc={fallback?.src} price={best?Number(best.price_toman):null} priceLabel={best?.price_source_url?"قیمت مرجع بازار":"قیمت فروش"} stock={stock} brandName={brandFor(product.brand_id)}/><p className="mt-2 text-center text-[10px] font-semibold text-[#8b7771]">تطابق {score} از {searchTokens.length} واژه</p></div>})}</div></div>}
       </section>
     </div>
     <MobileDock/>

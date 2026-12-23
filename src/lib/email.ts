@@ -25,7 +25,7 @@ export async function sendOrderConfirmationEmail({ to, orderId }: OrderEmailInpu
   }
 
   const safeOrderId = escapeHtml(orderId);
-  const siteUrl = escapeHtml(process.env.NEXT_PUBLIC_SITE_URL ?? "https://silver-syrniki-0c6a9e.netlify.app");
+  const siteUrl = escapeHtml(process.env.NEXT_PUBLIC_SITE_URL ?? "http://87.107.129.156");
   const testNotice = testRecipient
     ? '<p style="padding:12px;background:#fff7e6;border:1px solid #f1d39a;border-radius:8px">این پیام در حالت آزمایشی است و به گیرنده آزمایشی فروشگاه ارسال شده است.</p>'
     : "";

@@ -10,7 +10,7 @@ const labels: Record<string,string> = {
   "screen-protectors":"محافظ صفحه",
 };
 
-export default async function StoreHeader() {
+export default async function StoreHeader({ searchQuery = "" }: { searchQuery?: string } = {}) {
   let categories: {id:string;name:string;slug:string}[] = [];
   try {
     const supabase = await createClient();
@@ -36,7 +36,7 @@ export default async function StoreHeader() {
             <span><b className="block text-[13px] font-black tracking-[.12em] sm:text-[15px]">DRAGON</b><small className="mt-1 block text-[8px] font-bold tracking-[.34em] text-[#73e4dd] sm:text-[9px]">STORE</small></span>
           </Link>
           <form action="/products" method="get" className="flex h-10 min-w-0 flex-1 items-center overflow-hidden rounded-xl bg-white text-[#262626] sm:mx-3 sm:max-w-3xl">
-            <input name="q" placeholder="نام کالا، مدل یا برند را جست‌وجو کن..." aria-label="جست‌وجوی محصولات" className="h-full min-w-0 flex-1 bg-transparent px-3 text-[10px] outline-none sm:text-xs"/>
+            <input name="q" defaultValue={searchQuery} placeholder="نام کالا، مدل یا برند را جست‌وجو کن..." aria-label="جست‌وجوی محصولات" className="h-full min-w-0 flex-1 bg-transparent px-3 text-[10px] outline-none sm:text-xs"/>
             <button aria-label="جست‌وجو" className="grid h-full w-10 shrink-0 place-items-center bg-[#079b9a] text-white transition hover:bg-[#087f82] sm:w-12"><Search size={17}/></button>
           </form>
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
