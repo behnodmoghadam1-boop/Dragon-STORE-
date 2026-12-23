@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   LockKeyhole, ShieldCheck, Database, Github, Server, Globe, KeyRound,
   ArrowUpRight, CircleAlert, CheckCircle2, Clock3, ClipboardCheck,
@@ -10,6 +10,7 @@ import {
   hasVaultSession,
   isVaultPasswordConfigured,
   isVaultSecureTransport,
+  isVaultEnabled,
 } from "@/lib/vault/security";
 import {
   VAULT_ASSET_CATEGORIES,
@@ -86,6 +87,7 @@ function StatusPill({ status, label }: { status:string; label:string }) {
 }
 
 export default async function DragonVaultPage({ searchParams }: { searchParams: Promise<{error?:string;notice?:string}> }) {
+  if (!isVaultEnabled()) notFound();
   const query = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
