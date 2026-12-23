@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   LayoutDashboard, Boxes, Warehouse, FolderTree, Tags, ClipboardList,
-  MessageSquare, Truck, CreditCard, ShieldCheck, Store, LockKeyhole
+  MessageSquare, Truck, CreditCard, ShieldCheck, Store
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
@@ -45,9 +45,15 @@ export default async function OwnerLayout({ children }: Readonly<{ children: Rea
     { href:"/owner/support", label:"پشتیبانی", Icon:MessageSquare, roles:["owner","admin","support_agent"] },
     { href:"/owner/settings/shipping", label:"ارسال", Icon:Truck, roles:["owner","admin"] },
     { href:"/owner/settings/payment", label:"درگاه پرداخت", Icon:CreditCard, roles:["owner","admin"] },
-    { href:"/owner/vault", label:"DRAGON VAULT", Icon:LockKeyhole, roles:["owner"] },
   ];
-  const items = allItems.filter((item) => item.roles.includes(role));
+  const visibleItems = allItems.filter((item) => item.roles.includes(role));
+  const sections = [
+    { title: "نمای کلی", items: visibleItems.filter((item) => item.href === "/owner") },
+    { title: "کاتالوگ و موجودی", items: visibleItems.filter((item) => ["/owner/products","/owner/inventory","/owner/categories","/owner/brands"].includes(item.href)) },
+    { title: "فروش و مشتریان", items: visibleItems.filter((item) => ["/owner/orders","/owner/support"].includes(item.href)) },
+    { title: "تنظیمات فروشگاه", items: visibleItems.filter((item) => ["/owner/settings/shipping","/owner/settings/payment"].includes(item.href)) },
+  ].filter((section) => section.items.length > 0);
+  const items = sections.flatMap((section) => section.items);
 
   return <div dir="rtl" className="min-h-screen bg-[#f2f7f7] text-[#172326]">
     <aside className="fixed inset-y-0 right-0 z-40 hidden w-64 flex-col border-l border-white/10 bg-[#0b1418] px-4 py-6 text-white lg:flex">
@@ -58,11 +64,16 @@ export default async function OwnerLayout({ children }: Readonly<{ children: Rea
       <div className="mt-8 rounded-2xl border border-white/10 bg-white/[.04] p-3">
         <div className="flex items-center gap-2"><span className="grid size-8 place-items-center rounded-xl bg-[#12383b] text-[#78eee6]"><ShieldCheck size={16}/></span><div className="min-w-0"><b className="block truncate text-xs">{profile.full_name || user.email || "مدیر"}</b><small className="text-[10px] text-white/50">{roleLabels[role] ?? role}</small></div></div>
       </div>
-      <p className="mb-3 mt-8 px-3 text-[9px] font-black tracking-[.2em] text-white/35">مدیریت فروشگاه</p>
-      <nav className="flex-1 space-y-1">
-        {items.map(({href,label,Icon})=><Link key={href} href={href} className={"flex items-center gap-3 rounded-xl px-3 py-3 text-xs font-semibold transition-colors hover:bg-white/[.08] hover:text-[#83f2ea] "+(href==="/owner/vault"?"border border-[#24bdb5]/20 bg-[#0f2d31] text-[#91f5ed]":"text-white/70")}>
-          <Icon size={17}/><span>{label}</span>{href==="/owner/vault"&&<span className="mr-auto rounded-full bg-[#14aaa3]/15 px-2 py-1 text-[8px] text-[#8af0e8]">PRIVATE</span>}
-        </Link>)}
+      <nav aria-label="ناوبری مدیریت" className="flex-1 space-y-6 overflow-y-auto pt-8">
+        {sections.map((section) => <section key={section.title}>
+          <p className="mb-2 px-3 text-[9px] font-black tracking-[.16em] text-white/35">{section.title}</p>
+          <div className="space-y-1">
+            {section.items.map(({href,label,Icon}) => <Link key={href} href={href}
+              className="flex items-center gap-3 rounded-xl px-3 py-3 text-xs font-semibold text-white/70 transition-colors hover:bg-white/[.08] hover:text-[#83f2ea]">
+              <Icon size={17}/><span>{label}</span>
+            </Link>)}
+          </div>
+        </section>)}
       </nav>
       <Link href="/" className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-white/10 px-3 py-3 text-xs font-semibold text-white/60 transition hover:border-[#21bdb5]/40 hover:text-white"><Store size={15}/> مشاهده فروشگاه</Link>
       <p className="mt-4 text-center text-[9px] text-white/25">DRAGON STORE · SECURE STAFF AREA</p>
@@ -77,7 +88,8 @@ export default async function OwnerLayout({ children }: Readonly<{ children: Rea
           <Link href="/" className="rounded-lg border border-slate-200 px-3 py-2 text-[10px] font-bold text-slate-600 transition hover:border-[#12b8b2] hover:text-[#078a8b]">فروشگاه</Link>
         </div>
         <nav aria-label="ناوبری پنل مدیریت" className="flex gap-1 overflow-x-auto px-3 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden">
-          {items.map(({href,label,Icon})=><Link key={href} href={href} className={"inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-[10px] font-bold "+(href==="/owner/vault"?"border-[#0d7775] bg-[#0b2428] text-[#8bf0e8]":"border-slate-200 bg-white text-slate-600")}>
+          {items.map(({href,label,Icon}) => <Link key={href} href={href}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-600 transition-colors hover:border-[#12b8b2] hover:text-[#078a8b]">
             <Icon size={13}/>{label}
           </Link>)}
         </nav>
