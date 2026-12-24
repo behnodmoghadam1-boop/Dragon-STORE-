@@ -62,21 +62,24 @@ export default async function OwnerProductsPage({
   const products = (data ?? []) as ProductRow[];
   const productIds = products.map((product) => product.id);
 
-  const [attributeResult, videoResult, variantResult] = productIds.length
+  const [attributeResult, videoResult, variantResult, imageResult] = productIds.length
     ? await Promise.all([
         supabase.from("product_attributes").select("product_id").in("product_id", productIds),
         supabase.from("product_videos").select("product_id,storage_path,video_url").in("product_id", productIds),
         supabase.from("product_variants").select("product_id,stock_quantity,is_active").in("product_id", productIds),
+        supabase.from("product_images").select("product_id").in("product_id", productIds),
       ])
     : [
         { data: [], error: null },
         { data: [], error: null },
         { data: [], error: null },
+        { data: [], error: null },
       ];
 
-  const auditError = attributeResult.error || videoResult.error || variantResult.error;
+  const auditError = attributeResult.error || videoResult.error || variantResult.error || imageResult.error;
   const attributeCounts = countByProduct(attributeResult.data);
   const videoCounts = countByProduct(videoResult.data);
+  const imageCounts = countByProduct(imageResult.data);
   const uploadedVideoProducts = new Set((videoResult.data ?? []).filter((video) => Boolean(video.storage_path)).map((video) => video.product_id));
   const externalVideoProducts = new Set((videoResult.data ?? []).filter((video) => Boolean(video.video_url) && !video.storage_path).map((video) => video.product_id));
   const activeStock = new Set(
@@ -90,6 +93,7 @@ export default async function OwnerProductsPage({
   const stockReady = (product: ProductRow) => activeStock.has(product.id);
   const missingSpecs = products.filter((product) => !specsReady(product)).length;
   const missingVideos = products.filter((product) => !videosReady(product)).length;
+  const missingImages = products.filter((product) => (imageCounts.get(product.id) ?? 0) === 0).length;
   const missingStock = products.filter((product) => !stockReady(product)).length;
 
   return <main dir="rtl" className="min-h-screen bg-[#f3f8f8] p-5 text-neutral-900 md:p-10">
@@ -103,8 +107,9 @@ export default async function OwnerProductsPage({
       {params.created === "1" && <p role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">محصول با موفقیت ثبت شد.</p>}
       {error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">خطا در دریافت محصولات: {error.message}</p>}
 
-      {!error && <section aria-label="خلاصه کامل بودن کاتالوگ" className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+      {!error && <section aria-label="خلاصه کامل بودن کاتالوگ" className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-5">
         <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">کل کالاها</p><b className="mt-2 block text-2xl tabular-nums">{products.length.toLocaleString("fa-IR")}</b></div>
+        <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">بدون تصویر</p><b className="mt-2 block text-2xl tabular-nums">{missingImages.toLocaleString("fa-IR")}</b></div>
         <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">بدون مشخصات</p><b className="mt-2 block text-2xl tabular-nums">{missingSpecs.toLocaleString("fa-IR")}</b></div>
         <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">فاقد رکورد ویدیو</p><b className="mt-2 block text-2xl tabular-nums">{missingVideos.toLocaleString("fa-IR")}</b></div>
         <div className="rounded-xl border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">بدون موجودی فروش</p><b className="mt-2 block text-2xl tabular-nums">{missingStock.toLocaleString("fa-IR")}</b></div>
@@ -124,6 +129,7 @@ export default async function OwnerProductsPage({
                 <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs">{product.status}</span>
               </div>
               <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-semibold">
+                <span className={`rounded-full border px-2.5 py-1 ${statusClass((imageCounts.get(product.id) ?? 0) > 0)}`}>{(imageCounts.get(product.id) ?? 0) > 0 ? `تصویر ثبت شده · ${imageCounts.get(product.id)}` : "نیازمند تصویر"}</span>
                 <span className={`rounded-full border px-2.5 py-1 ${statusClass(specReady)}`}>{specReady ? "مشخصات ثبت شده" : "نیازمند مشخصات"}</span>
                 
                 <span className={`rounded-full border px-2.5 py-1 ${statusClass(videoReady)}`}>{uploadedVideoProducts.has(product.id) ? `فایل ویدیو ثبت شده · ${videoCounts.get(product.id) ?? 0} (بازبینی مدت لازم)` : externalVideoProducts.has(product.id) ? "لینک بیرونی · مدت تأییدنشده" : videoReady ? `ویدیو: ${videoCounts.get(product.id) ?? 0} · بررسی لازم` : "نیازمند ویدیوی معرفی"}</span>
