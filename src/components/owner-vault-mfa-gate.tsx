@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import { LockKeyhole, Smartphone, ShieldCheck } from "lucide-react";
 
@@ -96,7 +97,7 @@ export default function OwnerVaultMfaGate({ hasVerifiedFactor }: { hasVerifiedFa
       </button>}
       {mode === "enroll" && <div className="mt-5 rounded-2xl border border-slate-200 p-4">
         <h3 className="font-bold">۱. اسکن کد در برنامه Authenticator</h3>
-        {qrCode && <div className="mx-auto mt-4 grid max-w-[260px] place-items-center rounded-2xl border bg-white p-4"><img src={qrCode} alt="کد QR فعال‌سازی DRAGON VAULT" className="h-auto w-full"/></div>}
+        {qrCode && <div className="mx-auto mt-4 grid max-w-[260px] place-items-center rounded-2xl border bg-white p-4"><Image src={qrCode} alt="کد QR فعال‌سازی DRAGON VAULT" width={220} height={220} unoptimized className="h-auto w-full"/></div>}
         {manualSecret && <div className="mt-4"><p className="text-xs text-slate-500">در صورت ناموفق‌بودن اسکن، کلید دستی را داخل برنامه وارد کن:</p><code dir="ltr" className="mt-2 block break-all rounded-lg bg-slate-100 p-3 text-center text-xs font-bold">{manualSecret}</code></div>}
       </div>}
       {(mode === "enroll" || mode === "verify") && <div className="mt-5">
