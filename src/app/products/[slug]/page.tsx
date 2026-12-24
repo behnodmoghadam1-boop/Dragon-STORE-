@@ -47,26 +47,6 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  const {data}=await supabase.from("products").select("name,summary").eq("slug",slug).eq("status","active").maybeSingle();
  return {title:data?data.name+" | DRAGON STORE":"محصول",description:data?.summary??undefined};
 }
-function embed(raw:string){
- try{
-  const url=new URL(raw);
-  if(url.protocol!=="https:"||url.username||url.password)return null;
-  const host=url.hostname.toLowerCase();
-  const youtubeHosts=["youtube.com","www.youtube.com","m.youtube.com","www.youtube-nocookie.com"];
-  if(host==="youtu.be"||youtubeHosts.includes(host)){
-   let id="";
-   if(host==="youtu.be") id=url.pathname.split("/").filter(Boolean)[0]??"";
-   else if(url.pathname==="/watch") id=url.searchParams.get("v")??"";
-   else id=url.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})\/?$/)?.[1]??"";
-   return /^[A-Za-z0-9_-]{11}$/.test(id)?"https://www.youtube-nocookie.com/embed/"+id+"?start=0&end=60&rel=0":null;
-  }
-  if(["vimeo.com","www.vimeo.com","player.vimeo.com"].includes(host)){
-   const id=url.pathname.match(/^(?:\/video)?\/(\d+)\/?$/)?.[1]??"";
-   return /^\d+$/.test(id)?"https://player.vimeo.com/video/"+id:null;
-  }
- }catch{}
- return null;
-}
 export default async function ProductPublicPage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;const supabase=await createClient();
  const {data:p}=await supabase.from("products").select("id,name,slug,summary,description,specifications,category_id,brand_id").eq("slug",slug).eq("status","active").maybeSingle();
@@ -225,17 +205,36 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
     </div>
    </div>
    <section className="mt-12"><h2 className="text-xl font-black">مشخصات فنی</h2>{!!Object.keys(grouped).length?<div className="mt-5 grid gap-4 md:grid-cols-2">{Object.entries(grouped).map(([group,rows])=><div key={group} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><h3 className="bg-neutral-50 px-5 py-3 font-bold">{group}</h3>{rows.map((s,i)=><div key={i} className="grid grid-cols-2 gap-3 border-t border-neutral-100 px-5 py-3 text-sm"><span className="text-neutral-500">{s.label}</span><span className="font-medium">{String(s.value)}</span></div>)}</div>)}</div>:<p className="mt-4 rounded-2xl border border-dashed border-neutral-300 bg-white p-5 text-sm leading-7 text-neutral-500">اطلاعات فنی بیشتری برای این مدل در دسترس نیست.</p>}</section>
-   {!!videos?.length&&<section className="mt-12"><h2 className="text-xl font-black">ویدیوی معرفی و بررسی</h2>{!!videos?.length&&<div className="mt-5 grid gap-5 md:grid-cols-2">{videos.map(v=>{const src=v.storage_path?supabase.storage.from("product-videos").getPublicUrl(v.storage_path).data.publicUrl:embed(v.video_url??"");if(!src)return null;return <article key={v.id} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><div className="aspect-video bg-neutral-950">{v.storage_path?<video src={src ?? undefined} controls playsInline preload="metadata" className="h-full w-full"/>:src?<iframe src={src} title={v.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="h-full w-full"/>:<p className="p-4 text-sm text-white">ویدیو قابل نمایش نیست.</p>}</div><div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-  <h3 className="min-w-0 flex-1 font-bold">{v.title}</h3>
-  <span className="rounded-full border border-[#bcece6] bg-[#effbf9] px-2.5 py-1 text-[9px] font-black tracking-wide text-[#087f82]">DRAGON STORE · VIDEO</span>
- </div>
- {v.video_url&&<div className="flex items-center justify-between gap-3 border-t border-neutral-100 px-4 py-2.5 text-[10px] text-neutral-500">
-  <span>ویدیوی منتخب برای معرفی این محصول</span>
-  <a href={v.video_url} target="_blank" rel="noreferrer" className="shrink-0 font-bold text-[#087f82] underline underline-offset-2">منبع اصلی ویدیو</a>
- </div>}
- {v.storage_path&&<p className="border-t border-neutral-100 px-4 py-2.5 text-[10px] font-semibold text-[#087f82]">فایل ویدیو در فروشگاه Dragon Store میزبانی می‌شود.</p>}</article>})}</div>}
-
-   </section>}
+   {!!videos?.length&&<section className="mt-12">
+      <h2 className="text-xl font-black">ویدیوی معرفی و بررسی</h2>
+      <div className="mt-5 grid gap-5 md:grid-cols-2">
+       {videos.map(v=>{
+        const src=v.storage_path?supabase.storage.from("product-videos").getPublicUrl(v.storage_path).data.publicUrl:null;
+        return <article key={v.id} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_12px_30px_-24px_rgba(7,66,68,.4)]">
+         <div className="aspect-video bg-[#071b20]">
+          {src
+           ? <video src={src} controls playsInline preload="metadata" className="h-full w-full"/>
+           : <div className="flex h-full flex-col items-center justify-center gap-3 bg-[radial-gradient(ellipse_at_50%_20%,rgba(18,184,178,.2),transparent_55%),linear-gradient(145deg,#102a2e,#06191d)] p-5 text-center text-white">
+              <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[9px] font-black tracking-[.18em] text-[#aafff4]">DRAGON STORE · VIDEO PICK</span>
+              <p className="text-sm font-bold">{v.title}</p>
+              <a href={v.video_url??"#"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-[#0db3aa] px-4 py-2.5 text-xs font-black text-[#062528]">
+               تماشای ویدیو در منبع اصلی <ExternalLink size={13}/>
+              </a>
+             </div>}
+         </div>
+         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+          <h3 className="min-w-0 flex-1 font-bold">{v.title}</h3>
+          <span className="rounded-full border border-[#bcece6] bg-[#effbf9] px-2.5 py-1 text-[9px] font-black tracking-wide text-[#087f82]">DRAGON STORE · VIDEO</span>
+         </div>
+         {v.video_url&&<div className="flex items-center justify-between gap-3 border-t border-neutral-100 px-4 py-2.5 text-[10px] text-neutral-500">
+          <span>ویدیوی منتخب برای معرفی این محصول</span>
+          <a href={v.video_url} target="_blank" rel="noreferrer" className="shrink-0 font-bold text-[#087f82] underline underline-offset-2">منبع اصلی ویدیو</a>
+         </div>}
+         {v.storage_path&&<p className="border-t border-neutral-100 px-4 py-2.5 text-[10px] font-semibold text-[#087f82]">فایل ویدیو در فروشگاه Dragon Store میزبانی می‌شود.</p>}
+        </article>;
+       })}
+      </div>
+     </section>}
    {!!relatedCards.length&&<section className="mt-12">
     <div className="mb-3 flex items-end justify-between"><div><p className="text-[9px] font-black tracking-[.18em] text-[#078a8b]">YOU MAY ALSO LIKE</p><h2 className="mt-1 text-xl font-black">محصولات مشابه</h2><p className="mt-1 text-xs text-neutral-500">مدل‌های هم‌گروه و گزینه‌های نزدیک به این کالا</p></div>{category?.slug&&<Link href={"/category/"+category.slug} className="text-xs font-bold text-[#078a8b]">مشاهده همه</Link>}</div>
     <HorizontalRail label="محصولات مشابه">
