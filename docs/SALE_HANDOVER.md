@@ -108,3 +108,11 @@ Supabase Security Advisor یک هشدار با شدت warning گزارش می‌
 - migration با نام 20261224013503_index_remaining_foreign_keys.sql هم در پروژه Supabase اعمال و هم در مخزن ثبت شد.
 - پس از اعمال، Supabase Performance Advisor دیگر هشدار unindexed foreign keys نشان نمی‌دهد. هشدارهای unused index همچنان informational هستند؛ چون پروژه هنوز ترافیک واقعی ندارد، برای پاک‌سازی عجولانه حذف نشدند.
 - GitHub Actions run 241 برای commit شامل اصلاح سیاست کوپن و گزارش QA با موفقیت از lint، type check و production build عبور کرد. CI commit بعدیِ migration ایندکس‌ها جداگانه بررسی می‌شود.
+
+
+### تأیید نهایی مرحله — 2026-12-24
+- GitHub Actions run 244 روی commit 020f4c0f05252f87eb5b3960a19611800241069a با موفقیت کامل شد: install، lint، type check و production build همگی success.
+- آزمون جداسازی RLS کوپن با دو حساب احراز هویت‌شدهٔ موجود انجام شد: مشتری صاحب تخصیص کوپن را می‌بیند و حساب مشتری دیگر همان کوپن را نمی‌بیند. آزمون در تراکنش rollback‌شونده بود.
+- Supabase migrations فهرست‌شده شامل دو migration اصلاح سیاست کوپن و ایندکس‌های کلید خارجی است؛ Performance Advisor و Health Advisor در ممیزی مجدد بدون warning بودند.
+- آزمون‌های rollbackشده هیچ رکورد QA باقی نگذاشتند و شمار سفارش‌های پروژه همچنان صفر است.
+- آخرین commit شاخهٔ release/sale-preparation در زمان ثبت این گزارش: 020f4c0f05252f87eb5b3960a19611800241069a. این commit پس از آخرین CI موفق، صرفاً شامل مستندات است؛ migrationهای دیتابیس در commitهای پیشین همین شاخه قرار دارند.
