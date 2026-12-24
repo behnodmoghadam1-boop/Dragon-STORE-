@@ -17,6 +17,25 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
   return {title:data?data.name+" | DRAGON STORE":"دسته‌بندی فروشگاه",description:data?.description??undefined};
 }
 
+function categoryVideoEmbed(raw:string){
+  try{
+    const url=new URL(raw);
+    if(url.protocol!=="https:"||url.username||url.password)return null;
+    const host=url.hostname.toLowerCase();
+    if(host==="youtu.be"||["youtube.com","www.youtube.com","m.youtube.com","www.youtube-nocookie.com"].includes(host)){
+      let id="";
+      if(host==="youtu.be") id=url.pathname.split("/").filter(Boolean)[0]??"";
+      else if(url.pathname==="/watch") id=url.searchParams.get("v")??"";
+      else id=url.pathname.match(/^\\/(?:embed|shorts|live)\\/([A-Za-z0-9_-]{11})\\/?$/)?.[1]??"";
+      return /^[A-Za-z0-9_-]{11}$/.test(id)?`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${id}&playsinline=1&rel=0`:null;
+    }
+    if(["vimeo.com","www.vimeo.com","player.vimeo.com"].includes(host)){
+      const id=url.pathname.match(/^(?:\\/video)?\\/(\\d+)\\/?$/)?.[1]??"";
+      return /^\\d+$/.test(id)?`https://player.vimeo.com/video/${id}?autoplay=1&muted=1&background=1&loop=1`:null;
+    }
+  }catch{}
+  return null;
+}
 type Filters={q?:string;brand?:string;minPrice?:string;maxPrice?:string;inStock?:string;sort?:string;attributeKey?:string;attributeValue?:string};
 type ProductRow={id:string;name:string;slug:string;summary:string|null;brand_id:string|null;category_id:string|null;created_at:string};
 
@@ -43,6 +62,15 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
   const categoryIds=[category.id,...(children??[]).map(c=>c.id)];
   const {data:allProducts,error}=await supabase.from("products").select("id,name,slug,summary,brand_id,category_id,created_at").in("category_id",categoryIds).eq("status","active").order("created_at",{ascending:false}).limit(300);
   let products=(allProducts??[]) as ProductRow[];
+  const categoryProductIds=products.map(p=>p.id);
+  const {data:categoryVideos}=categoryProductIds.length
+    ? await supabase.from("product_videos").select("product_id,title,storage_path,video_url,created_at").in("product_id",categoryProductIds).order("created_at",{ascending:false}).limit(20)
+    : {data:[]};
+  const selectedCategoryVideo=(categoryVideos??[]).find(v=>v.storage_path||v.video_url)??null;
+  const categoryVideoSrc=selectedCategoryVideo?.storage_path
+    ? supabase.storage.from("product-videos").getPublicUrl(selectedCategoryVideo.storage_path).data.publicUrl
+    : selectedCategoryVideo?.video_url?categoryVideoEmbed(selectedCategoryVideo.video_url):null;
+  const categoryVideoIsFile=Boolean(selectedCategoryVideo?.storage_path);
   if(f.q){const term=f.q.trim().toLocaleLowerCase("fa").slice(0,100);products=products.filter(p=>p.name.toLocaleLowerCase("fa").includes(term)||(p.summary??"").toLocaleLowerCase("fa").includes(term));}
   if(f.brand) products=products.filter(p=>p.brand_id===f.brand);
   if(f.attributeKey&&f.attributeValue&&technicalKeys.some(([key])=>key===f.attributeKey)){
@@ -82,23 +110,34 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
     <div className="mx-auto max-w-[1440px] px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
       <nav className="mb-3 text-[10px] text-[#9299a1]"><Link href="/" className="hover:text-[#078a8b]">خانه</Link> / <span className="text-[#343a42]">{category.name}</span></nav>
 
-      <section className="relative isolate flex min-h-[190px] items-center overflow-hidden rounded-[28px] border border-[#0b4245] bg-gradient-to-l from-[#071e24] via-[#086c70] to-[#0b3338] p-5 text-white shadow-[0_22px_50px_-36px_rgba(5,77,79,.65)] sm:min-h-[225px] sm:px-9 sm:py-8">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_20%,rgba(105,245,230,.2),transparent_34%),radial-gradient(ellipse_at_5%_100%,rgba(255,255,255,.08),transparent_38%)]"/>
-        <div className="pointer-events-none absolute -left-12 -top-20 size-56 rounded-full border border-white/10"/>
-        <div className="pointer-events-none absolute -left-3 -top-12 size-40 rounded-full border border-white/10"/>
-        <div className="relative z-10 max-w-[70%] sm:max-w-[72%]">
-          <p className="text-[9px] font-black tracking-[.2em] text-[#a2fff5]">DRAGON STORE / CATEGORY</p>
-          <h1 className="mt-2 text-2xl font-black leading-[1.5] sm:text-3xl">{category.name}</h1>
-          <p className="mt-2 max-w-2xl text-[10px] leading-6 text-white/75 sm:text-sm sm:leading-7">{category.description||"مدل‌های این گروه را ببین، مشخصات را مقایسه کن و گزینه مناسب را پیدا کن."}</p>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[9px] font-bold text-white/90">{count.toLocaleString("fa-IR")} محصول</span>
-            {parent&&<span className="rounded-full border border-[#7cebe1]/25 bg-[#7cebe1]/10 px-3 py-1.5 text-[9px] font-bold text-[#c7fff9]">{parent.name}</span>}
-            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[9px] font-bold text-white/75">بررسی و مقایسه مدل‌ها</span>
-          </div>
-        </div>
-        {hero&&<div className="pointer-events-none absolute left-2 top-1/2 h-[88%] w-[30%] -translate-y-1/2 sm:left-8 sm:w-[24%]">
-          <CatalogImage src={hero.src} alt={hero.alt} className="h-full w-full rounded-2xl bg-transparent" imageClassName="p-1 drop-shadow-[0_20px_20px_rgba(0,0,0,.35)]"/>
+      <section className="group relative isolate min-h-[290px] overflow-hidden rounded-[30px] border border-[#0b4245] bg-[#061d22] text-white shadow-[0_28px_70px_-38px_rgba(3,52,56,.72)] sm:min-h-[360px] lg:min-h-[390px]">
+        {categoryVideoSrc&&<div className="absolute inset-0 overflow-hidden bg-[#061d22]">
+          {categoryVideoIsFile
+            ? <video src={categoryVideoSrc} autoPlay muted loop playsInline preload="metadata" className="h-full w-full object-cover opacity-45 transition duration-700 group-hover:opacity-55"/>
+            : <iframe src={categoryVideoSrc} title={selectedCategoryVideo?.title??("معرفی "+category.name)} allow="autoplay; encrypted-media; picture-in-picture" className="pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 scale-[1.04] opacity-40" />}
         </div>}
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(3,19,24,.82)_0%,rgba(4,42,47,.55)_48%,rgba(5,35,41,.88)_100%)]"/>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_18%_50%,rgba(16,210,194,.25),transparent_42%),linear-gradient(135deg,transparent_45%,rgba(3,17,22,.36))]"/>
+        <div className="pointer-events-none absolute -left-16 -top-24 size-72 rounded-full border border-white/10"/>
+        <div className="pointer-events-none absolute -left-2 -top-12 size-52 rounded-full border border-white/10"/>
+        <div className="relative z-10 grid min-h-[290px] grid-cols-[minmax(0,1fr)_minmax(118px,.78fr)] items-center gap-1 px-5 py-7 sm:min-h-[360px] sm:grid-cols-[minmax(0,1.15fr)_minmax(190px,.85fr)] sm:px-10 lg:min-h-[390px] lg:px-14">
+          <div className="min-w-0 max-w-2xl">
+            <p className="inline-flex items-center gap-2 rounded-full border border-[#8afff3]/30 bg-[#0aaca7]/15 px-3 py-1.5 text-[9px] font-black tracking-[.18em] text-[#aafff7] sm:text-[11px]">DRAGON STORE <span className="text-white/40">/</span> CATEGORY</p>
+            <h1 className="mt-3 text-[25px] font-black leading-[1.5] drop-shadow sm:mt-5 sm:text-4xl lg:text-5xl">{category.name}</h1>
+            <p className="mt-2 max-w-xl text-[11px] leading-7 text-white/80 sm:mt-3 sm:text-sm sm:leading-8">{category.description||"محصولات منتخب این گروه را تماشا کن، مشخصات را مقایسه کن و انتخاب دقیق‌تری داشته باش."}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-6">
+              <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-[10px] font-bold text-white backdrop-blur">{count.toLocaleString("fa-IR")} محصول</span>
+              {parent&&<span className="rounded-full border border-[#7cebe1]/30 bg-[#7cebe1]/15 px-3.5 py-2 text-[10px] font-bold text-[#d3fffa]">{parent.name}</span>}
+              <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-[10px] font-bold text-white/85 backdrop-blur">بررسی و مقایسه مدل‌ها</span>
+            </div>
+            {selectedCategoryVideo&&<p className="mt-3 text-[9px] font-semibold text-[#b5fff8]/75">ویدیوی معرفی: {selectedCategoryVideo.title}</p>}
+          </div>
+          {hero&&<div className="relative mx-auto h-[205px] w-full max-w-[290px] sm:h-[285px] sm:max-w-[360px] lg:h-[320px]">
+            <div className="absolute inset-x-3 bottom-3 h-8 rounded-full bg-[#25d8cb]/25 blur-2xl"/>
+            <CatalogImage src={hero.src} alt={hero.alt} className="relative h-full w-full bg-transparent" imageClassName="scale-[1.12] p-0 drop-shadow-[0_26px_30px_rgba(0,0,0,.5)] transition-transform duration-700 group-hover:scale-[1.18]"/>
+          </div>}
+        </div>
+        {!categoryVideoSrc&&<div className="absolute bottom-3 left-4 z-10 rounded-full border border-white/15 bg-black/25 px-3 py-1.5 text-[9px] text-white/65 backdrop-blur">برای نمایش ویدیو، از پنل مالک برای محصولات این دسته ویدیو ثبت کن</div>}
       </section>
 
       {!!railCategories.length&&<section className="mt-6">
