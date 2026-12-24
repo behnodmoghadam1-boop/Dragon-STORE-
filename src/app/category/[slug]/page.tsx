@@ -117,8 +117,8 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
               <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-[10px] font-bold text-white/90 backdrop-blur">بررسی و مقایسه مدل‌ها</span>
             </div>
           </div>
-          {heroProductSrc&&<div className="relative mx-auto h-[225px] w-full max-w-[330px] sm:h-[305px] sm:max-w-[390px] lg:h-[345px]">
-            <div className="absolute inset-x-2 bottom-2 h-9 rounded-full bg-[#25d8cb]/30 blur-2xl"/>
+          {heroProductSrc&&<div className="category-hero-product relative mx-auto h-[225px] w-full max-w-[330px] sm:h-[305px] sm:max-w-[390px] lg:h-[345px]">
+            <div className="category-hero-glow absolute inset-x-2 bottom-2 h-9 rounded-full bg-[#25d8cb]/30 blur-2xl"/>
             <CatalogImage src={heroProductSrc} alt={heroProductAlt} className="relative h-full w-full bg-transparent" imageClassName="scale-[1.12] p-0 drop-shadow-[0_28px_34px_rgba(0,0,0,.52)] transition-transform duration-700 group-hover:scale-[1.18]"/>
           </div>}
         </div>
