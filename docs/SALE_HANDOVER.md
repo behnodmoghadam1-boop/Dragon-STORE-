@@ -87,8 +87,8 @@
 - SMTP/ایمیل و پیامک تولیدی، دامنه و HTTPS محیط خریدار هنوز باید راه‌اندازی و آزمایش شوند.
 - آزمون مستقل بازیابی نسخه پشتیبان و penetration test کامل هنوز انجام نشده است.
 
-### هشدار امنیتی باقی‌مانده
-Supabase Security Advisor یک هشدار با شدت warning گزارش می‌کند: **Leaked Password Protection غیرفعال است.** مالک پروژه باید در تنظیمات Authentication/Password Security آن را فعال کند و سپس Security Advisor دوباره بررسی شود. راهنمای رسمی: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+### محدودیت امنیتی وابسته به پلن
+Supabase Security Advisor یک هشدار با شدت warning گزارش می‌کند: **Leaked Password Protection غیرفعال است.** سازمان Supabase این پروژه در زمان ممیزی روی پلن **Free** بود. طبق مستند رسمی Supabase، محافظت در برابر رمزهای افشاشده فقط در پلن Pro و بالاتر قابل استفاده است؛ بنابراین در پلن فعلی قابل فعال‌سازی نیست. ارتقای پلن هزینه‌دار است و بدون تأیید مالک انجام نمی‌شود. پس از ارتقای احتمالی به Pro، مالک می‌تواند از مسیر Authentication → Sign In / Providers → Email و تنظیمات Password Security این قابلیت را فعال و سپس Security Advisor را دوباره بررسی کند. راهنمای رسمی: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
 
 **نتیجه:** آزمون‌های دیتابیسی بالا موفق‌اند، اما این نتیجه به معنی آماده‌بودن فروشگاه برای دریافت وجه یا پذیرش سفارش واقعی نیست. تا تکمیل قیمت، موجودی، ارسال، OTP، دامنه/HTTPS و درگاه پرداخت، وضعیت فروش واقعی باید غیرفعال بماند.
 
