@@ -58,9 +58,9 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
         {params.added === "1" && <p role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">کالا به سبد خرید اضافه شد.</p>}
         {params.updated === "1" && <p role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">تعداد کالا به‌روزرسانی شد.</p>}
         {params.removed === "1" && <p role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">کالا از سبد حذف شد.</p>}
-        {params.error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{params.error === "stock" ? "موجودی کافی نیست؛ تعداد را کم کن." : params.error === "reference" ? "این مبلغ فقط قیمت مرجع بازار است و هنوز قیمت فروش برای آن ثبت نشده؛ امکان خرید وجود ندارد." : "عملیات سبد خرید انجام نشد."}</p>}
+        {params.error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{params.error === "stock" ? "موجودی کافی نیست؛ تعداد را کم کن." : params.error === "reference" ? "این مبلغ فقط برای مقایسه با بازار است؛ هنوز قیمت فروش این کالا مشخص نشده." : "سبد خرید به‌روزرسانی نشد. یک بار دیگر امتحان کن."}</p>}
 
-        {error ? <p className="mt-7 rounded-xl bg-red-50 p-5 text-sm text-[#078a8b]">دریافت سبد خرید ناموفق بود.</p> : !rows.length ? (
+        {error ? <p className="mt-7 rounded-xl bg-red-50 p-5 text-sm text-[#078a8b]">نتوانستیم سبد خریدت را بارگذاری کنیم. کمی بعد دوباره امتحان کن.</p> : !rows.length ? (
           <div className="mt-6 rounded-[24px] border border-dashed border-[#dce8e7] bg-white px-6 py-14 text-center">
             <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#e8f8f6] text-[#078a8b]"><PackageOpen size={30} /></span>
             <h2 className="mt-5 text-lg font-black">سبد خریدت هنوز خالی است</h2>
