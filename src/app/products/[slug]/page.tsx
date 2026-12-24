@@ -168,7 +168,7 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
      <section id="purchase" className="p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
        <div><p className="text-[10px] font-black tracking-[.18em] text-[#078a8b]">PURCHASE OPTIONS</p><h2 className="mt-1 text-lg font-black sm:text-xl">انتخاب مدل و خرید</h2></div>
-       <span className={hasSellableVariant?"rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-700":"rounded-full bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-800"}>{hasSellableVariant?"آماده سفارش":"اطلاعات فروش در حال تکمیل"}</span>
+       <span className={hasSellableVariant?"rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-700":"rounded-full bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-800"}>{hasSellableVariant?"آماده سفارش":"به‌زودی قابل سفارش"}</span>
       </div>
       <div className="mt-4 flex items-start gap-2 rounded-2xl border border-[#d9eeee] bg-[#f3fafa] p-3 text-xs leading-6 text-[#456366]">
        <Info size={17} className="mt-0.5 shrink-0 text-[#078a8b]"/>
@@ -176,8 +176,8 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
       </div>
       {!variants?.length?<div className="mt-4 rounded-2xl border border-dashed border-[#d7e6e5] bg-[#fbfdfd] p-5 text-center">
        <PackageCheck size={26} className="mx-auto text-[#8aa6a6]"/>
-       <p className="mt-3 font-bold text-neutral-800">اطلاعات فروش این کالا هنوز تکمیل نشده</p>
-       <p className="mt-2 text-xs leading-6 text-neutral-500">پس از ثبت تنوع، قیمت فروش و موجودی واقعی، امکان سفارش این محصول فعال می‌شود.</p>
+       <p className="mt-3 font-bold text-neutral-800">هنوز امکان سفارش این مدل فعال نشده</p>
+       <p className="mt-2 text-xs leading-6 text-neutral-500">به‌محض اعلام قیمت و موجودی، امکان سفارش این مدل هم فعال می‌شود.</p>
       </div>: <div className="mt-3 space-y-2.5">
        {variants.map(v=>{
         const discountPercent=v.price_source_url?0:campaignDiscountPercent;
@@ -189,7 +189,7 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
            <p className="text-sm font-black text-[#172d31]">{v.title||"مدل اصلی"}</p>
            <p className="mt-1 text-[11px] leading-5 text-neutral-500">{Object.values(v.attributes??{}).map(String).join(" · ")||"تنوع استاندارد کالا"}</p>
           </div>
-          <span className={v.stock_quantity>0&&!v.price_source_url&&Number(v.price_toman)>0?"shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700":"shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800"}>{v.stock_quantity<=0?"ناموجود":v.price_source_url||Number(v.price_toman)<=0?"قیمت فروش ثبت نشده":"قابل سفارش"}</span>
+          <span className={v.stock_quantity>0&&!v.price_source_url&&Number(v.price_toman)>0?"shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700":"shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800"}>{v.stock_quantity<=0?"ناموجود":v.price_source_url||Number(v.price_toman)<=0?"قیمت به‌زودی اعلام می‌شود":"قابل سفارش"}</span>
          </div>
          <div className="mt-3 flex flex-col gap-3 border-t border-dashed border-[#e6eeee] pt-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 flex-1 rounded-xl border border-[#dcefed] bg-gradient-to-l from-[#f0faf9] to-[#f8fcfc] px-3.5 py-3">
@@ -214,7 +214,7 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
            <button className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-[#078a8b] to-[#12b8b2] px-3 py-3 text-[11px] font-black text-white shadow-[0_8px_18px_-12px_rgba(7,138,139,.8)] transition hover:-translate-y-0.5 hover:shadow-lg"><ShoppingCart size={16}/> افزودن به سبد خرید</button>
           </form>:<div className="flex w-full items-center gap-2 rounded-xl border border-[#f1e5c7] bg-[#fffaf0] px-3 py-3 text-[11px] leading-6 text-[#76551f] sm:max-w-[235px]">
            <PackageCheck size={18} className="shrink-0 text-[#9b742d]"/>
-           <span><b className="block font-black">فعلاً قابل سفارش نیست</b><span className="text-[10px]">{v.price_source_url?"این عدد فقط قیمت مرجع بازار است؛ قیمت فروش نهایی باید ثبت شود.":Number(v.price_toman)<=0?"قیمت فروش معتبر هنوز ثبت نشده است.":"بعد از ثبت موجودی واقعی، سفارش این مدل فعال می‌شود."}</span></span>
+           <span><b className="block font-black">در حال حاضر در دسترس نیست</b><span className="text-[10px]">{v.price_source_url?"این مبلغ فقط برای مقایسه با بازار است و قیمت فروش نهایی اعلام نشده.":Number(v.price_toman)<=0?"قیمت این مدل به‌زودی اعلام می‌شود.":"به‌محض موجودشدن کالا، امکان سفارش فعال می‌شود."}</span></span>
           </div>}
          </div>
         </article>
@@ -224,10 +224,10 @@ export default async function ProductPublicPage({params}:{params:Promise<{slug:s
      {p.description&&<section className="mx-4 mb-5 rounded-2xl border border-[#e3eceb] bg-[#fbfdfd] p-4 sm:mx-6 sm:mb-6 sm:p-5"><p className="text-[10px] font-black tracking-[.16em] text-[#078a8b]">ABOUT THIS PRODUCT</p><h2 className="mt-1 font-black">معرفی محصول</h2><p className="mt-3 whitespace-pre-line text-sm leading-8 text-neutral-600">{p.description}</p></section>}
     </div>
    </div>
-   <section className="mt-12"><h2 className="text-xl font-black">مشخصات فنی</h2>{!!Object.keys(grouped).length?<div className="mt-5 grid gap-4 md:grid-cols-2">{Object.entries(grouped).map(([group,rows])=><div key={group} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><h3 className="bg-neutral-50 px-5 py-3 font-bold">{group}</h3>{rows.map((s,i)=><div key={i} className="grid grid-cols-2 gap-3 border-t border-neutral-100 px-5 py-3 text-sm"><span className="text-neutral-500">{s.label}</span><span className="font-medium">{String(s.value)}</span></div>)}</div>)}</div>:<p className="mt-4 rounded-2xl border border-dashed border-neutral-300 bg-white p-5 text-sm leading-7 text-neutral-500">جزئیات فنی این مدل هنوز از سوی فروشگاه تأیید و ثبت نشده است.</p>}</section>
-   <section className="mt-12"><h2 className="text-xl font-black">ویدیوی معرفی و بررسی</h2>{!!videos?.length&&<div className="mt-5 grid gap-5 md:grid-cols-2">{videos.map(v=>{const src=v.storage_path?supabase.storage.from("product-videos").getPublicUrl(v.storage_path).data.publicUrl:embed(v.video_url??"");return <article key={v.id} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><div className="aspect-video bg-neutral-950">{v.storage_path?<video src={src ?? undefined} controls playsInline preload="metadata" className="h-full w-full"/>:src?<iframe src={src} title={v.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="h-full w-full"/>:<p className="p-4 text-sm text-white">ویدیو قابل نمایش نیست.</p>}</div><h3 className="px-4 pt-4 pb-1 font-bold">{v.title}</h3>{v.video_url&&<p className="px-4 pb-4 text-[11px] leading-5 text-amber-700">از این ویدیوی مرجع، حداکثر ۶۰ ثانیهٔ اول در فروشگاه پخش می‌شود.</p>}</article>})}</div>}
-   {!videos?.length&&<div className="mt-4 rounded-2xl border border-dashed border-neutral-300 bg-white p-5"><p className="text-sm font-bold">ویدیوی اختصاصی و تأییدشده‌ای برای این مدل هنوز ثبت نشده است.</p><p className="mt-2 text-xs leading-6 text-neutral-500">این لینک فقط برای پیدا کردن منابع عمومی است و به معنی انتشار یا تأیید ویدیوی یک‌دقیقه‌ای در فروشگاه نیست. ویدیوی این بخش باید دقیقاً مربوط به همین مدل و حداکثر ۶۰ ثانیه باشد.</p><a href={"https://www.youtube.com/results?search_query="+encodeURIComponent(p.name+" review test")} target="_blank" rel="noreferrer" className="mt-3 inline-flex rounded-lg bg-[#079b9a] px-4 py-2.5 text-xs font-bold text-white">جست‌وجوی ویدیوی معرفی این مدل</a></div>}
-   </section>
+   <section className="mt-12"><h2 className="text-xl font-black">مشخصات فنی</h2>{!!Object.keys(grouped).length?<div className="mt-5 grid gap-4 md:grid-cols-2">{Object.entries(grouped).map(([group,rows])=><div key={group} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><h3 className="bg-neutral-50 px-5 py-3 font-bold">{group}</h3>{rows.map((s,i)=><div key={i} className="grid grid-cols-2 gap-3 border-t border-neutral-100 px-5 py-3 text-sm"><span className="text-neutral-500">{s.label}</span><span className="font-medium">{String(s.value)}</span></div>)}</div>)}</div>:<p className="mt-4 rounded-2xl border border-dashed border-neutral-300 bg-white p-5 text-sm leading-7 text-neutral-500">اطلاعات فنی بیشتری برای این مدل در دسترس نیست.</p>}</section>
+   {!!videos?.length&&<section className="mt-12"><h2 className="text-xl font-black">ویدیوی معرفی و بررسی</h2>{!!videos?.length&&<div className="mt-5 grid gap-5 md:grid-cols-2">{videos.map(v=>{const src=v.storage_path?supabase.storage.from("product-videos").getPublicUrl(v.storage_path).data.publicUrl:embed(v.video_url??"");if(!src)return null;return <article key={v.id} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white"><div className="aspect-video bg-neutral-950">{v.storage_path?<video src={src ?? undefined} controls playsInline preload="metadata" className="h-full w-full"/>:src?<iframe src={src} title={v.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="h-full w-full"/>:<p className="p-4 text-sm text-white">ویدیو قابل نمایش نیست.</p>}</div><h3 className="px-4 pt-4 pb-1 font-bold">{v.title}</h3>{v.video_url&&<p className="px-4 pb-4 text-[11px] leading-5 text-amber-700">برای آشنایی بیشتر، ویدیوی معرفی این محصول را ببین.</p>}</article>})}</div>}
+
+   </section>}
    {!!relatedCards.length&&<section className="mt-12">
     <div className="mb-3 flex items-end justify-between"><div><p className="text-[9px] font-black tracking-[.18em] text-[#078a8b]">YOU MAY ALSO LIKE</p><h2 className="mt-1 text-xl font-black">محصولات مشابه</h2><p className="mt-1 text-xs text-neutral-500">مدل‌های هم‌گروه و گزینه‌های نزدیک به این کالا</p></div>{category?.slug&&<Link href={"/category/"+category.slug} className="text-xs font-bold text-[#078a8b]">مشاهده همه</Link>}</div>
     <HorizontalRail label="محصولات مشابه">
