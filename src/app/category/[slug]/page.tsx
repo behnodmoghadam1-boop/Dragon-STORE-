@@ -107,9 +107,7 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
   const hero=getCategoryFallbackImage(category.slug);
   const heroProductSrc=(products[0]?imageFor(products[0].id):null)??hero?.src??null;
   const heroProductAlt=products[0]?.name??hero?.alt??category.name;
-  // Only direct, owner-managed video files are used as backgrounds. Third-party embeds
-  // can show anti-bot/sign-in overlays and are intentionally not embedded in the hero.
-  const cinematicVideo=categoryVideo?.kind==="file"?categoryVideo.src:null;
+  const cinematicVideo=categoryVideo;
   const count=products.length;
   const hasFilters=Object.values(f).some(Boolean);
 
@@ -120,7 +118,9 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
 
       <section className="group relative isolate min-h-[330px] overflow-hidden rounded-[30px] border border-[#0b4245] bg-[#061b20] text-white shadow-[0_28px_70px_-38px_rgba(3,52,56,.78)] sm:min-h-[390px] lg:min-h-[430px]">
         {cinematicVideo&&<div className="absolute inset-0 overflow-hidden bg-[#061b20]">
-          <video key={cinematicVideo} src={cinematicVideo} autoPlay muted loop playsInline preload="metadata" className="h-full w-full object-cover opacity-55 transition duration-700 group-hover:scale-[1.025] group-hover:opacity-65"/>
+          {cinematicVideo.kind==="file"
+            ? <video key={cinematicVideo.src} src={cinematicVideo.src} autoPlay muted loop playsInline preload="metadata" className="h-full w-full object-cover opacity-55 transition duration-700 group-hover:scale-[1.025] group-hover:opacity-65"/>
+            : <iframe key={cinematicVideo.src} src={cinematicVideo.src} title={"معرفی "+category.name} allow="autoplay; encrypted-media; picture-in-picture" loading="eager" className="pointer-events-none absolute inset-0 h-full w-full scale-[1.14] border-0 opacity-55"/>}
         </div>}
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(3,18,22,.84)_0%,rgba(3,32,37,.62)_48%,rgba(3,24,29,.76)_100%)]"/>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_45%,rgba(23,215,199,.27),transparent_42%),linear-gradient(135deg,transparent_40%,rgba(1,13,18,.32))]"/>
@@ -144,7 +144,6 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
             <CatalogImage src={heroProductSrc} alt={heroProductAlt} className="relative h-full w-full bg-transparent" imageClassName="scale-[1.12] p-0 drop-shadow-[0_28px_34px_rgba(0,0,0,.52)] transition-transform duration-700 group-hover:scale-[1.18]"/>
           </div>}
         </div>
-        {!cinematicVideo&&<div className="absolute bottom-3 left-4 z-10 rounded-full border border-white/15 bg-black/25 px-3 py-1.5 text-[9px] text-white/65 backdrop-blur">ویدیوی مستقیم این دسته را از پنل مالک اضافه کن</div>}
       </section>
 
       {!!railCategories.length&&<section className="mt-6">
@@ -186,7 +185,7 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
           </details>
         </div>
 
-        {error?<p className="mt-6 rounded-xl bg-red-50 p-5 text-sm text-red-700">دریافت محصولات با خطا مواجه شد.</p>:!products.length?<div className="mt-6 rounded-2xl border border-dashed border-[#d6d6d6] bg-white p-10 text-center"><PackageSearch className="mx-auto text-[#b8bcc2]" size={38}/><h3 className="mt-4 font-bold">{hasFilters?"محصولی با این فیلترها پیدا نشد":"در حال تکمیل این دسته هستیم"}</h3><p className="mt-2 text-xs leading-6 text-[#868d96]">{hasFilters?"فیلترها را تغییر بده یا پاک کن.":"به‌زودی مدل‌های بیشتری به این بخش اضافه می‌شود."}</p></div>:<div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+        {error?<p className="mt-6 rounded-xl bg-red-50 p-5 text-sm text-red-700">دریافت محصولات با خطا مواجه شد.</p>:!products.length?<div className="mt-6 rounded-2xl border border-dashed border-[#d6d6d6] bg-white p-10 text-center"><PackageSearch className="mx-auto text-[#b8bcc2]" size={38}/><h3 className="mt-4 font-bold">{hasFilters?"با این فیلترها محصولی پیدا نکردیم":"فعلاً محصولی در این دسته نیست"}</h3><p className="mt-2 text-xs leading-6 text-[#868d96]">{hasFilters?"فیلترها را کمی تغییر بده و دوباره جست‌وجو کن.":"دسته‌های دیگر را هم ببین؛ این بخش با اضافه‌شدن مدل‌های تازه به‌روز می‌شود."}</p></div>:<div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
           {products.map(p=>{const rows=byProduct.get(p.id)??[];const best=priceFor(p.id);const stock=rows.reduce((n,v)=>n+Number(v.stock_quantity||0),0);const fallback=getProductFallbackImage(p.slug);const src=imageFor(p.id)??fallback?.src;return <ProductCard key={p.id} product={p} src={src} fallbackSrc={fallback?.src} price={best?Number(best.price_toman):null} priceLabel={best?.price_source_url?"قیمت مرجع بازار":"قیمت فروش"} stock={stock} brandName={brandName(p.brand_id)}/>;})}
         </div>}
       </section>
