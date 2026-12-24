@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  ArrowRight, Mail, MessageSquare, ShieldCheck, CheckCircle2, CircleAlert,
+  ArrowRight, Mail, CheckCircle2, CircleAlert,
   KeyRound, Settings2, Smartphone, Send, ExternalLink
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -27,7 +27,6 @@ export default async function CommunicationsSettingsPage() {
   const resendKeyReady = Boolean(process.env.RESEND_API_KEY);
   const resendFromReady = Boolean(process.env.RESEND_FROM_EMAIL);
   const resendReady = resendKeyReady && resendFromReady;
-  const smsEnvReady = Boolean(process.env.SMS_PROVIDER && process.env.SMS_API_KEY);
 
   return <main dir="rtl" className="min-h-screen bg-[#f2f7f7] p-4 text-[#172326] sm:p-7">
     <div className="mx-auto max-w-6xl">
