@@ -2,7 +2,7 @@
 
 import {FormEvent,useState} from "react";
 import {useRouter} from "next/navigation";
-import {Phone,ShieldCheck,CheckCircle2,RefreshCw,PencilLine,LockKeyhole} from "lucide-react";
+import {Phone,ShieldCheck,CheckCircle2,RefreshCw,PencilLine} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
 import {normalizeIranPhone,toAsciiDigits} from "@/lib/customer-validation";
 
