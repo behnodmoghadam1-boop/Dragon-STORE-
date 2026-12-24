@@ -232,7 +232,7 @@ export default async function HomePage() {
               {moreSelectedProducts.map(product => <div key={product.id} className="store-card-enter min-w-0"><ProductCard {...productCardProps(product)}/></div>)}
             </div>
           </div>}
-        </> : <div className="rounded-xl bg-[#f8f8f8] p-8 text-center text-sm text-[#888]">در حال حاضر محصولی برای نمایش وجود ندارد.</div>}
+        </> : <div className="rounded-xl bg-[#f8f8f8] p-8 text-center text-sm text-[#888]">به‌زودی محصولات تازه‌ای در این بخش می‌بینی.</div>}
       </div>
     </section>
 
