@@ -50,7 +50,7 @@ export default async function OwnerPage() {
     supabase.from("categories").select("id",{count:"exact",head:true}).eq("is_active",true),
     supabase.from("store_settings").select("shipping_configured").eq("id",true).maybeSingle(),
     supabase.from("products").select("id,summary,specifications").eq("status","active").limit(1000),
-    supabase.from("product_variants").select("product_id,stock_quantity").eq("is_active",true).limit(2000),
+    supabase.from("product_variants").select("product_id,stock_quantity,price_toman,price_source_url").eq("is_active",true).limit(2000),
     supabase.from("product_images").select("product_id").limit(5000),
     supabase.from("product_videos").select("storage_path,video_url").limit(5000),
   ]);
@@ -66,6 +66,7 @@ export default async function OwnerPage() {
     productsWithoutImage: productRows.filter((row) => !imageProductIds.has(row.id)).length,
     productsWithoutSummary: productRows.filter((row) => !row.summary?.trim()).length,
     variantsWithoutStock: variantRows.filter((row) => Number(row.stock_quantity ?? 0) <= 0).length,
+    variantsWithoutFinalPrice: variantRows.filter((row) => Number(row.price_toman ?? 0) <= 0 || Boolean(row.price_source_url)).length,
     uploadedVideos: videoRows.filter((row) => Boolean(row.storage_path?.trim())).length,
     externalVideos: videoRows.filter((row) => !row.storage_path?.trim() && Boolean(row.video_url?.trim())).length,
   };
@@ -97,6 +98,7 @@ export default async function OwnerPage() {
             {label:"محصول بدون تنوع قابل فروش",value:commercialChecks.productsWithoutVariant,href:"/owner/products",hint:"برای ثبت قیمت و موجودی، تنوع محصول لازم است."},
             {label:"محصول بدون تصویر",value:commercialChecks.productsWithoutImage,href:"/owner/products",hint:"تصویر معتبر و دارای مجوز اضافه کنید."},
             {label:"تنوع بدون موجودی",value:commercialChecks.variantsWithoutStock,href:"/owner/inventory",hint:"موجودی واقعی انبار را ثبت کنید."},
+            {label:"تنوع بدون قیمت نهایی فروش",value:commercialChecks.variantsWithoutFinalPrice,href:"/owner/products",hint:"قیمت مرجع بازار برای فروش کافی نیست؛ قیمت نهایی را ثبت و لینک مرجع را پاک کنید."},
             {label:"محصول بدون خلاصه معرفی",value:commercialChecks.productsWithoutSummary,href:"/owner/products",hint:"توضیح کوتاه و خریدارپسند بنویسید."},
             {label:"فایل ویدیویی میزبانی‌شده",value:commercialChecks.uploadedVideos,href:"/owner/products",hint:"فقط ویدیوهای متعلق به فروشگاه یا دارای مجوز."},
             {label:"لینک ویدیوی خارجی",value:commercialChecks.externalVideos,href:"/owner/products",hint:"منبع و حق استفاده را پیش از عرضه بررسی کنید."},
