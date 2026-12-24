@@ -43,13 +43,32 @@ export default async function OwnerPage() {
     return <main dir="rtl" className="p-6"><div className="mx-auto max-w-xl rounded-2xl border border-red-100 bg-white p-7"><ShieldCheck className="text-red-500" size={30}/><h1 className="mt-4 text-xl font-black">دسترسی مجاز نیست</h1><p className="mt-2 text-sm leading-7 text-slate-600">این داشبورد فقط برای مالک و مدیر کل فروشگاه است.</p><Link className="mt-5 inline-block text-sm font-bold text-[#078a8b]" href="/">بازگشت به فروشگاه</Link></div></main>;
   }
 
-  const [products, orders, customers, categories, settings] = await Promise.all([
+  const [products, orders, customers, categories, settings, catalogProducts, activeVariants, images, videos] = await Promise.all([
     supabase.from("products").select("id",{count:"exact",head:true}),
     supabase.from("orders").select("id",{count:"exact",head:true}).in("status",["pending_payment","paid","processing"]),
     supabase.from("profiles").select("id",{count:"exact",head:true}).eq("role","customer"),
     supabase.from("categories").select("id",{count:"exact",head:true}).eq("is_active",true),
     supabase.from("store_settings").select("shipping_configured").eq("id",true).maybeSingle(),
+    supabase.from("products").select("id,summary,specifications").eq("status","active").limit(1000),
+    supabase.from("product_variants").select("product_id,stock_quantity").eq("is_active",true).limit(2000),
+    supabase.from("product_images").select("product_id").limit(5000),
+    supabase.from("product_videos").select("storage_path,video_url").limit(5000),
   ]);
+
+  const productRows = catalogProducts.data ?? [];
+  const variantRows = activeVariants.data ?? [];
+  const imageRows = images.data ?? [];
+  const videoRows = videos.data ?? [];
+  const variantProductIds = new Set(variantRows.map((row) => row.product_id));
+  const imageProductIds = new Set(imageRows.map((row) => row.product_id));
+  const commercialChecks = {
+    productsWithoutVariant: productRows.filter((row) => !variantProductIds.has(row.id)).length,
+    productsWithoutImage: productRows.filter((row) => !imageProductIds.has(row.id)).length,
+    productsWithoutSummary: productRows.filter((row) => !row.summary?.trim()).length,
+    variantsWithoutStock: variantRows.filter((row) => Number(row.stock_quantity ?? 0) <= 0).length,
+    uploadedVideos: videoRows.filter((row) => Boolean(row.storage_path?.trim())).length,
+    externalVideos: videoRows.filter((row) => !row.storage_path?.trim() && Boolean(row.video_url?.trim())).length,
+  };
 
   return <main dir="rtl" className="min-h-screen bg-[#f2f7f7] p-4 sm:p-7">
     <div className="mx-auto max-w-7xl">
@@ -66,6 +85,27 @@ export default async function OwnerPage() {
         <Metric label="سفارش‌های در جریان" value={orders.count??"—"} icon={ClipboardList} hint="در انتظار پرداخت، پرداخت‌شده و در حال پردازش"/>
         <Metric label="مشتریان" value={customers.count??"—"} icon={Users} hint="حساب‌های مشتری ثبت‌شده"/>
         <Metric label="دسته‌بندی فعال" value={categories.count??"—"} icon={FolderTree} hint="دسته‌های قابل انتخاب در فروشگاه"/>
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-[#dce8e7] bg-white p-5 shadow-[0_8px_24px_-22px_rgba(12,65,68,.4)]">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div><p className="text-[10px] font-black tracking-wider text-[#078a8b]">COMMERCIAL READINESS</p><h2 className="mt-1 text-lg font-black text-[#172326]">آمادگی فروشگاه برای بهره‌برداری</h2><p className="mt-1 text-xs leading-6 text-slate-500">این گزارش از اطلاعات فعلی کاتالوگ و انبار تهیه شده و موارد ناقص را برای تکمیل نشان می‌دهد.</p></div>
+          <span className="rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-bold text-amber-800">نیازمند تکمیل اطلاعات</span>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {[
+            {label:"محصول بدون تنوع قابل فروش",value:commercialChecks.productsWithoutVariant,href:"/owner/products",hint:"برای ثبت قیمت و موجودی، تنوع محصول لازم است."},
+            {label:"محصول بدون تصویر",value:commercialChecks.productsWithoutImage,href:"/owner/products",hint:"تصویر معتبر و دارای مجوز اضافه کنید."},
+            {label:"تنوع بدون موجودی",value:commercialChecks.variantsWithoutStock,href:"/owner/inventory",hint:"موجودی واقعی انبار را ثبت کنید."},
+            {label:"محصول بدون خلاصه معرفی",value:commercialChecks.productsWithoutSummary,href:"/owner/products",hint:"توضیح کوتاه و خریدارپسند بنویسید."},
+            {label:"فایل ویدیویی میزبانی‌شده",value:commercialChecks.uploadedVideos,href:"/owner/products",hint:"فقط ویدیوهای متعلق به فروشگاه یا دارای مجوز."},
+            {label:"لینک ویدیوی خارجی",value:commercialChecks.externalVideos,href:"/owner/products",hint:"منبع و حق استفاده را پیش از عرضه بررسی کنید."},
+          ].map((item) => <Link key={item.label} href={item.href} className="rounded-xl border border-[#e7efee] bg-[#fbfdfd] p-4 transition hover:border-[#8bded8]">
+            <div className="flex items-center justify-between gap-2"><span className="text-xs font-bold text-slate-600">{item.label}</span><b className="text-xl tabular-nums text-[#172326]">{item.value.toLocaleString("fa-IR")}</b></div>
+            <p className="mt-2 text-[10px] leading-5 text-slate-400">{item.hint}</p>
+          </Link>)}
+        </div>
+        <p className="mt-4 rounded-xl bg-[#f2f8f7] px-4 py-3 text-[10px] leading-6 text-slate-600">فروش واقعی فقط زمانی فعال شود که قیمت، موجودی، پرداخت، ارسال و اعلان سفارش در آزمون عملی تأیید شده باشند.</p>
       </section>
 
       <section className="mt-7">
