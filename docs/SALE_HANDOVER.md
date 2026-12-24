@@ -101,3 +101,10 @@ Supabase Security Advisor یک هشدار با شدت warning گزارش می‌
 - **CI پس از اصلاح مستندات:** GitHub Actions run 239 برای commit گزارش با موفقیت انجام شد؛ lint، type check و production build همگی successful بودند.
 
 این آزمون کوپن، عملکرد trigger و RLS را بررسی می‌کند؛ پرداخت واقعی یا callback درگاه را شبیه‌سازی نمی‌کند.
+
+
+### بهینه‌سازی کلیدهای خارجی — 2026-12-24
+- شش کلید خارجیِ بدون ایندکس در جدول‌های discount_coupons، orders، owner_vault_assets، owner_vault_events، owner_vault_transfers و storefront_campaigns با ایندکس‌های B-tree پوشش داده شدند.
+- migration با نام 20261224013503_index_remaining_foreign_keys.sql هم در پروژه Supabase اعمال و هم در مخزن ثبت شد.
+- پس از اعمال، Supabase Performance Advisor دیگر هشدار unindexed foreign keys نشان نمی‌دهد. هشدارهای unused index همچنان informational هستند؛ چون پروژه هنوز ترافیک واقعی ندارد، برای پاک‌سازی عجولانه حذف نشدند.
+- GitHub Actions run 241 برای commit شامل اصلاح سیاست کوپن و گزارش QA با موفقیت از lint، type check و production build عبور کرد. CI commit بعدیِ migration ایندکس‌ها جداگانه بررسی می‌شود.
