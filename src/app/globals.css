@@ -37,6 +37,17 @@ button,a { touch-action: manipulation; }
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes category-hero-drift {
+  0%,100% { transform: translate3d(0,0,0) scale(1.02); }
+  50% { transform: translate3d(0,-9px,0) scale(1.08); }
+}
+@keyframes category-hero-glow {
+  0%,100% { opacity: .14; transform: scale(.88); }
+  50% { opacity: .38; transform: scale(1.12); }
+}
+.category-hero-product { animation: category-hero-drift 6s ease-in-out infinite; }
+.category-hero-glow { animation: category-hero-glow 4.5s ease-in-out infinite; }
+
 @keyframes dragon-progress {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
@@ -69,7 +80,7 @@ textarea:focus, select:focus {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .store-page-enter,.store-section-enter,.store-card-enter,.hero-progress { animation: none !important; }
+  .store-page-enter,.store-section-enter,.store-card-enter,.hero-progress,.category-hero-product,.category-hero-glow { animation: none !important; }
   *,*::before,*::after {
     scroll-behavior: auto !important;
     animation-duration: .01ms !important;
