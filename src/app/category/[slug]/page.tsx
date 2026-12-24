@@ -20,23 +20,6 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 type Filters={q?:string;brand?:string;minPrice?:string;maxPrice?:string;inStock?:string;sort?:string;attributeKey?:string;attributeValue?:string};
 type ProductRow={id:string;name:string;slug:string;summary:string|null;brand_id:string|null;category_id:string|null;created_at:string};
 
-function getYoutubeEmbedUrl(value: string): string | null {
-  try {
-    const url = new URL(value);
-    const host = url.hostname.replace(/^www\./, "");
-    let id = "";
-    if (host === "youtu.be") {
-      id = url.pathname.split("/").filter(Boolean)[0] ?? "";
-    } else if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
-      id = url.searchParams.get("v") ?? url.pathname.match(/^\/(?:embed|shorts)\/([A-Za-z0-9_-]{11})/)?.[1] ?? "";
-    }
-    if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
-    return "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&mute=1&loop=1&playlist=" + id + "&controls=0&modestbranding=1&playsinline=1&rel=0";
-  } catch {
-    return null;
-  }
-}
-
 export default async function CategoryPage({params,searchParams}:{params:Promise<{slug:string}>;searchParams:Promise<Filters>}) {
   const {slug}=await params;
   const f=await searchParams;
@@ -74,18 +57,15 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
 
   const ids=products.map(p=>p.id);
   const {data:productVideoRows}=videoLookupIds.length
-    ? await supabase.from("product_videos").select("product_id,title,storage_path,video_url").in("product_id",videoLookupIds).order("created_at",{ascending:false}).limit(20)
+    ? await supabase.from("product_videos").select("product_id,title,storage_path,video_url").in("product_id",videoLookupIds).order("created_at",{ascending:false}).limit(100)
     : {data:[]};
-  const selectedProductVideo=(productVideoRows??[]).find(video=>Boolean(video.storage_path)||Boolean(video.video_url))??null;
-  const youtubeEmbedUrl=selectedProductVideo?.video_url?getYoutubeEmbedUrl(selectedProductVideo.video_url):null;
+  const storedProductVideo=(productVideoRows??[]).find(video=>Boolean(video.storage_path))??null;
   const categoryHeroIsHostedHere=Boolean(category.hero_video_url?.includes("/storage/v1/object/public/product-videos/"));
   const categoryVideo=category.hero_video_url
-    ? {kind:"file" as const,src:category.hero_video_url,title:"معرفی "+category.name,sourceUrl:categoryHeroIsHostedHere?null:category.hero_video_url,tagText:categoryHeroIsHostedHere?"میزبانی‌شده در Dragon Store":"ویدیوی معرفی"}
-    : selectedProductVideo?.storage_path
-      ? {kind:"file" as const,src:supabase.storage.from("product-videos").getPublicUrl(selectedProductVideo.storage_path).data.publicUrl,title:selectedProductVideo.title,sourceUrl:null as string|null,tagText:"میزبانی‌شده در Dragon Store"}
-      : youtubeEmbedUrl
-        ? {kind:"embed" as const,src:youtubeEmbedUrl,title:selectedProductVideo?.title??("معرفی "+category.name),sourceUrl:selectedProductVideo?.video_url??null,tagText:"ویدیوی منتخب Dragon Store"}
-        : null;
+    ? {src:category.hero_video_url,sourceUrl:categoryHeroIsHostedHere?null:category.hero_video_url,tagText:categoryHeroIsHostedHere?"میزبانی‌شده در Dragon Store":"ویدیوی معرفی"}
+    : storedProductVideo?.storage_path
+      ? {src:supabase.storage.from("product-videos").getPublicUrl(storedProductVideo.storage_path).data.publicUrl,sourceUrl:null as string|null,tagText:"میزبانی‌شده در Dragon Store"}
+      : null;
   const [{data:variants},{data:images}] = ids.length ? await Promise.all([
     supabase.from("product_variants").select("product_id,price_toman,stock_quantity,price_source_url,is_active").in("product_id",ids).eq("is_active",true),
     supabase.from("product_images").select("product_id,storage_path,is_primary,sort_order").in("product_id",ids).order("is_primary",{ascending:false}).order("sort_order"),
@@ -118,9 +98,7 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
 
       <section className="group relative isolate min-h-[330px] overflow-hidden rounded-[30px] border border-[#0b4245] bg-[#061b20] text-white shadow-[0_28px_70px_-38px_rgba(3,52,56,.78)] sm:min-h-[390px] lg:min-h-[430px]">
         {cinematicVideo&&<div className="absolute inset-0 overflow-hidden bg-[#061b20]">
-          {cinematicVideo.kind==="file"
-            ? <video key={cinematicVideo.src} src={cinematicVideo.src} autoPlay muted loop playsInline preload="metadata" className="h-full w-full object-cover opacity-55 transition duration-700 group-hover:scale-[1.025] group-hover:opacity-65"/>
-            : <iframe key={cinematicVideo.src} src={cinematicVideo.src} title={"معرفی "+category.name} allow="autoplay; encrypted-media; picture-in-picture" loading="eager" className="pointer-events-none absolute inset-0 h-full w-full scale-[1.14] border-0 opacity-55"/>}
+          <video key={cinematicVideo.src} src={cinematicVideo.src} autoPlay muted loop playsInline preload="metadata" className="h-full w-full object-cover opacity-55 transition duration-700 group-hover:scale-[1.025] group-hover:opacity-65"/>
         </div>}
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(3,18,22,.84)_0%,rgba(3,32,37,.62)_48%,rgba(3,24,29,.76)_100%)]"/>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_45%,rgba(23,215,199,.27),transparent_42%),linear-gradient(135deg,transparent_40%,rgba(1,13,18,.32))]"/>
