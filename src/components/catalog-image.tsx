@@ -36,7 +36,7 @@ export default function CatalogImage({ src, fallbackSrc, alt, className = "", im
       ) : (
         <div className="flex h-full min-h-0 w-full flex-col items-center justify-center gap-2 px-3 text-center text-[#9aa0a8]">
           <span className="grid size-10 place-items-center rounded-full bg-white text-[#aeb4bc]"><ImageOff size={19}/></span>
-          <span className="max-w-[13rem] text-[10px] leading-5">تصویر رسمی این مدل هنوز در دسترس نیست</span>
+          <span className="max-w-[13rem] text-[10px] leading-5">تصویر این کالا به‌زودی اضافه می‌شود</span>
         </div>
       )}
     </div>
