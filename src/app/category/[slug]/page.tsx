@@ -74,17 +74,16 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
 
   const ids=products.map(p=>p.id);
   const {data:productVideoRows}=videoLookupIds.length
-    ? await supabase.from("product_videos").select("product_id,storage_path,video_url").in("product_id",videoLookupIds).order("created_at",{ascending:false}).limit(20)
+    ? await supabase.from("product_videos").select("product_id,title,storage_path,video_url").in("product_id",videoLookupIds).order("created_at",{ascending:false}).limit(20)
     : {data:[]};
-  const storedVideoPath=(productVideoRows??[]).find(video=>Boolean(video.storage_path))?.storage_path??null;
-  const youtubeVideoUrl=(productVideoRows??[]).find(video=>Boolean(video.video_url))?.video_url??null;
-  const youtubeEmbedUrl=youtubeVideoUrl?getYoutubeEmbedUrl(youtubeVideoUrl):null;
+  const selectedProductVideo=(productVideoRows??[]).find(video=>Boolean(video.storage_path)||Boolean(video.video_url))??null;
+  const youtubeEmbedUrl=selectedProductVideo?.video_url?getYoutubeEmbedUrl(selectedProductVideo.video_url):null;
   const categoryVideo=category.hero_video_url
-    ? {kind:"file" as const,src:category.hero_video_url}
-    : storedVideoPath
-      ? {kind:"file" as const,src:supabase.storage.from("product-videos").getPublicUrl(storedVideoPath).data.publicUrl}
+    ? {kind:"file" as const,src:category.hero_video_url,title:"معرفی "+category.name,sourceUrl:null as string|null}
+    : selectedProductVideo?.storage_path
+      ? {kind:"file" as const,src:supabase.storage.from("product-videos").getPublicUrl(selectedProductVideo.storage_path).data.publicUrl,title:selectedProductVideo.title,sourceUrl:null as string|null}
       : youtubeEmbedUrl
-        ? {kind:"embed" as const,src:youtubeEmbedUrl}
+        ? {kind:"embed" as const,src:youtubeEmbedUrl,title:selectedProductVideo?.title??("معرفی "+category.name),sourceUrl:selectedProductVideo?.video_url??null}
         : null;
   const [{data:variants},{data:images}] = ids.length ? await Promise.all([
     supabase.from("product_variants").select("product_id,price_toman,stock_quantity,price_source_url,is_active").in("product_id",ids).eq("is_active",true),
@@ -187,6 +186,12 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
 
         {error?<p className="mt-6 rounded-xl bg-red-50 p-5 text-sm text-red-700">دریافت محصولات با خطا مواجه شد.</p>:!products.length?<div className="mt-6 rounded-2xl border border-dashed border-[#d6d6d6] bg-white p-10 text-center"><PackageSearch className="mx-auto text-[#b8bcc2]" size={38}/><h3 className="mt-4 font-bold">{hasFilters?"با این فیلترها محصولی پیدا نکردیم":"فعلاً محصولی در این دسته نیست"}</h3><p className="mt-2 text-xs leading-6 text-[#868d96]">{hasFilters?"فیلترها را کمی تغییر بده و دوباره جست‌وجو کن.":"دسته‌های دیگر را هم ببین؛ این بخش با اضافه‌شدن مدل‌های تازه به‌روز می‌شود."}</p></div>:<div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
           {products.map(p=>{const rows=byProduct.get(p.id)??[];const best=priceFor(p.id);const stock=rows.reduce((n,v)=>n+Number(v.stock_quantity||0),0);const fallback=getProductFallbackImage(p.slug);const src=imageFor(p.id)??fallback?.src;return <ProductCard key={p.id} product={p} src={src} fallbackSrc={fallback?.src} price={best?Number(best.price_toman):null} priceLabel={best?.price_source_url?"قیمت مرجع بازار":"قیمت فروش"} stock={stock} brandName={brandName(p.brand_id)}/>;})}
+        </div>}
+        {cinematicVideo&&<div className="absolute bottom-4 right-5 z-20 flex flex-wrap items-center gap-2 rounded-full border border-white/15 bg-[#061b20]/70 px-3 py-2 text-[9px] font-black text-white shadow-lg backdrop-blur-md sm:right-7 sm:text-[10px]">
+          <span className="text-[#aafff4]">DRAGON STORE</span>
+          <span className="text-white/35">•</span>
+          <span>{cinematicVideo.kind==="file"?"ویدیوی اختصاصی فروشگاه":"ویدیوی منتخب فروشگاه"}</span>
+          {cinematicVideo.sourceUrl&&<a href={cinematicVideo.sourceUrl} target="_blank" rel="noreferrer" className="mr-1 border-r border-white/20 pr-2 font-semibold text-white/65 underline underline-offset-2">منبع اصلی</a>}
         </div>}
       </section>
     </div>
