@@ -75,7 +75,7 @@ export default async function CheckoutPage({searchParams}:{searchParams:Promise<
 
     <section className="rounded-2xl border border-[#dce8e7] bg-white p-5">
      <h2 className="font-bold">نشانی تحویل</h2>
-     {!addresses?.length?<div className="mt-4 rounded-xl border border-dashed border-neutral-300 p-5 text-sm text-neutral-600">هنوز نشانی‌ای ثبت نکرده‌ای. <Link href="/account/addresses" className="font-bold text-[#078a8b] underline underline-offset-4">ابتدا نشانی و کد پستی را ثبت کن.</Link></div>:
+     {!addresses?.length?<div className="mt-4 rounded-xl border border-dashed border-neutral-300 p-5 text-sm text-neutral-600">برای ارسال سفارش، اول یک نشانی تحویل به حسابت اضافه کن. <Link href="/account/addresses" className="font-bold text-[#078a8b] underline underline-offset-4">ثبت نشانی و کد پستی</Link></div>:
       <div className="mt-4 space-y-3">{addresses.map((a)=><label key={a.id} className="flex cursor-pointer gap-3 rounded-xl border border-neutral-200 p-4 transition has-[:checked]:border-[#079b9a] has-[:checked]:bg-[#f0fbfa]">
        <input type="radio" name="addressId" value={a.id} required defaultChecked={a.id===defaultAddress} className="mt-1"/>
        <span className="min-w-0"><b className="text-sm">{a.recipient_name} · {a.phone}</b>{a.is_default&&<span className="mr-2 text-xs text-emerald-700">پیش‌فرض</span>}<span className="mt-1 block text-xs leading-6 text-neutral-500">{a.province}، {a.city}، {a.address_line}{a.unit?" · "+a.unit:""}</span><span className="mt-1 block text-[10px] text-neutral-400">کد پستی: {a.postal_code||"ثبت نشده"}</span></span>
