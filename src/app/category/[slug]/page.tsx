@@ -78,12 +78,13 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
     : {data:[]};
   const selectedProductVideo=(productVideoRows??[]).find(video=>Boolean(video.storage_path)||Boolean(video.video_url))??null;
   const youtubeEmbedUrl=selectedProductVideo?.video_url?getYoutubeEmbedUrl(selectedProductVideo.video_url):null;
+  const categoryHeroIsHostedHere=Boolean(category.hero_video_url?.includes("/storage/v1/object/public/product-videos/"));
   const categoryVideo=category.hero_video_url
-    ? {kind:"file" as const,src:category.hero_video_url,title:"معرفی "+category.name,sourceUrl:null as string|null}
+    ? {kind:"file" as const,src:category.hero_video_url,title:"معرفی "+category.name,sourceUrl:categoryHeroIsHostedHere?null:category.hero_video_url,tagText:categoryHeroIsHostedHere?"میزبانی‌شده در Dragon Store":"ویدیوی معرفی"}
     : selectedProductVideo?.storage_path
-      ? {kind:"file" as const,src:supabase.storage.from("product-videos").getPublicUrl(selectedProductVideo.storage_path).data.publicUrl,title:selectedProductVideo.title,sourceUrl:null as string|null}
+      ? {kind:"file" as const,src:supabase.storage.from("product-videos").getPublicUrl(selectedProductVideo.storage_path).data.publicUrl,title:selectedProductVideo.title,sourceUrl:null as string|null,tagText:"میزبانی‌شده در Dragon Store"}
       : youtubeEmbedUrl
-        ? {kind:"embed" as const,src:youtubeEmbedUrl,title:selectedProductVideo?.title??("معرفی "+category.name),sourceUrl:selectedProductVideo?.video_url??null}
+        ? {kind:"embed" as const,src:youtubeEmbedUrl,title:selectedProductVideo?.title??("معرفی "+category.name),sourceUrl:selectedProductVideo?.video_url??null,tagText:"ویدیوی منتخب Dragon Store"}
         : null;
   const [{data:variants},{data:images}] = ids.length ? await Promise.all([
     supabase.from("product_variants").select("product_id,price_toman,stock_quantity,price_source_url,is_active").in("product_id",ids).eq("is_active",true),
@@ -190,7 +191,7 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
         {cinematicVideo&&<div className="absolute bottom-4 right-5 z-20 flex flex-wrap items-center gap-2 rounded-full border border-white/15 bg-[#061b20]/70 px-3 py-2 text-[9px] font-black text-white shadow-lg backdrop-blur-md sm:right-7 sm:text-[10px]">
           <span className="text-[#aafff4]">DRAGON STORE</span>
           <span className="text-white/35">•</span>
-          <span>{cinematicVideo.kind==="file"?"ویدیوی اختصاصی فروشگاه":"ویدیوی منتخب فروشگاه"}</span>
+          <span>{cinematicVideo.tagText}</span>
           {cinematicVideo.sourceUrl&&<a href={cinematicVideo.sourceUrl} target="_blank" rel="noreferrer" className="mr-1 border-r border-white/20 pr-2 font-semibold text-white/65 underline underline-offset-2">منبع اصلی</a>}
         </div>}
       </section>
