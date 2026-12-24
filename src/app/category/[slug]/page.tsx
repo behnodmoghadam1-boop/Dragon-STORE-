@@ -105,6 +105,11 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
   const imageFor=(id:string)=>{const img=(images??[]).find(x=>x.product_id===id);return img?supabase.storage.from("product-images").getPublicUrl(img.storage_path).data.publicUrl:null;};
   const brandName=(id:string|null)=>id?(brands??[]).find(b=>b.id===id)?.name??null:null;
   const hero=getCategoryFallbackImage(category.slug);
+  const heroProductSrc=(products[0]?imageFor(products[0].id):null)??hero?.src??null;
+  const heroProductAlt=products[0]?.name??hero?.alt??category.name;
+  // Only direct, owner-managed video files are used as backgrounds. Third-party embeds
+  // can show anti-bot/sign-in overlays and are intentionally not embedded in the hero.
+  const cinematicVideo=categoryVideo?.kind==="file"?categoryVideo.src:null;
   const count=products.length;
   const hasFilters=Object.values(f).some(Boolean);
 
@@ -113,28 +118,33 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
     <div className="mx-auto max-w-[1440px] px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
       <nav className="mb-3 text-[10px] text-[#9299a1]"><Link href="/" className="hover:text-[#078a8b]">خانه</Link> / <span className="text-[#343a42]">{category.name}</span></nav>
 
-      <section className="relative isolate flex min-h-[220px] items-center overflow-hidden rounded-[28px] border border-[#0b4245] bg-gradient-to-l from-[#071e24] via-[#086c70] to-[#0b3338] p-5 text-white shadow-[0_22px_50px_-36px_rgba(5,77,79,.65)] sm:min-h-[270px] sm:px-9 sm:py-8">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_20%,rgba(105,245,230,.2),transparent_34%),radial-gradient(ellipse_at_5%_100%,rgba(255,255,255,.08),transparent_38%)]"/>
-        <div className="pointer-events-none absolute -left-12 -top-20 size-56 rounded-full border border-white/10"/>
-        <div className="pointer-events-none absolute -left-3 -top-12 size-40 rounded-full border border-white/10"/>
-        <div className="relative z-10 max-w-[58%] sm:max-w-[61%]">
-          <p className="text-[9px] font-black tracking-[.2em] text-[#a2fff5]">DRAGON STORE / CATEGORY</p>
-          <h1 className="mt-2 text-2xl font-black leading-[1.5] sm:text-3xl">{category.name}</h1>
-          <p className="mt-2 max-w-2xl text-[10px] leading-6 text-white/75 sm:text-sm sm:leading-7">{category.description||"مدل‌های این گروه را ببین، مشخصات را مقایسه کن و گزینه مناسب را پیدا کن."}</p>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[9px] font-bold text-white/90">{count.toLocaleString("fa-IR")} محصول</span>
-            {parent&&<span className="rounded-full border border-[#7cebe1]/25 bg-[#7cebe1]/10 px-3 py-1.5 text-[9px] font-bold text-[#c7fff9]">{parent.name}</span>}
-            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[9px] font-bold text-white/75">بررسی و مقایسه مدل‌ها</span>
-          </div>
-        </div>
-        {categoryVideo ? <div className="pointer-events-none absolute left-2 top-1/2 aspect-video w-[38%] -translate-y-1/2 overflow-hidden rounded-[20px] border border-white/20 bg-black/25 shadow-[0_18px_38px_-16px_rgba(0,0,0,.65)] sm:left-8 sm:w-[35%]">
-          {categoryVideo.kind === "file"
-            ? <video src={categoryVideo.src} autoPlay muted loop playsInline preload="metadata" className="h-full w-full object-cover"/>
-            : <iframe src={categoryVideo.src} title={"معرفی ویدیویی " + category.name} loading="eager" allow="autoplay; encrypted-media; picture-in-picture" className="h-full w-full border-0"/>}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#051b20]/35 via-transparent to-white/5"/>
-        </div> : hero&&<div className="pointer-events-none absolute left-2 top-1/2 h-[78%] w-[30%] -translate-y-1/2 sm:left-8 sm:w-[24%]">
-          <CatalogImage src={hero.src} alt={hero.alt} className="h-full w-full rounded-2xl bg-transparent" imageClassName="p-1 drop-shadow-[0_20px_20px_rgba(0,0,0,.35)]"/>
+      <section className="group relative isolate min-h-[330px] overflow-hidden rounded-[30px] border border-[#0b4245] bg-[#061b20] text-white shadow-[0_28px_70px_-38px_rgba(3,52,56,.78)] sm:min-h-[390px] lg:min-h-[430px]">
+        {cinematicVideo&&<div className="absolute inset-0 overflow-hidden bg-[#061b20]">
+          <video key={cinematicVideo} src={cinematicVideo} autoPlay muted loop playsInline preload="metadata" className="h-full w-full object-cover opacity-55 transition duration-700 group-hover:scale-[1.025] group-hover:opacity-65"/>
         </div>}
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(3,18,22,.84)_0%,rgba(3,32,37,.62)_48%,rgba(3,24,29,.76)_100%)]"/>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_45%,rgba(23,215,199,.27),transparent_42%),linear-gradient(135deg,transparent_40%,rgba(1,13,18,.32))]"/>
+        <div className="pointer-events-none absolute -left-20 -top-24 size-72 rounded-full border border-white/10"/>
+        <div className="pointer-events-none absolute -left-5 -top-12 size-56 rounded-full border border-white/10"/>
+        <div className="relative z-10 grid min-h-[330px] grid-cols-[minmax(0,1fr)_minmax(128px,.88fr)] items-center gap-1 px-5 py-7 sm:min-h-[390px] sm:grid-cols-[minmax(0,1.1fr)_minmax(200px,.9fr)] sm:px-10 lg:min-h-[430px] lg:px-14">
+          <div className="min-w-0 max-w-2xl">
+            <p className="inline-flex items-center gap-2 rounded-full border border-[#8afff3]/30 bg-[#0aaca7]/15 px-3 py-1.5 text-[9px] font-black tracking-[.18em] text-[#bafff7] sm:text-[11px]">
+              <span className="size-1.5 rounded-full bg-[#75fff0] shadow-[0_0_12px_#75fff0]"/> DRAGON STORE <span className="text-white/40">/</span> CATEGORY
+            </p>
+            <h1 className="mt-3 text-[25px] font-black leading-[1.5] drop-shadow-[0_3px_16px_rgba(0,0,0,.4)] sm:mt-5 sm:text-4xl lg:text-5xl">{category.name}</h1>
+            <p className="mt-2 max-w-xl text-[11px] leading-7 text-white/85 sm:mt-3 sm:text-sm sm:leading-8">{category.description||"محصولات منتخب این گروه را تماشا کن، مشخصات را مقایسه کن و انتخاب دقیق‌تری داشته باش."}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-6">
+              <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-[10px] font-bold text-white backdrop-blur">{count.toLocaleString("fa-IR")} محصول</span>
+              {parent&&<span className="rounded-full border border-[#7cebe1]/30 bg-[#7cebe1]/15 px-3.5 py-2 text-[10px] font-bold text-[#d3fffa]">{parent.name}</span>}
+              <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-[10px] font-bold text-white/90 backdrop-blur">بررسی و مقایسه مدل‌ها</span>
+            </div>
+          </div>
+          {heroProductSrc&&<div className="relative mx-auto h-[225px] w-full max-w-[330px] sm:h-[305px] sm:max-w-[390px] lg:h-[345px]">
+            <div className="absolute inset-x-2 bottom-2 h-9 rounded-full bg-[#25d8cb]/30 blur-2xl"/>
+            <CatalogImage src={heroProductSrc} alt={heroProductAlt} className="relative h-full w-full bg-transparent" imageClassName="scale-[1.12] p-0 drop-shadow-[0_28px_34px_rgba(0,0,0,.52)] transition-transform duration-700 group-hover:scale-[1.18]"/>
+          </div>}
+        </div>
+        {!cinematicVideo&&<div className="absolute bottom-3 left-4 z-10 rounded-full border border-white/15 bg-black/25 px-3 py-1.5 text-[9px] text-white/65 backdrop-blur">ویدیوی مستقیم این دسته را از پنل مالک اضافه کن</div>}
       </section>
 
       {!!railCategories.length&&<section className="mt-6">
