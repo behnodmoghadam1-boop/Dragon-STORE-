@@ -102,6 +102,10 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
   const imageFor=(id:string)=>{const img=(images??[]).find(x=>x.product_id===id);return img?supabase.storage.from("product-images").getPublicUrl(img.storage_path).data.publicUrl:null;};
   const brandName=(id:string|null)=>id?(brands??[]).find(b=>b.id===id)?.name??null:null;
   const hero=getCategoryFallbackImage(category.slug);
+  const heroImageSrc=hero?.src??(images?.[0]
+    ? supabase.storage.from("product-images").getPublicUrl(images[0].storage_path).data.publicUrl
+    : getProductFallbackImage(products[0]?.slug??"")?.src??null);
+  const heroImageAlt=hero?.alt??products[0]?.name??category.name;
   const count=products.length;
   const hasFilters=Object.values(f).some(Boolean);
 
@@ -132,9 +136,9 @@ export default async function CategoryPage({params,searchParams}:{params:Promise
             </div>
             {selectedCategoryVideo&&<p className="mt-3 text-[9px] font-semibold text-[#b5fff8]/75">ویدیوی معرفی: {selectedCategoryVideo.title}</p>}
           </div>
-          {hero&&<div className="relative mx-auto h-[205px] w-full max-w-[290px] sm:h-[285px] sm:max-w-[360px] lg:h-[320px]">
+          {heroImageSrc&&<div className="relative mx-auto h-[205px] w-full max-w-[290px] sm:h-[285px] sm:max-w-[360px] lg:h-[320px]">
             <div className="absolute inset-x-3 bottom-3 h-8 rounded-full bg-[#25d8cb]/25 blur-2xl"/>
-            <CatalogImage src={hero.src} alt={hero.alt} className="relative h-full w-full bg-transparent" imageClassName="scale-[1.12] p-0 drop-shadow-[0_26px_30px_rgba(0,0,0,.5)] transition-transform duration-700 group-hover:scale-[1.18]"/>
+            <CatalogImage src={heroImageSrc} alt={heroImageAlt} className="relative h-full w-full bg-transparent" imageClassName="scale-[1.12] p-0 drop-shadow-[0_26px_30px_rgba(0,0,0,.5)] transition-transform duration-700 group-hover:scale-[1.18]"/>
           </div>}
         </div>
         {!categoryVideoSrc&&<div className="absolute bottom-3 left-4 z-10 rounded-full border border-white/15 bg-black/25 px-3 py-1.5 text-[9px] text-white/65 backdrop-blur">برای نمایش ویدیو، از پنل مالک برای محصولات این دسته ویدیو ثبت کن</div>}
